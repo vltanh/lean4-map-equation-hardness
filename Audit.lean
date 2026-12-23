@@ -1,0 +1,20 @@
+import MapEquation
+#print axioms MapEquation.calibrate
+#print axioms MapEquation.stability
+#print axioms MapEquation.normalize
+#print axioms MapEquation.optimum_iff
+#print axioms MapEquation.lift_paths
+#print axioms MapEquation.soundness
+#print axioms MapEquation.Matrix.doubleCover_gap
+#print axioms MapEquation.Matrix.doubleCover_exact
+#print axioms MapEquation.Rows.blocks
+#print axioms MapEquation.refCost_bound
+#print axioms MapEquation.dilution
+#print axioms MapEquation.Cycles.unit_blocks
+#print axioms MapEquation.Cycles.weighted_blocks
+#print axioms MapEquation.Bundles.realizes
+#print axioms MapEquation.reduction
+#print axioms MapEquation.unweighted
+#print axioms MapEquation.two_weight
+#print axioms MapEquation.relative_gap
+#print axioms MapEquation.Subdivision.plus_one
