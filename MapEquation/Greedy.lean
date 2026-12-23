@@ -111,6 +111,14 @@ theorem extension_bound {p H t k T X Y : ℝ} (ht : 0 < t) (hk : t ≤ k) (h1 : 
       mul_nonneg (ht.le.trans hh) (show 0 ≤ T by linarith)]
 
 
+/-- The joint deficit bound retains the tradeoff between missing
+majorities, internal losses and deficits on the unmarked groups. -/
+theorem joint_deficit {n m s a b u v r z : ℕ}
+    (count : s + m = n) (minor : u ≤ a) (major : 2*v ≤ b)
+    (budget : r ≤ 4*s) (compete : 4*n+a+b ≤ r+u+v+z) :
+    8*m + b + 2*(4*s-r) ≤ 2*z ∧ m + 3*b + 2*(4*s-r) ≤ 6*z := by
+  omega
+
 /-- With additive slack z, at most z/4 blocks lack majorities, at most
 2z internal edges are cut in majority blocks, and group deficits sum to
 at most z. The discount applies to the aggregate of majority blocks. -/
@@ -118,6 +126,7 @@ theorem slack {n m s a b u v r z : ℕ}
     (count : s + m = n) (minor : u ≤ a) (major : 2*v ≤ b)
     (budget : r ≤ 4*s) (compete : 4*n+a+b ≤ r+u+v+z) :
     4*m ≤ z ∧ b ≤ 2*z ∧ 4*s-r ≤ z ∧ m + 3*b + 2*(4*s-r) ≤ 9*z := by
+  have h := joint_deficit count minor major budget compete
   omega
 
 /-- Passing to the induced subgraph on good pairs leaves a constant cut

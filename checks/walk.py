@@ -1,4 +1,4 @@
-"""Deterministic walk and port algorithms for cubic inputs. Standard library.
+"""Walk algorithm for regular graphs and port variant for cubic graphs. Standard library.
 
 All decisions use integer weights. The book entropy calculation at the
 end is a numerical check only. Vertices are numbered 0,...,n-1.
@@ -50,7 +50,7 @@ def sweeps(rows, denom, steps, cap):
                  for i, row in rows.items()}
 
 
-def peel(rows, denom, k, factor=6):
+def peel(rows, denom, k, factor):
     """Return component labels and the directed crossing probability."""
     cap = 4*k**5
     steps = factor*k*(k-1).bit_length()
@@ -105,7 +105,7 @@ def refine(n, levels):
 
 
 def measure(n, edges, layers):
-    # Direct per-book entropy, allowing unchanged blocks at consecutive layers.
+    # Count each distinct book once, as in Refinement.tree.
     at = [{v: v for v in range(n)}] + layers
     exit_counts = []
     for lab in at:
@@ -122,6 +122,10 @@ def measure(n, edges, layers):
         for c, par in children.items():
             weights[par].append(exit_counts[i-1][c])
         for par, w in weights.items():
+            if i > 1 and len(w) == 1:
+                # Same leaf set as its unique child. Retain the bottom book
+                # even when there is just one direct vertex symbol.
+                continue
             w.append(exit_counts[i][par])
             total = sum(w)
             entropy += sum(a*log(total/a) for a in w if a)
@@ -133,14 +137,17 @@ def hierarchy(n, edges, port=False):
     for u, v in edges:
         assert u != v and v not in rows[u]
         rows[u][v] = rows[v][u] = 1
-    assert all(len(N) == 3 for N in rows.values())
+    degree = len(rows[0])
+    assert degree > 0 and all(len(N) == degree for N in rows.values())
+    if port and degree != 3:
+        raise ValueError("The port variant assumes a cubic graph.")
     prev = {v: v for v in rows}
     t, levels, C, Z = 1, [], Fraction(0), Fraction(0)
     while (k := 1 << t) < n:
         if port:
             a = port_step(edges, prev, k)
         else:
-            a, _ = peel(rows, 3, k)
+            a, _ = peel(rows, degree, k, 2*degree)
         c = Fraction(sum(a[u] != a[v] for u, v in edges), len(edges))
         C += t*c
         Z += t*c*c
@@ -152,6 +159,38 @@ def hierarchy(n, edges, port=False):
     assert C*C <= (t-1)*Z
     assert L <= 1+log(2)*((21+42*C) if port else (8+12*C)) + 1e-10
     return layers, L, C, Z
+
+
+def pairs():
+    """All ordered pairs of partitions on K3,3, including incompatible cuts.
+    Compare a direct book sum with an independent expansion by leaf sets."""
+    edges = [(u, v) for u in range(3) for v in range(3, 6)]
+    parts = [{v: s for s in p for v in range(6) if s >> v & 1} for p in splits(63)]
+    cut = {s: sum(((s >> u) ^ (s >> v)) & 1 for u, v in edges) for s in range(1, 64)}
+
+    def f(x):
+        return x*log(x) if x else 0.
+
+    checked = 0
+    for a in parts:
+        for b in parts:
+            layers = refine(6, [a, b])
+            books = {63} | set(b.values()) | {a[v] & b[v] for v in a}
+            together = Counter()
+            for u, v in edges:
+                common = [s for s in books if s >> u & 1 and s >> v & 1]
+                ancestor = min(common, key=int.bit_count)
+                together[ancestor] += 2
+                first = next(i for i, lab in enumerate(layers) if lab[u] == lab[v])
+                actual = sum(1 for s in books if s >> u & 1 and not s >> v & 1)
+                assert actual <= first <= (a[u] != a[v]) + 2*(b[u] != b[v])
+                assert set(w for w in a if layers[first][w] == layers[first][u]) == {
+                    w for w in a if ancestor >> w & 1}
+            expanded = (sum(f(2*cut[s]+together[s])-2*f(cut[s]) for s in books)
+                        - 6*f(3))/18
+            assert abs(expanded - measure(6, edges, layers)) < 1e-12
+            checked += 1
+    return checked
 
 
 def small():
@@ -272,6 +311,11 @@ def bottleneck():
 
 
 if __name__ == "__main__":
+    print("Common refinements:", pairs())
+    for degree in (1, 2, 3, 4, 5):
+        n = degree + 1
+        _, L, C, Z = hierarchy(n, list(combinations(range(n), 2)))
+        assert C == Z == 0 and abs(L-log(n)) < 1e-12
     print("Bottleneck seed, time and conductance:", bottleneck())
     print("Subcubic sweep checks:", small())
     print("Port comparisons:", port_check())
@@ -285,6 +329,6 @@ if __name__ == "__main__":
             layers, value, C, Z = hierarchy(2*h*m, edges, port)
             if not port:
                 assert Z <= 84672*log(3)
-            print("n =", 2*h*m, "port =", port, "books by level =",
+            print("n =", 2*h*m, "port =", port, "classes by level =",
                   [len(set(a.values())) for a in layers], "cost =", round(value, 6),
                   "C =", C, "Z =", Z)

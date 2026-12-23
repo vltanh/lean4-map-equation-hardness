@@ -6,5 +6,5 @@ import MapEquation.Mixing
 import MapEquation.Regular
 import MapEquation.Comparison
 import MapEquation.CubeProfile
-import MapEquation.WalkProgress
+import MapEquation.Synthesis
 import MapEquation.Greedy
