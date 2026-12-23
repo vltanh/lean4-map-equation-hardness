@@ -1,12 +1,41 @@
 # Hardness of the two-level map equation
 
-[Read the paper](paper/map_equation.pdf) · [LaTeX source](paper/map_equation.tex) · [Main Lean theorems](MapEquation/Hardness.lean) · [Axiom audit](Audit.lean)
+**There is no multiplicative PTAS on general unweighted graphs unless P = NP.** For every fixed factor strictly below **1.01**, it is NP-hard to find a partition that close to optimal. This holds even on connected, simple, unweighted bipartite expanders of logarithmic girth, for every sufficiently large fixed degree. The degree threshold depends on the requested factor.
 
-How close can an algorithm always get to the shortest description of a random walk? The reduction in this paper shows that even a fixed positive error in bits per step can be NP-hard to achieve. The graph can have exactly three neighbors per vertex, equal edge weights, and no short cycles.
+- [Multiplicative gap paper](paper/relative_gap.pdf) · [LaTeX](paper/relative_gap.tex) · [Graph-level Lean theorems](MapEquation/Regular.lean)
+- [Cubic graph paper](paper/map_equation.pdf) · [LaTeX](paper/map_equation.tex) · [Cubic Lean theorems](MapEquation/Hardness.lean)
+- [Axiom audit](Audit.lean) · [Independent checks](checks/relative.py)
 
-This is a worst-case result for the ordinary two-level objective over **all** partitions. It does not measure the performance of Infomap on typical data.
+The guarantee concerns the ordinary two-level map equation over **all partitions**, with the full stationary entropy included. It gives a worst-case limitation for every polynomial-time algorithm. It does not measure Infomap's performance on typical data.
 
-## Results
+## Multiplicative gap
+
+Divide description length by the one-module cost, log N. For arbitrarily small fixed positive slack ε, the two cases below are NP-hard to distinguish.
+
+| Case | Normalized cost |
+| --- | --- |
+| Some partition with a prescribed number of equally sized modules | At most 100/128 + ε |
+| Every partition, even without any restrictions | At least 101/128 − ε |
+
+This rules out a constant factor below 101/100 and an additive error below (1/128 − ε) log N. The same gaps apply to two-dimensional structural entropy. Recorded uniform teleportation at each fixed rational rate below one also admits a constant relative gap, with a rate-dependent factor.
+
+The published source for 1.01 is [Håstad's binary equation gap](https://johanhastad.se/optimalinap.pdf). Using Theorem 1.2 of the September 2026 [direct Max-Cut preprint](https://github.com/openai/math/tree/main/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026) as a separate input raises the excluded factor to **1.01722**. Neither the preprint nor the Unique Games hypothesis is needed to rule out a PTAS.
+
+Each binary variable gets two square grids. A solution chooses to read the row or the column and groups points by the value it reads. For any partition, including one that splits individual cells, the proof recovers a binary assignment. If the best assignment satisfies fraction κ of the equations, the normalized optimum is within any chosen fixed tolerance of (7 − κ)/8. Expander walks implement the grid tests. Relabelling copies within individual bipartite blocks removes short cycles while preserving the estimates.
+
+## What Lean checks for the multiplicative gap
+
+| Files | Proof |
+| --- | --- |
+| [Cube](MapEquation/Cube.lean) | Exact 12 versus 10 payoff of Sorkin's parity gadget |
+| [Grid](MapEquation/Grid.lean), [Profiles](MapEquation/Profiles.lean) | Logarithmic bound for every pair of grid lines, variance bound and four-test inequality |
+| [Tests](MapEquation/Tests.lean), [Rounding](MapEquation/Rounding.lean) | From arbitrary labelled grids to integral assignments by conditional expectations, and the reverse construction |
+| [Mixing](MapEquation/Mixing.lean) | Error from a spectral norm bound, uniformly in the number of labels, and composition through the incidence permutation |
+| [Relative](MapEquation/Relative.lean), [Regular](MapEquation/Regular.lean) | Full map equation, factor arithmetic, rates from simple regular adjacency lists, balance, and the graph YES and NO inequalities |
+
+**Verification boundary.** The theorems `MapEquation.Grid.graph_yes` and `MapEquation.Grid.graph_no` assume the stated discrepancy between graph edges and ideal sampling. The paper proves this discrepancy by constructing the graphs. Source hardness, concrete expander and clone construction, girth, running time and extensions are hand proofs. The repository does not claim a machine-checked proof of NP-hardness from first principles.
+
+## Cubic graph results
 
 | Graph or walk | Consequence |
 | --- | --- |
@@ -15,9 +44,9 @@ This is a worst-case result for the ordinary two-level objective over **all** pa
 | Cubic bipartite graphs of uniform strength with two integer edge weights | No multiplicative PTAS unless P = NP. Even a fixed rational threshold can be hard |
 | Uniform recorded teleportation at any fixed rational probability strictly between zero and one | Constant additive hardness on the reciprocal directed version of the unweighted family |
 
-The unweighted optimum on the constructed graphs grows as the double logarithm of their order. The additive gap therefore excludes an FPTAS there. Whether a multiplicative PTAS exists on that class remains open here. The results concern two levels throughout.
+The unweighted optimum on the cubic family grows as the double logarithm of their order. The additive gap therefore excludes an FPTAS there. The unweighted cubic case of multiplicative PTAS hardness remains open here. The results concern two levels throughout.
 
-## The argument
+### The cubic argument
 
 Start with the perfect-completeness gap for packing three-vertex paths in subcubic graphs from [Monnot and Toulouse, Theorem 3.5](https://hal.science/hal-00152314/document). Subdivision separates small cycles. Weak edges between copies make all weighted degrees equal. Each resulting vertex, called an atom, is replaced by a block.
 
@@ -25,7 +54,7 @@ A tangent to the entropy of the total exit flow is tight for groups of three who
 
 For unit weights the blocks are cycles linked according to a complete graph minus a matching. A low cut can split few rows. Rounding to intact rows saves more internal edges than it can lose externally. The sufficient sizes are intentionally very large. This is an asymptotic reduction.
 
-## What Lean checks
+### What Lean checks for cubic graphs
 
 The project uses Lean and Mathlib v4.26.0. The central theorem `MapEquation.unweighted` proves an exact factor-to-threshold equivalence and a quantitative NO gap for every wiring satisfying the specified graph conditions. The weighted analogue is `MapEquation.two_weight`.
 
@@ -47,8 +76,9 @@ lake exe cache get
 lake build
 lake env lean Audit.lean
 python3 checks/check.py
+python3 checks/relative.py
 ```
 
-The 19 audited declarations use only `propext`, `Classical.choice` and `Quot.sound`. The project has no proof placeholders. [The independent checks](checks/check.py) use the Python standard library and test 73,785 single-edge subdivisions on all labeled subcubic graphs of orders two through six, 16 whole and 1,024 split cuts on a small wiring, and 240 comparisons against direct codebook entropy. The finite tests use small parameters and play no role in the proofs.
+The 43 audited declarations use only `propext`, `Classical.choice` and `Quot.sound`. The project has no proof placeholders. [The independent checks](checks/check.py) use the Python standard library and test 73,785 single-edge subdivisions on all labeled subcubic graphs of orders two through six, 16 whole and 1,024 split cuts on a small wiring, and 240 comparisons against direct codebook entropy. The [relative gap checks](checks/relative.py) cover all 101,250 distinct signed profile quadruples on two-by-two grids, exact equality of two 80-by-80 rational kernels, arbitrary split labels and cycle removal. The finite tests use small parameters and play no role in the proofs.
 
-Compile the paper with `pdflatex map_equation.tex` twice in the `paper` directory. The paper gives the literature comparison and full mathematical proofs. It makes no claim of established publication priority.
+Run `pdflatex relative_gap.tex` and `pdflatex map_equation.tex` twice each in the `paper` directory. The papers give full mathematical arguments and make no claim of established publication priority.

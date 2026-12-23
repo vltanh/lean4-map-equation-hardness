@@ -1,0 +1,628 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.07in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={A multiplicative gap for the two-level map equation on unweighted expanders}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sv}{\mathcal S}
+\newcommand{\val}{\operatorname{val}}
+\title[A multiplicative gap for the map equation]{A multiplicative gap for the two-level map equation on unweighted expanders}
+\date{December 23, 2026}
+\subjclass[2020]{68Q17, 05C85, 94A17}
+\keywords{Map equation, community detection, structural entropy, approximation hardness, expanders}
+\begin{document}
+\begin{abstract}
+Even if every vertex has the same number of neighbors and every edge
+has weight one, finding a partition within a factor strictly below
+$1.01$ of the best two-level map equation is NP-hard. The number of
+neighbors can be fixed, the graph bipartite, its girth logarithmic and
+its spectral gap bounded away from zero. In the easy side of the promise
+a witness has equally sized modules. In the hard side every partition
+is expensive. The proof makes a binary choice into the choice between
+reading a row and reading a column. A variance inequality decodes
+arbitrary partitions. A separate construction replaces conditional
+sampling by simple unweighted edges. The same argument applies to
+two-dimensional structural entropy. We give a stronger numerical
+consequence using a recent Max-Cut preprint, and specify which parts of
+the proof are checked in Lean.
+\end{abstract}
+\maketitle
+
+\section{Results}
+How much more than the shortest description of a walk must a fast
+community detection algorithm sometimes spend? For a regular graph on
+$N$ vertices the single-module description costs $\log N$ per step.
+We obtain a hardness gap proportional to this entire scale. In particular
+it survives taking a ratio of the original code lengths, including the
+stationary entropy term. We use natural logarithms. Changing the base
+multiplies all costs by the same positive constant.
+
+\begin{theorem}\label{th:main}
+For every fixed $\eps>0$ and every sufficiently large fixed integer
+$\Delta$, it is NP-hard to distinguish the following alternatives on
+connected simple unweighted $\Delta$-regular bipartite graphs.
+\begin{align*}
+ \textup{YES}\quad &\text{Some partition has }\cL\le (100/128+\eps)\log N.\\
+ \textup{NO}\quad &\text{Every partition has }\cL\ge (101/128-\eps)\log N.
+\end{align*}
+Here and below the slack is taken small enough for disjoint alternatives.
+The graphs have girth at least $c\log N$, and all normalized adjacency
+eigenvalues other than the two trivial ones are in
+$[-1+\gamma,1-\gamma]$, for constants $c,\gamma>0$ independent of $N$.
+The YES witness has a prescribed number of modules, each of equal size
+on each side of the bipartition.
+\end{theorem}
+
+It follows that, unless $\PP=\NP$, there is no polynomial-time
+approximation scheme on general unweighted graphs. Every fixed factor
+$\alpha<101/100$ is excluded, as is every additive guarantee
+$a\log N$ with $a<1/128$ for an algorithm returning a partition.
+For a given strict bound one fixes the slack first and then the degree.
+We do not obtain these constants at degree three.
+
+\begin{theorem}[Transfer]\label{th:transfer}
+Take a finite loopless multiset of binary equations $x_u\oplus x_v=b_e$,
+and let $\kappa$ be its maximum satisfied fraction. Given any fixed
+$\eta>0$, for every sufficiently large fixed $\Delta$ there is a
+deterministic polynomial construction of graphs as in
+Theorem~\ref{th:main} with
+\begin{equation}\label{eq:main}
+ \left|\frac{\opt}{\log N}-C(\kappa)\right|\le\eta,
+ \qquad C(t)=1-\frac{1+t}{8}=\frac{7-t}{8}.
+\end{equation}
+Each assignment of value $t$ yields a balanced partition of normalized
+cost at most $C(t)+\eta$. Each partition of normalized cost $l$ yields
+an assignment of value at least $7-8(l+\eta)$, in polynomial time.
+\end{theorem}
+
+\subsection*{Source gaps}
+We spell out the source to fix the constants. H{\aa}stad's
+Max-E3-Lin-2 gap and the Sorkin gadget in
+\cite[Theorems 5.4 and 5.14]{H} give binary instances with completeness
+$3/4-o(1)$ and soundness $11/16+o(1)$, where the errors can be made
+arbitrarily small fixed constants. Indeed, adjoin a common reference
+bit, interpreted as zero by complementation symmetry. Put it and the
+three literals of one equation on the left of a $K_{4,4}$, complementing
+one literal if needed to encode even parity. The four right bits are
+fresh. Ask for agreement across a designated perfect matching and
+disagreement on the other edges. Literal complements flip the incident
+signs. For $k=0,1,2,3,4$ ones on the left, the independently optimized
+right bits earn respectively $12,10,12,10,12$ edges. Thus the optimum
+transforms by $t\mapsto(10+2t)/16$. Applied to the limiting pair
+$(1,1/2)$ this proves the asserted source gap. Repeated variables create
+no loops. For rational edge probabilities on $m_0$ constraints, round
+each probability times $J$ down and distribute the remaining units
+one each to distinct edges. The change for every assignment is at most
+$m_0/J$. Taking $J$ a sufficiently large constant multiple of $m_0$
+gives an explicit polynomial multiset. Substituting the source gap into
+\eqref{eq:main} proves Theorem~\ref{th:main}.
+
+\subsection*{A larger gap from a second source}
+The following consequence uses a recent preprint separately from the
+published input above. OpenAI \cite[Theorem 1.2]{Direct} states
+NP-hardness for the rationally weighted Max-Cut gap
+\[
+ y=(1+t)/2,\qquad n=(1+B(t))/2,\qquad
+ B(t)=2\arcsin(t)/\pi
+\]
+up to arbitrarily small slack, for fixed rational $0<t<1$.
+Use all signs $b_e=1$ and the same weight rounding. With that theorem as
+input, every factor strictly below
+\begin{equation}\label{eq:direct}
+ \sup_{0<t<1}\frac{13-B(t)}{13-t}
+\end{equation}
+is excluded. Already $t=39/50$ gives a ratio above $1.01722$.
+For example $B(39/50)<0.569563$ follows by bounding the sine of
+$0.569563\cdot 3.1415926/2$ below by its alternating Taylor sum through
+degree eleven. The older conditional route uses the Unique Games
+hypothesis and the Max-Cut gap of \cite{KKMO,MOO}. Our $101/100$
+conclusion requires neither that hypothesis nor the recent preprint.
+
+\subsection*{Context}
+The map equation of Rosvall, Axelsson and Bergstrom \cite{RAB} is the
+objective, independently of how a search heuristic explores partitions.
+Hamann \cite[Sec.~1.3.4]{Hamann} discussed the complexity question.
+The companion paper \cite{Cubic} uses path packing to prove constant
+additive hardness on unweighted cubic graphs. Its optimum grows with the
+input, so that estimate does not settle the question here. This paper
+uses a different reduction. We make no assertion of publication priority.
+
+\section{The part of the code length that grows}
+For an arbitrary partition into nonempty modules $s$, let $\mu_s$ be
+stationary mass and $r_s$ the conditional one-step probability of
+leaving $s$. Write $q_0=\sum_s\mu_s r_s$, $f(x)=x\log x$ with $f(0)=0$,
+and $H=\log N$. The expanded two-level objective is
+\[
+ \cL=H+f(q_0)+\sum_s\{f(\mu_s+\mu_s r_s)-2f(\mu_s r_s)\}.
+\]
+Put $\lambda_s=-\log\mu_s$ and define the saving
+\begin{equation}\label{eq:s}
+ \sv=\sum_s\mu_s(1-r_s)\lambda_s
+   =\E[{\bf1}_{s(U)=s(V)}\lambda_{s(U)}].
+\end{equation}
+The pair $(U,V)$ is a stationary step. For an undirected regular
+bipartite graph it suffices to sample a uniform edge from left to right,
+since the integrand is symmetric. Direct expansion gives
+\[
+ \cL=H-\sv+f(q_0)+\sum_s\mu_s\{f(1+r_s)-2f(r_s)\},
+ \qquad H-\sv-1\le\cL\le H-\sv+4.
+\]
+Indeed $-1\le f(x)\le0$ for $0\le x\le1$, and $0\le f(1+x)\le2$.
+These bounds hold regardless of the number of modules.
+
+\section{The ideal edge distribution}\label{sec:grid}
+Remove unused variables. Let $m\ge1$ be the number of equations,
+$d_v$ the number of incidences at $v$ and $Q\ge2$ an integer. Each
+variable has a left and a right board. Each board is a $Q$ by $Q$ grid
+with $d_v$ points per cell, indexed by incidences. Later every point
+will have $K$ clones. All indices within a cell are called dummy indices.
+The total order and overhead are
+\[
+ N=M Q^2,\qquad M=4mK,\qquad H=2\log Q+\log M.
+\]
+The marginal on each side is uniform. For each random edge, choose an
+equation $e=uv$ uniformly and choose one of four board pairs uniformly.
+\[
+\begin{array}{ccc}
+\toprule
+\text{Left}&\text{Right}&\text{axis matching}\\
+\midrule
+u&u&\text{identity}\\
+v&v&\text{identity}\\
+u&v& b_e\\
+v&u& b_e\\
+\bottomrule
+\end{array}
+\]
+A zero sign preserves the axes and a one interchanges them. Choose one
+of the two left axes uniformly. Its value and that of its matched right
+axis are a single uniform symbol $i\in[Q]$. All other coordinates,
+including both dummy indices, are independent and uniform conditional
+on these choices. In particular, the two dummy indices in a cross test
+are sampled from the entire boards, independently of the chosen edge.
+
+An assignment selects one axis at each variable, on both sides.
+Partition by the symbol read on that axis. Every module has mass $1/Q$
+and is balanced between the two sides. For each self pair the chosen
+axis is tested with probability $1/2$. The same is true for both cross
+pairs on a satisfied equation. Thus an assignment of value $t$ gives
+\begin{equation}\label{eq:yes}
+ \sv_{\rm ideal}\ge \tfrac14(1+t)\log Q .
+\end{equation}
+
+\section{Decoding every partition}\label{sec:round}
+The main obstacle is a partition that reads a row at some points and a
+column elsewhere. It can also assign a separate label to any individual
+clone. We first control the contribution of rare labels, then bound the
+correlation gained by varying the choice of axis.
+
+\subsection{Paying for agreement}
+Fix a board. At a point of label $s$ in cell $(i,j)$ let $A_s(i)$ be
+the fraction of row $i$ of label $s$ and $B_s(j)$ the analogous column
+fraction. Assign the point to the row if $A_s(i)\ge B_s(j)$, and to the
+column otherwise. Let $P_s$ be the board fraction of label $s$.
+Each board has mass at least $1/M$, so $P_s\le M\mu_s$.
+
+On a tested line write $A_s$ for its label frequencies and $a_s$ for
+the fractions of the line with label $s$ assigned to the tested axis.
+Then
+\begin{equation}\label{eq:wrong}
+ A_s\le QP_s,\qquad (A_s-a_s)^2\le P_s.
+\end{equation}
+The first follows by averaging over parallel lines. For the second, let
+$w=A_s-a_s$. A fraction $w$ of the line has label $s$ assigned to the
+perpendicular axis. At all these points the perpendicular frequency is
+at least $A_s\ge w$. Its average over the line, including all dummy
+indices, is $P_s$. This proves the claim for either axis, including ties.
+
+\begin{lemma}\label{lem:line}
+Suppose the other tested line has fractions $A'_s,a'_s$. Set
+$R=\sum_s a_s$ and $R'=\sum_s a'_s$. Then
+\[
+ \sum_s\lambda_s A_sA'_s\le (\log Q)RR'+\log M+5.
+\]
+\end{lemma}
+\begin{proof}
+Suppress $s$. For $0\le x\le z$, $z>0$, we have $-x\log z\le1$.
+If $x^2\le z$ then $-x\log z\le2$. Using \eqref{eq:wrong} gives
+$(\lambda-\log M-\log Q)a\le1$ and
+$(\lambda-\log M)(A-a)\le2$, also on the right.
+Separate the term $\log M\cdot AA'$ and expand the remaining product
+as $aa'+(A-a)A'+a(A'-a)$. It follows that
+\[
+ \lambda AA'\le(\log Q)aa'+(\log M+3)A'+2A.
+\]
+Sum over labels and use $\sum_s a_sa'_s\le RR'$.
+\end{proof}
+
+\subsection{The variance budget}
+On a board let $T$ be the indicator of assignment to the row, and
+$p=\E T$. Write $r_i=\E[T\mid i]$ for the row profile and
+$c_j=\E[1-T\mid j]$ for the column profile. Here $i,j$ are independent
+uniform row and column symbols. Denote $V(p)=p(1-p)$. Expanding a square
+gives
+\begin{equation}\label{eq:anova}
+ 0\le \E(T-r_i-(1-c_j)+p)^2
+   =V(p)-\Var(r)-\Var(c).
+\end{equation}
+The dummy index can influence $T$ arbitrarily. No independence of the
+decisions within one cell is needed.
+
+For independent bits with row probabilities $p,t$, write
+\[
+ h_0(p,t)=pt+(1-p)(1-t),\qquad h_1(p,t)=p(1-t)+(1-p)t .
+\]
+For two boards of means $p,t$ with sign $b$, sum the two expected
+products of matched profiles over the two axis choices, averaging each
+over the shared symbol. This sum is at most
+\[
+ F_b(p,t)=h_b(p,t)+\tfrac12(V(p)+V(t)).
+\]
+Indeed the mean products sum to $h_b$, and each covariance is at most
+half the sum of the corresponding variances. Apply \eqref{eq:anova} on
+both boards.
+
+\begin{lemma}\label{lem:four}
+For left and right row probabilities $x,y$ of $u$ and $z,w$ of $v$,
+write $p_u=(x+y)/2$, $p_v=(z+w)/2$. Then
+\[
+ F_0(x,y)+F_0(z,w)+F_b(x,w)+F_b(z,y)
+ \le 2(1+h_b(p_u,p_v)).
+\]
+\end{lemma}
+\begin{proof}
+Put $d=(x-y)/2$, $e=(z-w)/2$. The right side minus the left
+side is $4(d^2+e^2+(-1)^b de)\ge0$. In particular the self
+pairs absorb the variance terms even when the left and right boards
+use different partitions.
+\end{proof}
+
+Apply Lemma~\ref{lem:line} to each of the eight line tests for one
+equation. Lemma~\ref{lem:four} bounds the coefficient of $\log Q$ in
+their average by $(1+h_b(p_u,p_v))/4$. Round the variables independently
+with probabilities $p_v$. As the two variables in each equation are
+distinct, $h_b(p_u,p_v)$ is exactly its satisfaction probability.
+Fixing one variable at a time to the better conditional expectation
+gives an assignment of value $t$ at least the expected fraction.
+The required comparisons use only integer counts and rational arithmetic.
+Consequently every partition admits a polynomially decoded assignment
+satisfying
+\begin{equation}\label{eq:no}
+ \sv_{\rm ideal}\le \tfrac14(1+t)\log Q+\log M+5 .
+\end{equation}
+The constant term in this estimate has no dependence on $Q$ or on the
+number of labels.
+
+\section{From ideal tests to simple unweighted edges}\label{sec:graph}
+We give the graph implementation in detail. In particular, replacing
+an incidence average by a single prescribed incidence could invalidate
+\eqref{eq:no}. For any fixed $\delta>0$ small enough, we construct
+graphs with
+\begin{equation}\label{eq:perturb}
+ |\sv_G-\sv_{\rm ideal}|\le 8\delta H
+ \qquad\text{simultaneously for every partition.}
+\end{equation}
+All constants in this section may depend on $\delta$. We can and do
+repeat the entire list of $m_0$ equations $2m_0$ times at the start, so
+that $2m$ is a square. This leaves $\kappa$ unchanged.
+
+\subsection{A uniform test metric}
+Normalize each weight by $H$ so that $w_s=\lambda_s/H\in[0,1]$. For a
+doubly stochastic transition $P$ on two copies of the same set use the
+bilinear test
+\[
+  \sum_s w_s\langle f_s,Pg_s\rangle,\qquad
+  f_s,g_s\ge0,\quad \sum_s f_s\le1,\quad\sum_s g_s\le1 ,
+\]
+where inequalities are pointwise and the inner product is normalized
+by the set size. Such arrays include all label indicators, their averages
+over clones, and transitions applied to them. If two transitions differ
+in operator norm by at most $\delta$, all test values differ by at most
+$\delta$, by Cauchy--Schwarz and $\sum_s\|f_s\|_2^2\le1$ on each side.
+Errors for consecutive transitions add by telescoping, since stochastic
+averages preserve these pointwise conditions, as do the transposes of
+doubly stochastic matrices. A disjoint union of blocks with such an error
+has the same error bound by averaging.
+
+\subsection{Averaging an arbitrary line}
+On a square number of slots use the lazy version of the eight-regular
+Margulis--Gabber--Galil walk \cite[Sec.~8]{HLW}. On the torus the moves
+add $2y$ or $2y+1$ to $x$, or $2x$ or $2x+1$ to $y$, with their
+inverses. Add eight loops per vertex in the transition list. Its
+nonconstant eigenvalues are in $[0,\rho]$, where
+$\rho=(1+5\sqrt{2}/8)/2<1$. Choose a fixed power $a$ with
+$\rho^a\le\delta$ and keep its $D=16^a$ walk choices as separate edges.
+
+A line with $n=Qd_v$ slots before cloning need not have square order.
+Take $n'=\lceil\sqrt n\rceil^2$, restrict this powered bipartite
+transition to $n$ slots on each side, and pair all missing edge ends
+across the two sides arbitrarily. Their counts are equal. The result
+is a $D$-regular bipartite multigraph. Its test error relative to
+uniform averaging is at most
+\[
+ \delta+(1-n/n')+(n'-n)/n\le 2\delta
+\]
+for $Q$ sufficiently large. Indeed extend the test arrays by zeros to
+the square. On changing the normalization back from $n'$ to $n$, their
+two squared norm sums are each at most $n/n'$ before rescaling, so the
+spectral error remains at most $\delta$. The restricted uniform matrix
+is $n/n'$ times the desired one. Finally, at most $D(n'-n)$ edges
+were added, each contributing at most one before normalization.
+
+\subsection{A regular multigraph}
+Start with the $2mQ^2$ points on each side before cloning. Temporarily
+give each point two states, one per active axis. A state has a variable,
+an incidence, an active axis, a shared symbol and an unused symbol.
+Let $J$ average uniformly over the incidence and unused symbol, keeping
+the other entries. Let $B$ follow the incidence to the opposite end of
+its equation, changing the active axis according to its sign and carrying
+both symbols. This is a permutation and an involution.
+
+Lift the left point uniformly to its two states, apply
+\[
+ \tfrac12(JJ+JBJ),
+\]
+then forget the right axis. This is precisely the ideal experiment
+without clones. The first average makes the incidence independent of
+the initial point. The second average makes the final point independent
+of the traversed incidence given its board, axis and shared symbol.
+A uniformly chosen incidence at stationarity selects a uniform directed
+equation. The identity case samples a self pair with the same endpoint
+distribution.
+
+Replace both occurrences of $J$ by the line transition just constructed,
+on each block of states. The change costs at most $4\delta$ in test
+value. Each point now has $4D^2$ incident edges on either side, counting
+multiplicity, from the two axes, two cases and two length-$a$ walks.
+For a global spectral gap superpose a copy of the lazy degree-$16$
+walk on the full square of $2mQ^2$ points with sufficiently many equal
+copies of the entire test multigraph that the lazy walk has a fixed
+positive edge fraction $\omega\le\delta$. This costs at most $\delta$
+in test value. Call the resulting degree $d_0$. The normalized
+biadjacency on mean-zero vectors has norm at most
+$1-\omega(1-\rho)$ by the triangle inequality.
+
+\subsection{Clones and the final degree}\label{sec:clones}
+Choose a fixed prime $p\equiv1\bmod4$ large enough that
+$2\sqrt p/(p+1)\le\delta$. The bipartite Lubotzky--Phillips--Sarnak
+construction \cite{LPS} supplies a simple $(p+1)$-regular template on
+$K$ vertices per side with
+\[
+ K=z(z^2-1)/2,\qquad
+ g_{\rm temp}\ge4\log_p z-\log_p4,\qquad
+ \sigma_2\le 2\sqrt p/(p+1)
+\]
+for sufficiently large primes $z\equiv1\bmod4$ with $p$ a quadratic
+nonresidue modulo $z$. Here $\sigma_2$ is the second singular value of
+normalized biadjacency. By quadratic reciprocity it suffices to choose
+$z$ in a fixed reduced residue class modulo $4p$ with $z$ a nonsquare
+modulo $p$. The prime number theorem in arithmetic progressions gives
+such a prime in $[Q^\beta,2Q^\beta]$ for all sufficiently large $Q$
+and any fixed rational $\beta>0$. Scanning by trial division is
+polynomial in $Q$. Equivalently choose $Q$ a suitable perfect power to
+avoid computing fractional endpoints.
+
+Replace each point by $K$ clones and each individual multiedge by a
+separately relabelled template on its two clone sets. Call each such
+copy a block. Within each block, independently uniform clones instead
+of template neighbors would recover the pre-cloning test with the
+arrays averaged over clones. Hence the cost of using the templates is at
+most $\delta$ in the normalized test metric. This holds for \emph{any}
+permutations of the two ends of every block, including between parallel
+multiedges. On vectors constant within each clone set the transition is
+exactly the previous multigraph transition. On the orthogonal complement
+it has norm at most $\delta$, by Jensen's inequality over incident
+blocks followed by regularity. Both subspaces are preserved between
+sides because every block is regular on both sides.
+
+The degree so far is $d_1=d_0(p+1)$. For any sufficiently large fixed
+$\Delta$, use $\lfloor\Delta/d_1\rfloor$ copies of this construction and
+fill the remaining $r<d_1$ degrees by $r$ perfect matchings between
+the two sides. Each matching pairs clone sets by a bijection, and
+within each pair uses one perfect matching as a separate block.
+Take $\Delta$ large enough that $r/\Delta\le\delta$. This costs at most
+another $\delta$. The norm on mean-zero vectors is now at most
+\[
+ (1-r/\Delta)\max\{1-\omega(1-\rho),\delta\}+r/\Delta < 1.
+\]
+All estimates hold after arbitrary independent relabelling inside each
+block. They imply connectivity and \eqref{eq:perturb}, since the
+accumulated error is at most $7\delta$. It remains to choose the
+relabellings so that the graph is simple and has large girth.
+
+\subsection{Removing short cycles without changing the estimates}
+\begin{lemma}\label{lem:girth}
+Suppose a bipartite multigraph of maximum degree $\Delta\ge2$ is
+partitioned into blocks between clone sets of size $K$. Each block has
+girth at least $g$, counting parallel pairs as cycles of length two.
+If $K>1+\sum_{j=1}^{2g+2}\Delta^j$, one can relabel the vertices of
+each block within its two clone sets to make the union have girth at
+least $g$. For fixed $\Delta$ and $g=O(\log N)$ this takes polynomial time.
+\end{lemma}
+\begin{proof}
+If a short cycle remains, let $\ell<g$ be the current shortest cycle length. Choose an
+$\ell$-cycle. It uses two distinct blocks at some vertex $x$. Choose
+one of them, $A$. In the same clone set choose $y$ at distance greater
+than $2g+2$ from $x$, possible by the assumed bound. Transpose $x,y$
+only in $A$. This preserves the isomorphism type of every block.
+
+We verify the strict descent, allowing parallel edges. Remove $x,y$
+temporarily. All their old neighbors fall into two groups according
+to their old center. A path in the remaining graph of length at most
+$\ell$ cannot join the two groups, by the distance bound. Consequently
+a new cycle of length at most $\ell$ meeting just one center uses two
+edges from the same old group. They either both moved or neither did.
+Restoring their old center maps the cycle injectively to an old cycle
+of the same length, using the identities of the edges. Cycles avoiding
+both centers are unchanged.
+
+A new cycle through both centers consists of two internally disjoint
+paths between them. Each such path uses neighbors in a single old group,
+so restoring the two end edges to their old center makes an old cycle.
+The edges are distinct, including for a path of length two. Each path
+therefore has length at least $\ell$, impossible for a cycle of length
+at most $\ell$. The chosen old cycle has no preimage, since exactly one
+of its two incident edges at $x$ moved. Thus the number of shortest
+cycles strictly decreases and no shorter cycle appears. At each length
+there are at most $N\Delta^g$ relevant cycles. Breadth-first search or
+enumeration finds the required cycles and far vertices in polynomial time.
+\end{proof}
+
+Choose, for example, $g=\lfloor\log_\Delta K/5\rfloor$ for all
+sufficiently large inputs, increasing the lower bound on $\Delta$ to
+ensure $\Delta\ge p+1$. This meets both girth requirements. Since
+$\log K=3\beta\log Q+O(1)$, it gives $g=\Omega(\log N)$ with the
+parameter choices below. In particular all parallel edges disappear.
+The sides were disjoint throughout, so no loop occurs.
+
+\section{Parameters, complexity and consequences}
+\begin{proof}[Proof of Theorem~\ref{th:transfer}]
+Using \eqref{eq:yes}, \eqref{eq:no}, \eqref{eq:perturb} and the bounds
+on $\cL$, the normalized cost of an honest assignment partition is at
+most $C(t)+e$, and the normalized cost of any partition decoding to
+value $t$ is at least $C(t)-e$, with
+\[
+ e=8\delta+\frac{\log M+6}{H}.
+\]
+Indeed $(1+t)\log Q/4=(1+t)(H-\log M)/8$.
+Choose $\delta$ sufficiently small, then $\beta>0$ sufficiently small,
+and take $Q$ a sufficiently high fixed power of $2m$ times a sufficiently
+large fixed perfect power. Then $\log M=\log(4m)+3\beta\log Q+O(1)$,
+and $e\le\eta$. These choices are independent of the assignment.
+They also give $\log N=\Theta(\log Q)$.
+Taking an optimal assignment in one direction and using $t\le\kappa$
+in the other proves \eqref{eq:main}.
+
+All orders are polynomial in the explicit source size for fixed
+accuracy. Large finite starting cutoffs can also be avoided by trying
+successive powers of two for the base of the perfect power until the
+prime interval and size bounds hold. Conservative integer bit-length
+bounds suffice for the slack. The walks, templates and cycle switches
+can all be enumerated in polynomial time. The number of modules in
+the YES witness is $Q$, supplied by the reduction. In decoding, counts
+of labels determine all row and column choices, including ties.
+Dummy sets of different sizes may be replicated uniformly to a common
+size for an identity of averages, but no such replication is performed
+by the algorithm.
+\end{proof}
+
+For clarity on the decision step, let $y>n$ be limiting source values
+and $\alpha<C(n)/C(y)$. The normalized YES cost times $\alpha$ stays
+strictly below the NO cost once the slack is small enough. A rational
+number strictly between these bounds separates the cases. The code
+length of a proposed partition divided by $\log N$ can be computed to
+any fixed absolute accuracy in polynomial time. All masses are rational
+with polynomial bit length and zero terms are omitted. For instance,
+scale each positive argument to $[1,2]$ by powers of two, and use
+$\log x=2\sum_{j\ge0} z^{2j+1}/(2j+1)$ with $z=(x-1)/(x+1)$, so
+$|z|\le1/3$. Polynomially many terms suffice even for inverse-polynomial
+error per summand. Alternatively the decoded assignment can be tested
+directly. This establishes hardness for a feasible approximation,
+and the separated intervals also exclude one-sided value estimates.
+For a symmetric multiplicative value estimate the corresponding factor
+is the square root of the ratio.
+
+\begin{corollary}\label{cor:variants}
+The same factor obstruction holds if a number of equal-sized modules
+is prescribed as part of the input, and for minimizing two-dimensional
+structural entropy. For recorded uniform teleportation at any fixed
+rational rate $0\le\tau<1$, the transfer holds with
+\[
+ C_\tau(t)=1-(1-\tau)(1+t)/8.
+\]
+In particular the H{\aa}stad source excludes every factor below
+$(101+27\tau)/(100+28\tau)$.
+\end{corollary}
+\begin{proof}
+The YES partition already has the required balance and the lower bound
+allows every partition. Two-dimensional structural entropy
+\cite{LP} on a regular graph is
+$\sum_s\mu_s\log(N\mu_s)+\sum_s\mu_s r_s\log(1/\mu_s)=H-\sv$,
+so the bounded code terms can simply be dropped. With recorded
+teleportation, on the reciprocal directed graph, the stationary
+law remains uniform. The new saving is
+$(1-\tau)\sv+\tau\sum_s\mu_s^2\log(1/\mu_s)$, and the second sum is
+at most one. The same error estimates with an extra $1/H$ suffice.
+\end{proof}
+
+A related maximization problem is the code length saved relative to
+one module. The transfer gives limiting YES and NO savings fractions
+$28/128$ and $27/128$, so a feasible maximizer with guarantee strictly
+greater than $27/28$ is NP-hard as well. For the second source the
+corresponding bound is $(3+B(t))/(3+t)$. The normalization here is
+different from a multiplicative guarantee on minimized code length.
+
+\section{Verification boundary}
+The files use finite averages and real logarithms. Except for the cube lemma,
+the declarations below belong to \texttt{MapEquation.Grid}.
+\begin{itemize}
+\item \texttt{Cube.exact\_gadget} checks the 16-equation gadget.
+\texttt{valid\_axis} and \texttt{agreement} prove the frequency and
+logarithmic estimates from arbitrary finite label arrays.
+\item \texttt{anova}, \texttt{four\_tests}, \texttt{sound} and
+\texttt{complete} prove the variance bound, the four-pair inequality,
+deterministic rounding and completeness for the ideal distribution.
+The mass hypothesis is that each board frequency is at most $M\mu_s$.
+\item \texttt{spectral\_near} and \texttt{sandwich} check the spectral
+test bound and composition with the incidence involution under explicit
+kernel hypotheses.
+\item \texttt{code\_bounds} estimates the correction in the full code
+length. The file \texttt{Regular.lean} defines a graph by loopless,
+symmetric neighbor lists with distinct entries indexed by a common port
+type. It proves the identity \eqref{eq:s} from these lists and derives
+the rate and board-mass conditions. For a graph indexed by a pair of grid coordinates and a
+macro index, \texttt{graph\_no} and \texttt{graph\_yes} prove the cost
+bounds under the one-sided saving discrepancies of \eqref{eq:perturb}.
+The latter also uses the indexing of points by their source variable.
+The label set in the lower bound is the image of the partition.
+\item \texttt{transfer}, \texttt{hastad\_margin},
+\texttt{maxcut\_margin} and \texttt{additive} check the gap arithmetic.
+\end{itemize}
+The source hardness theorems, construction of a graph satisfying
+the discrepancy estimates, padded walks, template construction, cycle switches,
+asymptotic parameter choices, complexity and the corollary are hand
+arguments. The formal development does not assert a machine-checked
+NP-hardness theorem.
+
+\begin{thebibliography}{99}
+\bibitem{Cubic} \emph{Hardness of the two-level map equation on cubic
+bipartite graphs}, companion manuscript in this repository, 2026.
+\bibitem{Hamann} M. A. Hamann, \emph{Scalable Community Detection},
+Ph.D. thesis, Karlsruhe Institute of Technology,
+\href{https://publikationen.bibliothek.kit.edu/1000133317/116133619}{KITopen 1000133317}.
+\bibitem{H} J. H{\aa}stad, Some optimal inapproximability results,
+\emph{J. ACM} \textbf{48} (2001), 798--859.
+\href{https://johanhastad.se/optimalinap.pdf}{Author's version}.
+\bibitem{HLW} S. Hoory, N. Linial and A. Wigderson,
+Expander graphs and their applications, \emph{Bull. Amer. Math. Soc.}
+\textbf{43} (2006), 439--561.
+\bibitem{KKMO} S. Khot, G. Kindler, E. Mossel and R. O'Donnell,
+Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?,
+\emph{SIAM J. Comput.} \textbf{37} (2007), 319--357.
+\bibitem{LP} A. Li and Y. Pan, Structural information and dynamical
+complexity of networks, \emph{IEEE Trans. Inform. Theory} \textbf{62}
+(2016), 3290--3339.
+\bibitem{LPS} A. Lubotzky, R. Phillips and P. Sarnak, Ramanujan graphs,
+\emph{Combinatorica} \textbf{8} (1988), 261--277.
+\bibitem{MOO} E. Mossel, R. O'Donnell and K. Oleszkiewicz, Noise
+stability of functions with low influences, invariance and optimality,
+\emph{Ann. of Math.} \textbf{171} (2010), 295--341.
+\bibitem{Direct} OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026}
+{\emph{A Direct Proof of Optimal Max-Cut Hardness}},
+preprint dated September 23, 2026, Theorem 1.2.
+\bibitem{RAB} M. Rosvall, D. Axelsson and C. T. Bergstrom,
+The map equation, \emph{Eur. Phys. J. Special Topics}
+\textbf{178} (2009), 13--23.
+\end{thebibliography}
+\end{document}
