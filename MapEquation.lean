@@ -4,3 +4,4 @@ import MapEquation.Subdivision
 import MapEquation.Cube
 import MapEquation.Mixing
 import MapEquation.Regular
+import MapEquation.Comparison
