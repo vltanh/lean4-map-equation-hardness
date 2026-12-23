@@ -105,4 +105,22 @@ theorem relative_gap {E : Wiring U Unit C} (b : Bundles G E)
   apply (two_weight b hw t).2 _ _ h
   linarith [mul_le_mul_of_nonneg_left (refCost_bound U (Unit × C) t) hε]
 
+/-- A single test for a returned partition, covering simultaneous
+multiplicative and additive error. Natural logarithms are used here. -/
+theorem Reduces.distinguish {U J I : Type} [Fintype U] [Fintype J]
+    [Nonempty U] [Nonempty J] {G : Atoms U} {a : ℝ} {cut : ModuleSet U J → ℝ}
+    (D : Reduces G a cut) (t : Tune a (target a (size U)))
+    {δ ε b : ℝ} (he : 0 ≤ ε)
+    (margin : ε * (log (Fintype.card J) + 3.2655) + b < 0.0001 * δ)
+    (promise : Factor G ∨ PackingBound G δ)
+    {P : Finset I} {M : I → ModuleSet U J} (p : Partition P M)
+    (approx : ∀ K, HasCode a cut K → code a cut P M ≤ (1+ε)*K+b) :
+    Factor G ↔ code a cut P M ≤ (1+ε)*refCost U J a+b := by
+  refine ⟨fun hf => approx _ (D.1.mp hf), fun cheap => ?_⟩
+  rcases promise with hf|hn
+  · exact hf
+  · have h : (1+ε)*refCost U J a+b < refCost U J a + 0.0001*δ := by
+      linarith only [margin, mul_le_mul_of_nonneg_left (refCost_bound U J t) he]
+    exact (D.2 _ _ hn h ⟨I,P,M,p,cheap⟩).elim
+
 end MapEquation

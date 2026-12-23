@@ -14,6 +14,7 @@ import MapEquation
 #print axioms MapEquation.Cycles.weighted_blocks
 #print axioms MapEquation.Bundles.realizes
 #print axioms MapEquation.reduction
+#print axioms MapEquation.Reduces.distinguish
 #print axioms MapEquation.unweighted
 #print axioms MapEquation.two_weight
 #print axioms MapEquation.relative_gap
@@ -64,6 +65,14 @@ import MapEquation
 #print axioms MapEquation.Hier.symbol_step
 #print axioms MapEquation.Hier.use_eq
 #print axioms MapEquation.Hier.codebooks_eq
+#print axioms MapEquation.Hier.ideal_uniform
+#print axioms MapEquation.Hier.graph_uniform
+#print axioms MapEquation.Hier.GridInstance.cut_discrepancy
+#print axioms MapEquation.Hier.GridInstance.witness
+#print axioms MapEquation.Hier.GridInstance.soundness
+#print axioms MapEquation.Hier.strict_gap
+#print axioms MapEquation.Hier.GridInstance.distinguish
+#print axioms MapEquation.Hier.GridInstance.distinguish_lift
 #print axioms MapEquation.Hier.charge_upper
 #print axioms MapEquation.Hier.structural_upper
 #print axioms MapEquation.Transport.telescope

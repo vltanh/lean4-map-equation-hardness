@@ -17,6 +17,29 @@ def source():
     print("16 parity inputs and rational factor checks passed")
 
 
+def margins():
+    # Work in bits and use exact rationals, including the integer threshold
+    # after degree reduction. The largest logarithm may be enormous.
+    for j in range(1, 61):
+        r = F(101, 100) - F(1, 100 * j)
+        eps = (101 - 100*r) / (256*(1+r))
+        y = (7 - (F(3, 4) - 4*eps))/8 + eps/2
+        z = (7 - (F(11, 16) + 4*eps))/8 - eps/2
+        assert (y, z) == (F(100, 128) + eps, F(101, 128) - eps)
+        assert z - r*y == (101 - 100*r)/256 > 0
+        for d in (3, 4, 7, 101):
+            alpha = F(1, 200*d)
+            beta = alpha * (z - r*y) / (2*r)
+            for frac in (F(0), F(99, 100)):
+                h = 1000 // beta + frac
+                yes = (alpha*y + beta)*h + 5
+                no = alpha*z*h - 20
+                assert r*yes < no
+                threshold = ((alpha*(y+z) + beta) * (h // 1)) // 2
+                assert yes < threshold < no
+    print("480 exact checks of factor margins and integer thresholds passed")
+
+
 def four_boards():
     # Profiles scaled by 2. Endpoints' decoded probabilities are scaled by 8.
     profiles = set()
@@ -174,6 +197,7 @@ def switches():
 
 if __name__ == "__main__":
     source()
+    margins()
     four_boards()
     incidence_walk()
     arbitrary_labels()

@@ -1,6 +1,6 @@
 import MapEquation.Peeling
 
-/-! Main finite statements for Section 9. The unweighted graph is shared
+/-! Main finite statements for the random-walk approximation. The unweighted graph is shared
 by the cost comparison, the partition labels, and the constructed books.
 The input records describe residual transitions and counting identities.
 The computation of those records and the running time are hand proofs. -/
