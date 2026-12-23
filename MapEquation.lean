@@ -5,3 +5,4 @@ import MapEquation.Cube
 import MapEquation.Mixing
 import MapEquation.Regular
 import MapEquation.Comparison
+import MapEquation.CubeProfile

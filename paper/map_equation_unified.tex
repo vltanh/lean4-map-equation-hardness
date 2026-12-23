@@ -1,0 +1,2114 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[hmargin=1.05in,vmargin=0.96in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Approximating the map equation on graphs with unrestricted hierarchies}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\lab}{\mathcal P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Lmap}{L_{\rm map}}
+\newcommand{\LS}{L_{\rm str}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\sv}{\mathcal S}
+\setlength{\emergencystretch}{2em}
+\title[Approximating the map equation]{Approximating the map equation on graphs\\
+with unrestricted hierarchies}
+\date{December 23, 2026}
+\subjclass[2020]{68Q17, 68W25, 05C85, 94A17}
+\keywords{Map equation, graph compression, logarithmic arrangement,
+structural entropy, approximation algorithms, community detection}
+\begin{document}
+\begin{abstract}
+A hierarchy of codebooks can give a random walker short local names
+for vertices. How well can we find such a hierarchy in polynomial time?
+On every simple unweighted graph we obtain an
+$O(\log n/\log\log n)$ approximation, even if the output must have
+only two levels. The benchmark allows arbitrary depth. We prove that a
+constant-factor approximation exists exactly when one exists for minimum
+logarithmic arrangement, or equivalently for the map equation on cubic
+bipartite graphs. We give a constant factor on classes with efficient
+strongly sublinear separators. On paths and cycles we find the exact
+optimum. At every fixed regular degree from three onward, every factor
+below $101/100$ is NP-hard even on bipartite expanders of logarithmic
+girth. We also determine how many levels a constant factor requires.
+Order $\log\log n$ is sufficient and sometimes necessary, even
+on cubic bipartite graphs. Cycles require only order $\log^* n$. We also give separate two-level
+hardness results and specify which finite inequalities are checked in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A description of a walk can reuse names in different parts of a network.
+Local names save space, but arriving in a new region requires identifying
+its codebook. The map equation \cite{FlatRB,RAB,RB} measures both costs.
+Its minimum depends on the organization of the graph and on how many
+levels the description may use. We study the ordinary first-order
+objective with one occurrence of each vertex. We retain the full
+stationary entropy throughout. Bounds for this objective need not predict
+the quality of any particular search heuristic.
+
+Our graphs are undirected, simple, unweighted and have at least one edge
+unless otherwise indicated. Ignore isolated vertices under degree
+stationarity. Write $n$ for the remaining order, $D=2|E|$ and $L_*$
+for the minimum description length over all finite hierarchies. A
+book may contain vertex symbols, submodule symbols, or both. All the
+approximation and hardness conclusions below also apply if the two
+types must be kept separate. Logarithms are natural unless subscripted,
+and $\lg=\log_2$.
+
+\begin{theorem}\label{th:algorithm}
+A deterministic polynomial-time algorithm returns a two-level code
+of cost at most $O(\log n/\log\log n)L_*$. More precisely set
+$H_0=\max\{2,\lceil\lg D\rceil\}$ and let $m$ be the largest integer
+with $m2^m\le H_0$. A valid bound is $1414(H_0/m)L_*$.
+\end{theorem}
+The large constant makes the explicit bound useful primarily for
+checking the proof. The algorithm tries a small list of component sizes,
+solves a metric linear program at each, and compares the resulting
+codes. Its analysis uses a different tree from the input hierarchy.
+The new tree splits the old one at centroids weighted by vertex degrees.
+An edge charged to a centroid must spend a symbol at that book.
+This observation pays for a whole sequence of separators at once.
+
+\begin{theorem}\label{th:equiv}
+The following problems admit polynomial-time constant-factor
+approximations either all together or none at all.
+\begin{enumerate}
+\item The hierarchical map equation on general graphs.
+\item The same problem restricted to connected cubic bipartite graphs,
+even with any prescribed fixed girth lower bound.
+\item Minimum structural entropy on general graphs, with arbitrary
+or binary coding trees.
+\item Minimum logarithmic arrangement on general graphs, minimizing
+$\sum_{xy\in E}(1+\lg|\sigma(x)-\sigma(y)|)$ over vertex orders $\sigma$.
+\end{enumerate}
+A constant factor is achievable on every hereditary graph family
+with polynomial-time balanced vertex separators of order
+$O(n^{1-\delta})$ for a fixed $\delta>0$, including graphs excluding
+any fixed minor.
+\end{theorem}
+
+\begin{theorem}\label{th:degree}
+On graphs of maximum degree at most two there is a polynomial-time exact
+algorithm for $L_*$. For every fixed $d\ge3$ and $1\le r<101/100$,
+an $r$-approximation is NP-hard on connected $d$-regular bipartite
+expanders of logarithmic girth. The cheap witness has at most three
+levels. The lower bound allows any arity and depth. The same hardness
+factor holds for structural entropy and minimum logarithmic arrangement.
+\end{theorem}
+
+The number of levels also has a sharp worst-case order. Given a
+good hierarchy we can compress it to $O(\log\log n)$ levels while
+preserving a constant factor. For some connected cubic bipartite
+graphs even an algorithm with unlimited running time needs
+$\Omega(\log\log n)$ levels for any fixed factor
+(Theorem~\ref{th:depth}). On cycles we obtain a uniform additive
+estimate for every depth cap (Theorem~\ref{th:cycles}).
+In particular a two-level answer as in Theorem~\ref{th:algorithm}
+cannot give a universal constant.
+
+Theorem~\ref{th:equiv} leaves the existence of a general constant factor
+open. The algorithms on graphs with separators do not settle it on
+cubic graphs. Indeed the hard family in Theorem~\ref{th:degree} has
+linear-size balanced separators. On a family with a fixed positive
+expansion bound the one-book code already gives a constant factor.
+For a general graph that bound can go to zero.
+
+\subsection*{Related questions}
+Mestre and Pupyrev \cite{MP} obtain an $O(\log(k+1))$ approximation
+for logarithmic arrangement at treewidth $k$. They ask about sublogarithmic
+approximation and the complexity on simple graphs. Our contributions
+include a sublogarithmic bound for arbitrary input graphs and a
+multiplicative hardness gap on simple cubic graphs. We use the bit-cost
+convention in their definition. The edge objective differs from the
+successive gaps in each adjacency list. A key ingredient is partitioning
+into components of bounded size, studied by Lee \cite{Lee}. We include
+a bicriteria rounding proof to specify all constants. Our use of
+spreading metrics is related to hierarchical clustering \cite{RP}.
+The cost here depends logarithmically on cluster size and the map
+objective also charges each intermediate codebook. The small-set
+expansion hardness in \cite[Sec.~7]{RP} concerns the linear cluster
+cost. A size change from $n$ to $n/c$ for fixed $c>1$ changes log
+size by only an additive constant, so that argument does not give the
+constant-factor lower bound sought here.
+
+
+Brandes et al.~\cite{Brandes} established hardness for modularity, a
+different objective. Hamann \cite[Sec.~1.3.4]{Hamann} explicitly reported
+that he knew of no complexity result for optimizing the map equation.
+Smiljani\'c et al.~\cite[Sec.~4]{Tutorial} appeal to the complexity of
+community detection in general. Von Pichowski et al.~\cite[Sec.~2]{Pool}
+describe the specific optimization problem as NP-hard. Neither passage
+supplies a reduction for this objective. Smith et al.~\cite[Sec.~4]{CME}
+suggest a reduction from traveling salesman for the Content Map Equation,
+without a construction in that passage. Hardness with extra input features
+would in any case require a restriction argument to cover the ordinary
+objective. We make no claim of publication priority.
+
+\section{One random step and the lowest shared codebook}\label{sec:book}
+Consider a stationary step $(X,Y)$ with marginal $\pi$, positive at
+every vertex. Write $H=-\sum_x\pi_x\log\pi_x$. A codebook is a node
+$v$ of a rooted tree, with a nonempty set $A_v$ of descendant vertices.
+A vertex itself is a terminal symbol. A book can have child books,
+direct vertex symbols, or both. Thus the lower bound even permits mixed
+books. A flat code has one root book and one book per module.
+A redundant nonroot book with a single child book of equal support
+uses two symbols of rate $e$, so contracting it saves $2e\log 2$
+without changing the entry rate in its parent. A redundant root has
+zero cost. It suffices to work with distinct descendant
+sets.
+
+Let $J$ be the lowest \emph{book} containing both endpoints. Define
+\[
+ m_v=\pi(A_v),\qquad
+ e_v=\Pr[X\in A_v,Y\notin A_v],\qquad d_v=\Pr[J=v].
+\]
+The root has exit rate zero and $\sum_v d_v=1$. Stationarity gives
+equal entering and exiting rates. For a step between different vertices
+$J$ is their least common ancestor. A self-step uses the book containing
+the direct vertex symbol. Put $f(x)=x\log x$ with $f(0)=0$.
+
+\begin{lemma}\label{lem:expand}
+The use rate of book $v$ is $W_v=2e_v+d_v$. In particular,
+\begin{equation}\label{eq:map}
+ \Lmap(\T)=H+\sum_v\big[f(2e_v+d_v)-2f(e_v)\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+First count the symbols other than the exit. Each child book contributes
+its exit rate by stationarity, and each direct vertex contributes its
+visit rate. Count these flows at the starting point of a step. A point
+in a child book contributes if the step leaves that child. A direct
+vertex contributes on every step from it. Together these count precisely
+the disjoint events of exiting $v$ and having $J=v$. Adding the exit
+symbol gives $W_v$. The weighted entropy of a book with symbol rates
+$r_i$ is $f(\sum_i r_i)-\sum_i f(r_i)$. Each vertex rate appears once
+and each nonroot book exit rate twice, as exit and as entry in its
+parent. Summation gives \eqref{eq:map}, equivalently the recursive
+formula in \cite[eqs.~(2)--(4)]{RB} and \cite[Appendix]{KR}.
+\end{proof}
+
+For loopless walks the structural entropy of a coding tree
+\cite{LP,Pan} is
+\begin{equation}\label{eq:se}
+ \LS(\T)=H+\E\log m_J.
+\end{equation}
+Indeed each nonroot node $v$, including terminal vertices, contributes
+$e_v\log(m_{\rm parent}/m_v)$, with $m_x=e_x=\pi_x$ at a vertex.
+A step charges exactly the edges of the tree path from $X$ up to $J$.
+The logs telescope. On a regular graph this is the average of
+$\log |A_J|$ over edges. In formulas involving self-steps we simply
+use the right side of \eqref{eq:se} as an auxiliary statistic.
+
+\section{A comparison independent of the depth}\label{sec:rank}
+Assume the stationary flow satisfies
+\begin{equation}\label{eq:exp}
+ e(A)\ge\gamma\pi(A)(1-\pi(A))\qquad(0<\gamma\le1)
+\end{equation}
+for every set $A$. On an undirected graph a normalized spectral gap
+$\gamma$ suffices by applying the Rayleigh bound to a centered indicator.
+The bipartite eigenvalue $-1$ causes no problem for this inequality.
+
+\begin{theorem}\label{th:comparison}
+For every tree under \eqref{eq:exp},
+\[
+ \Lmap(\T)\ge \LS(\T)+\log\gamma-1 .
+\]
+For every tree even without expansion,
+\[
+ \Lmap(\T)\le \LS(\T)+1+\log 2+2\log 2\sum_v e_v .
+\]
+\end{theorem}
+\begin{proof}
+The contribution of a book in \eqref{eq:map} is
+\begin{equation}\label{eq:charge}
+ d_v\log W_v +2e_v\log(W_v/e_v)\ge d_v\log W_v
+\end{equation}
+with zero-weight terms omitted. Bounding $W_v$ by expansion alone
+would lose control near the root, where $1-m_v$ can be tiny.
+Instead let $F_v=\Pr[m_J\ge m_v]$. When both endpoints lie in
+$A_v$, their lowest shared book is contained in $A_v$. To have at
+least mass $m_v$ it must be $v$ itself. It follows that
+\[
+ F_v\le 1-m_v+e_v+d_v,\qquad
+ \gamma m_vF_v\le e_v+(e_v+d_v)=W_v .
+\]
+Order the books by decreasing mass, omit zero $d_v$, and let $s_i$ be
+the cumulative sum of the first $i$ probabilities, $s_0=0$. Ties only
+increase $F_i$ relative to $s_i$. Hence
+\[
+ \sum_i d_i\log F_i\ge\sum_i (s_i-s_{i-1})\log s_i
+ \ge\int_0^1\log x\,dx=-1 .
+\]
+Substituting in \eqref{eq:charge} proves the first claim. For the other
+direction $e_v+d_v\le m_v$, so $W_v\le 2m_v$. Also
+$2e_v\log(W_v/e_v)\le 2e_v\log 2+d_v$ by $\log(1+x)\le x$.
+Sum these bounds.
+\end{proof}
+
+\section{How far apart can the two optimal costs be?}
+The comparison has a consequence independent of the hardness
+construction. Start from any coding tree for a loopless stationary
+walk. Let $S=\LS(\T)$ and let $h_v=-\log m_v$ for each node,
+including vertex leaves. The root has height zero. The heights
+increase down the tree.
+\begin{theorem}\label{th:thin}
+There exists a hierarchy of map cost at most
+\[
+ S+2\sqrt{(\log 2)S}+1+\log 2.
+\]
+If a book may not mix vertex and submodule symbols, add at most
+$2\log 2$. Consequently under \eqref{eq:exp} the respective optimal
+costs $L_*,S_*$ satisfy
+\[
+ S_*+\log\gamma-1\le L_*
+ \le S_*+2\sqrt{(\log 2)S_*}+1+3\log 2 .
+\]
+\end{theorem}
+\begin{proof}
+Fix a spacing $b>0$ and a uniform offset in $[0,b)$. Mark the grid
+of heights consisting of that offset plus all integer multiples of $b$.
+Keep the root and all terminal vertices. Keep a nonroot book $v$ if
+$(h_{\rm parent},h_v]$ contains a mark. Reattach each kept node to
+its nearest kept strict ancestor.
+
+For a fixed edge, let $h$ be its original lowest shared book height.
+The new lowest shared book lies at or below the first node on the
+original root-to-book path crossing the last mark at or below $h$.
+If that mark is negative, use the root instead. The loss of height is
+at most the distance back to the last mark, of mean $b/2$. The new
+expected structural cost is at most $S+b/2$. Meanwhile the probability
+of keeping $v$ is at most $(h_v-h_{\rm parent})/b$. The retained
+exit rates are unchanged. Summing over internal books and using the
+path identity for structural entropy, including the leaf terms, gives
+\[
+ \E\sum_{\text{kept books }v} e_v
+ \le b^{-1}\sum_{v\ne\text{root}}e_v(h_v-h_{\rm parent})=S/b .
+\]
+Use the upper estimate of Theorem~\ref{th:comparison} and take
+$b=2\sqrt{(\log 2)S}$. Some offset achieves at most the average.
+For $S=0$ take the limiting bound, using finiteness of the set of
+prunings. A direct vertex symbol in a mixed book may be replaced by
+a singleton book. The entry rate equals the original symbol rate
+because the walk is loopless, and the new book charges $2\pi_x\log 2$.
+Their total extra cost is at most $2\log 2$. Apply the lower estimate
+of Theorem~\ref{th:comparison} to finish.
+\end{proof}
+
+In particular the difference between the two optima on a fixed-gap
+regular expander family is $O(\sqrt{\log N})$. The path formula
+and \eqref{eq:exp} bound the structural cost below by
+$\gamma(H-1)$, since on any path
+$\sum_v m_v\log(m_{\rm parent}/m_v)\le\sum_v(m_{\rm parent}-m_v)\le1$.
+Thus the two optimal costs have ratio tending to one for fixed positive
+expansion and diverging vertex entropy.
+\section{From arbitrary codes to balanced cuts}\label{sec:transport}
+Return to a simple unweighted graph. Use a uniformly random directed
+edge $(X,Y)$, so $\pi_x=d_x/D$ for vertex degree $d_x$. Write
+$b=\E\log d_Y$. A book has integer use count $w_v=DW_v$. Its symbol
+for a tree neighbor has count equal to the number of graph edges
+across the associated tree cut. For a terminal symbol that number is
+the degree. An emitted symbol of count $a$ costs $\log(w_v/a)$.
+In particular the sum of these costs for a directed step, denoted
+$\ell(X,Y)$, has expectation $\Lmap$.
+
+Two elementary bounds will be useful. One has
+\begin{equation}\label{eq:floor}
+ \Lmap\ge\max\{\log 2,b\}.
+\end{equation}
+Indeed both directions of every edge incident to a direct vertex
+visit its book. Thus the final symbol alone costs at least $\log 2$.
+Conditional on a starting vertex, generate symbols with their
+codebook probabilities until the first vertex symbol is reached.
+Each possible neighbor has a distinct terminating path. The probabilities
+of these paths sum to at most one, even if the process could fail to
+terminate. The arithmetic--geometric mean inequality for the $d_X$
+neighbors gives conditional mean length at least $\log d_X$.
+
+\begin{lemma}[Passing through a book]\label{lem:path}
+If a step visits a book $v$, then
+$\ell(X,Y)\ge\log w_v-\log d_Y$.
+\end{lemma}
+\begin{proof}
+Follow the suffix from $v$ to $Y$. Between consecutive books the
+emitted symbol count is at most the use count of the next book,
+since that book contains the reverse symbol with exactly the same
+count. The logarithms telescope to the claimed inequality. All
+earlier costs are nonnegative.
+\end{proof}
+
+\begin{theorem}[Centroid conversion]\label{th:centroid}
+Given a code of cost $L$, one can build in polynomial time a coding
+tree $R$ of structural entropy $S$ satisfying
+\[
+ S\le L+2\log(8L+34),\qquad S\le 2L+16 .
+\]
+In particular if $s$ is the total degree of the leaves below the
+new least common ancestor of a random edge, then
+$\E\log s\le 3L+16$. No expansion, degree bound or depth bound is required.
+\end{theorem}
+\begin{proof}
+View the original code as an unrooted tree with weight $d_x$ on a
+vertex leaf and zero on a book. In a connected piece with at least
+two leaves, remove a centroid book, retaining the nonempty leaf sets
+of the resulting components as children. Recurse until each piece
+has one leaf. A centroid can be found by walking toward any component
+of more than half the weight until none exists. If that would enter
+a leaf, use the adjacent book instead. Only a single-leaf child can
+then exceed half. Ignore components of weight zero.
+
+For each selected book $v$ let $s_v$ be the volume of its piece,
+$k_v=\lfloor\lg s_v\rfloor$, and $q_v$ the number of directed graph
+edges first separated there. Pieces with the same $k_v$ are disjoint
+in leaves, so their volumes sum to at most $D$. Let $P$ be the
+separating book of a random step. The endpoints are in different
+components after deleting $P$, so the step visits $P$ in the original
+tree. In particular $0<q_P\le w_P$. This comparison is valid even
+if $P$ is far from the original least common ancestor. Lemma~\ref{lem:path}
+now yields
+\[
+ S=\E\log(s_P/d_Y)\le L+\E\log(s_P/q_P).
+\]
+Put $K=\E k_P$. Since $\Pr(P=v)=q_v/D$,
+\[
+ \E\frac{s_P/q_P}{(k_P+1)(k_P+2)}
+ \le \sum_{j\ge0}\frac{1}{(j+1)(j+2)}=1 .
+\]
+Twice applying concavity of the logarithm gives
+$S\le L+2\log(K+2)$. Moreover $K\le 2\E\log s_P=2(S+b)$.
+The tangent bound $\log z\le\log16+z/16-1$ and $b\le L$ give
+$S\le2L+16$. Substitution gives $K+2\le8L+34$, proving both claims.
+\end{proof}
+
+Together with Theorem~\ref{th:thin} this proves, on \emph{every}
+simple unweighted graph,
+\[
+ S_*-2\log(8L_*+34)\le L_*
+ \le S_*+2\sqrt{(\log 2)S_*}+1+3\log 2 .
+\]
+Consequently the ratio of the two optima tends to one whenever
+either diverges. The comparison is between optima. Keeping a bad
+hierarchy fixed can give a very different answer.
+
+\section{A deterministic sublogarithmic approximation}\label{sec:alg}
+For $k\ge1$ let $p_k$ be the smallest fraction of edges crossing a
+partition into sets of at most $k$ vertices. Equivalently, remove
+the fewest edges so each component has order at most $k$, and divide
+by $|E|$. Lee \cite{Lee} gives an $O(\log k)$ approximation with
+the original size limit. We allow twice the size.
+
+\begin{lemma}\label{lem:roundlp}
+In deterministic polynomial time one can produce sets of size at most
+$2k$ with crossing fraction at most $4(1+\log(4k))p_k$.
+\end{lemma}
+\begin{proof}
+Minimize the average edge distance in a semimetric $0\le d\le1$,
+subject to $\sum_y(1-d(x,y))\le k$ at every vertex. Use zero diagonal,
+symmetry and all triangle inequalities. This is a polynomial-size
+rational linear program. A partition yields feasible zero-one distances
+so the LP optimum is at most $p_k$.
+
+Use a common radius $r$ uniform in $[1/4,1/2)$ and order all centers
+uniformly at random. Give each vertex to the first closed ball
+containing it. Each ball has at most $2k$ vertices by the constraints.
+For a fixed edge $xy$, the conditional cut probability $p_{xy}(r)$
+is the fraction of centers touching at least one end that touch exactly
+one. Rank the centers by $\min\{d(z,x),d(z,y)\}$ in increasing order,
+breaking ties arbitrarily. Only the first $4k$ can touch the edge.
+Rank $j$ contributes at most $1/j$ and only for an interval of length
+at most $d(x,y)$ by the triangle inequality. Thus the mean charge is
+at most $4d(x,y)\sum_{j=1}^{4k}1/j\le4d(x,y)(1+\log(4k))$.
+
+Enumerate the intervals between input distances in the radius range
+and minimize the sum of conditional probabilities. For this radius,
+maintain an edge account of $p_{xy}(r)$ for every as yet untouched edge.
+Choose an unused center for which the number of newly split untouched
+edges is at most the sum of accounts newly touched. Such a center exists
+by summation over the unused centers. For each untouched edge all its
+touching centers remain unused, so its two totals agree exactly.
+Discard touched accounts and repeat. All operations on LP output and
+rational accounts have polynomial bit complexity.
+\end{proof}
+
+\begin{lemma}[Cost of a small-module partition]\label{lem:flat}
+If modules have size at most $u$ and crossing fraction $p$, the full
+two-level cost is at most $\log u+p\log D+4$.
+\end{lemma}
+\begin{proof}
+The structural cost is the conditional entropy of a vertex given its
+module, plus $\sum_A e_A\log(1/m_A)$. The first term is at most
+$\log u$ and each nonempty module has mass at least $1/D$.
+Apply Theorem~\ref{th:comparison} with $\sum e_v=p\le1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:algorithm}]
+Set $t_i=2^i$ and $k_i=2^{t_i}$ for $0\le i<m$. Run
+Lemma~\ref{lem:roundlp} for each $k_i$ and return the cheapest
+two-level code among the candidates. Compare costs by integer products
+as in Section~\ref{sec:more}. The largest size parameter can be capped
+at $n$ and all sizes have polynomial bit length.
+
+For the analysis only, take the centroid tree of an optimal hierarchy
+and put $Z=2\log s$, with $s$ as in Theorem~\ref{th:centroid}.
+Cut that tree at maximal subtrees of order at most $k_i$.
+If the endpoints separate, $s\ge|\lca(X,Y)|>k_i$, where the bars
+count descendant vertices. Hence $p_{k_i}\le\Pr(Z>t_i)$.
+A geometric sum gives
+\begin{equation}\label{eq:sumcut}
+ \sum_{i<m} t_i p_{k_i}
+ \le \E\sum_{i<m:\ t_i<Z}t_i\le 2\E Z\le 12L_*+64\le108L_* .
+\end{equation}
+For $t_i\ge1$ one has $4(1+\log(4k_i))\le13t_i$.
+Thus some computed partition has crossing fraction at most
+$13\cdot108L_*/m$. Its log size cap is at most
+$(1+2^{m-1})\log2\le 2^m$. By Lemma~\ref{lem:flat} its cost is at most
+\[
+ 2^m+4+13\cdot108 H_0L_*/m
+ \le 1414 H_0L_*/m .
+\]
+The last step uses $m2^m\le H_0$ and $L_*\ge\log2$. Since
+$n\le D<n^2$ and $m=\Theta(\log H_0)$, this proves the claim.
+\end{proof}
+
+\subsection*{Why the metric relaxation alone has a limit}
+Consider the benchmark $1+\sum_{i:\,k_i<n} t_i\,\mathrm{LP}_{k_i}$
+with the relaxation in Lemma~\ref{lem:roundlp}. On fixed-degree
+expanders it is $\Theta(\log\log n)$, while the hierarchy optimum is
+$\Theta(\log n)$. Indeed for sufficiently large $k$ take a graph
+distance truncated at $a=c\log k$ and divided by $a$. For small
+fixed $c>0$ every open $a$-ball has at most $k$ points, giving
+$\mathrm{LP}_k=O(1/\log k)$. For the reverse bound restrict to
+$k_i<n/4$. Expansion forces every partition with pieces of order
+at most $2k_i$ to cut a positive fraction, and the rounding proof
+bounds this fraction by $O(t_i)\mathrm{LP}_{k_i}$. There are
+$\Theta(\log\log n)$ such indices. The hierarchy optimum follows
+from Theorem~\ref{th:comparison} and the path estimate after
+Theorem~\ref{th:thin}. This is a limitation of this particular
+lower bound. It gives no computational hardness beyond our gap theorem.
+
+\section{Logarithmic arrangements and the separator profile}\label{sec:layout}
+For a tree $R$ and an order $\sigma$ put
+\[
+ T(R)=\E\lg|\lca(X,Y)|,\qquad
+ A(\sigma)=1+\E\lg|\sigma(X)-\sigma(Y)|.
+\]
+The former counts leaves and the latter uses bits per edge as in
+\cite{MP}. Write $T_*,A_*$ for their minima. A depth-first order
+satisfies $A\le1+T$. Conversely put the ordered vertices at consecutive
+integer positions. Translate them by a uniform integer from $0$ to
+$2^h-1$, where $h=\lceil\lg n\rceil$, and take nested dyadic intervals
+of lengths $2^j$, $0\le j\le h+1$. Keep only occupied intervals.
+For a gap $a$ the probability of separation at level $j\le h$ is
+$\min(1,a/2^j)$. The first common level $J$ therefore satisfies
+\[
+ \E[J\mid a]\le\lceil\lg a\rceil+2\le\lg a+3 .
+\]
+Enumerate the shifts and choose one minimizing $\E J$.
+This yields $T\le\E J\le A+2$. For regular graphs $S=T\log2$.
+In particular the regular-graph optima $S_*/\log2$ and $A_*$ differ
+by at most two, which is important for preserving hardness ratios.
+
+\begin{lemma}\label{lem:layout}
+Any order yields in polynomial time a hierarchy of cost $O(A)$
+on an arbitrary simple graph.
+\end{lemma}
+\begin{proof}
+At a fixed dyadic level $j$ let $B_j(x)$ be the interval class of $x$.
+The size is at most $2^j$. For a degree-weighted random vertex $Y$,
+\[
+ \E\frac{\operatorname{vol}(B_j(Y))}{|B_j(Y)|d_Y}=1
+\]
+by summing within each class. Restrict this expectation to steps with
+$J=j$ to get an upper bound of one. Apply the weights
+$1/((j+1)(j+2))$ and the two concavity steps of
+Theorem~\ref{th:centroid}. Thus
+$S\le(\log2)\E J+2\log(\E J+2)$.
+Each step exits at most $J$ proper books. The upper bound of
+Theorem~\ref{th:comparison} proves the claim. Removing unary books
+and converting to pure books if needed costs at most an additional
+$2\log2$ by the singleton construction of Theorem~\ref{th:thin}.
+\end{proof}
+
+In the other direction, Theorem~\ref{th:centroid} gives
+$T\le(3L+16)/\log2$ for the new tree, hence $A=O(L)$.
+To turn an arbitrary structural tree into a code in polynomial time,
+retain books crossing integer multiples of $\log2$ in the pruning of
+Theorem~\ref{th:thin}. Along any step the loss in structural height is
+at most $\log2$ and the number of exits is at most one plus the
+original log mass ratio from the starting leaf to the common ancestor
+divided by $\log2$. These decisions use integer comparisons of volumes.
+The resulting cost is $O(S+1)=O(S)$, since the common ancestor contains
+both endpoints and
+$\E\log((d_X+d_Y)/d_Y)\ge\log2$ by symmetry. Binary refinement
+can only decrease structural entropy. This proves the equivalence
+of items 1, 3 and 4 in Theorem~\ref{th:equiv}. It also transfers
+Theorem~\ref{th:algorithm} to both other objectives.
+
+\subsection*{An exact target for the remaining approximation question}
+Let $M$ be the least nonnegative index with $k_M\ge n$. Define
+\[
+ P=1+\sum_{i<M} t_i p_{k_i}.
+\]
+Then $P=\Theta(T_*)=\Theta(L_*)$ by the following constructive argument.
+The lower-bound direction uses \eqref{eq:sumcut}, or the same geometric
+sum applied directly to $\lg|\lca|$. For the converse, take one partition
+at each scale, with crossing fractions $c_i$. At level $i$ use the common
+refinement of all partitions at indices $j\ge i$, with a single root at
+$M$ and singleton leaves at the bottom. If the largest separating index
+is $i$, the common ancestor has order at most $k_{i+1}$.
+If no partition separates the edge its order is at most two.
+Consequently
+\[
+ T\le1+2\sum_{i<M} t_i c_i.
+\]
+Using optimal partitions proves the upper bound. In particular,
+obtaining a constant factor for the \emph{sum} is necessary and
+sufficient. A sufficient algorithmic condition is a constant-factor
+cut guarantee at every scale allowing output size $k_i^C$ for fixed
+$C\ge1$. This only multiplies the last display by $C$.
+No nesting assumption on the separate outputs is needed.
+
+\subsection*{A constant factor for graphs with separators}
+Suppose every induced subgraph of order $s$ admits a computable
+separator of at most $Cs^{1-\delta}$ vertices leaving components of
+size at most $\theta s$, with $\delta>0$ and $\theta<1$ fixed.
+We may decrease $\delta$ to at most one. Recurse on the components,
+putting the separator vertices at the current node as individual
+leaves. An edge first separated here meets a separator vertex.
+If an incident separator vertex has original degree at least
+$s^{\delta/2}$, charge the cost $\lg s$ to that endpoint, at most
+$(2/\delta)\lg d_x$ per incident edge. The total of these charges
+is $O(Db)$ in bits. Otherwise there are at most $Cs^{1-\delta/2}$
+such edges at the node. Spread their cost equally over its $s$
+vertices. Along a root path the total per vertex is bounded by a
+constant, since there are only constantly many sizes per dyadic
+range and $\sum_{j\ge0}(j+1)2^{-j\delta/2}<\infty$.
+Thus $T=O(1+b)=O(L_*)$ by \eqref{eq:floor}. Use the depth-first
+order and Lemma~\ref{lem:layout}. The excluded-minor case follows
+from Alon, Seymour and Thomas \cite{AST}.
+
+
+\section{Hardness from binary equations}\label{sec:gap}
+We first prove the hardness result with a large fixed degree.
+Bipartiteness is a property of the graph. We use the ordinary code
+even on these inputs, with no specialized bipartite convention.
+\begin{theorem}\label{th:gap}
+For every sufficiently small fixed $\eps>0$ and every sufficiently large
+fixed integer $\Delta$ depending on $\eps$, the following distinction is
+NP-hard on connected simple unweighted $\Delta$-regular bipartite graphs
+on $N$ vertices.
+\begin{align*}
+ \textup{YES}\quad &\text{A balanced two-level code has cost }
+                  \le (100/128+\eps)\log N.\\
+ \textup{NO}\quad &\text{Every hierarchy has cost }
+                  \ge (101/128-\eps)\log N.
+\end{align*}
+There is no restriction on the number, depths, arities or relative
+sizes of the codebooks in the NO case. The graphs have girth at least
+$c\log N$ and all normalized adjacency eigenvalues other than the two
+trivial eigenvalues have modulus at most $1-\gamma$, for constants
+$c,\gamma>0$ independent of $N$.
+\end{theorem}
+
+In particular there is no multiplicative PTAS on general unweighted
+graphs unless $\PP=\NP$. Every fixed feasible approximation factor
+strictly below $101/100$ is excluded, as is additive error $a\log N$
+for any fixed $a<1/128$. The same construction works simultaneously for
+every depth cap allowing the YES code, even a cap chosen as a function
+of the graph. It also rules out a polynomial-time guarantee of producing
+\emph{any hierarchy} within the stated factor of the best \emph{flat}
+cost. Section~\ref{sec:ports} lowers the degree at the expense of
+one additional level in the YES code.
+\subsection*{A quantitative transfer}
+Let $\kappa$ be the maximum satisfied fraction in a finite nonempty list
+of equations $x_u\oplus x_v=b$ on pairs of distinct Boolean variables,
+with repetitions allowed. Define
+\[
+ C(t)=1-(1+t)/8=(7-t)/8 .
+\]
+\begin{theorem}\label{th:transfer}
+Given any fixed $\eta>0$, for every sufficiently large fixed $\Delta$
+there is a deterministic polynomial construction of graphs as above
+with the following properties.
+\begin{enumerate}
+\item Any assignment of value $t$ gives a balanced two-level partition
+of normalized cost at most $C(t)+\eta$.
+\item Any hierarchy of normalized cost $l$ gives, in polynomial time, an
+assignment of value at least $7-8(l+\eta)$.
+\end{enumerate}
+Normalization divides the full cost by $\log N$. Both assertions hold
+for the map equation and for structural entropy. In particular each
+optimum divided by $\log N$ differs from $C(\kappa)$ by at most $\eta$.
+\end{theorem}
+
+\subsection*{Source gaps}
+We spell out the source to fix the constants. H{\aa}stad's
+Max-E3-Lin-2 gap and the Sorkin gadget in
+\cite[Theorems 5.4 and 5.14]{H} give binary instances with completeness
+$3/4-o(1)$ and soundness $11/16+o(1)$, where the errors can be made
+arbitrarily small fixed constants. Indeed, adjoin a common reference
+bit, interpreted as zero by complementation symmetry. Put it and the
+three literals of one equation on the left of a $K_{4,4}$, complementing
+one literal if needed to encode even parity. The four right bits are
+fresh. Ask for agreement across a designated perfect matching and
+disagreement on the other edges. Literal complements flip the incident
+signs. For $k=0,1,2,3,4$ ones on the left, the independently optimized
+right bits earn respectively $12,10,12,10,12$ edges. Thus the optimum
+transforms by $t\mapsto(10+2t)/16$. Applied to the limiting pair
+$(1,1/2)$ this proves the asserted source gap. Repeated variables create
+no loops. For rational edge probabilities on $m_0$ constraints, round
+each probability times $J$ down and distribute the remaining units
+one each to distinct edges. The change for every assignment is at most
+$m_0/J$. Taking $J$ a sufficiently large constant multiple of $m_0$
+gives an explicit polynomial multiset. Substituting the source gap into
+Theorem~\ref{th:transfer} proves Theorem~\ref{th:gap}.
+\section{Two cuts suffice}\label{sec:cuts}
+Return to a regular loopless graph on $N$ vertices and set $H=\log N$.
+For a mass threshold $a$, cut at the maximal books of mass at most $a$
+and use singleton classes for uncovered points. Call the partition
+$\lab_a$ and let $P_G(\lab)$ be the fraction of edges internal to a
+partition. Laminarity ensures disjoint classes. For $a\ge1/N$ every
+class has mass at most $a$. Moreover
+\[
+ \Pr[m_J\le a]=P_G(\lab_a).
+\]
+In particular the cut may run through different depths on every branch.
+
+\begin{lemma}\label{lem:cuts}
+For $Q\ge1$ and $0<a\le1$,
+\[
+ \LS(\T)\ge H+\log a-(\log Q)P_G(\lab_a)-H P_G(\lab_{a/Q}).
+\]
+\end{lemma}
+\begin{proof}
+Bound $-\log m_J$ by $-\log a$ above the first threshold,
+by $-\log a+\log Q$ between thresholds, and by $H$ below the
+second. Adding nonnegative terms in the last case gives the displayed
+inequality.
+\end{proof}
+
+The first cut will recover a binary assignment. The second bounds
+how much more information a very small cluster can save.
+
+\section{Collisions in the grid construction}\label{sec:grid}
+We need collision probabilities of unweighted labels for two
+partitions of possibly very different granularities.
+\subsection{Ideal sampling}
+Ignore unused variables. Let $m$ count equations, including repeats.
+Each variable $u$ has a left and a right $Q$ by $Q$ board. Each cell
+contains $K$ copies of each incidence at $u$. Thus $N=M Q^2$ with
+$M=4mK$. Given a uniform equation $uv$ of sign $b$, choose one of
+the following four triples with equal probability.
+\[
+ (u,u,0),\quad(v,v,0),\quad(u,v,b),\quad(v,u,b).
+\]
+The first two coordinates specify the left and right boards, respectively.
+Choose a left axis (row or column) uniformly. A zero sign matches it to
+the same right axis and a one sign to the other axis. Set the two
+matched symbols to the same uniform $i\in[Q]$. All remaining symbols,
+incidences and copies are independently uniform on their respective
+boards. Both side marginals are uniform. Write $P_*(\lab)$ for the
+probability of equal partition labels in this experiment.
+
+\begin{proposition}[Graph implementation]\label{prop:graph}
+For every fixed $\delta>0$ small enough and every sufficiently large
+fixed degree, the construction gives graphs with the properties of
+Theorem~\ref{th:gap}, satisfying
+\begin{equation}\label{eq:mix}
+ |P_G(\lab)-P_*(\lab)|\le\delta
+ \quad\text{for all partitions simultaneously}.
+\end{equation}
+The ratio $\log M/H$ can be made arbitrarily small, while $Q$ exceeds
+any prescribed constant. The expansion bound $\gamma$ is independent
+of $Q,m$.
+\end{proposition}
+We prove the proposition in Section~\ref{sec:graph}.
+\subsection{Bounds for small classes}
+\begin{lemma}\label{lem:collision}
+If every class has mass at most $a$, the ideal probability is at most
+$QMa$. One can also find, in polynomial time, an assignment of value
+$t$ such that
+\[
+ P_*(\lab)\le (1+t)/4+2\sqrt{Ma}.
+\]
+\end{lemma}
+\begin{proof}
+Fix a board. Its fraction $P_s$ of label $s$ is at most $Ma$ since its
+mass is at least $1/M$. In any line the label frequency $A_s$ is at
+most $QP_s$, which proves the first bound by conditioning on the
+other endpoint.
+
+For the second bound, assign each point to the axis on whose line
+its own label is more frequent, breaking ties in favor of rows.
+On a tested line let $a_s$ denote the fraction of the entire line
+with label $s$ assigned to this axis. Set $w=A_s-a_s$. On this fraction $w$
+of the line, the perpendicular frequency is at
+least $A_s\ge w$. The perpendicular frequency averages to $P_s$
+along the tested line. Thus $w^2\le P_s$, even when copies within
+one cell are labelled differently. With primes for the opposite line,
+\[
+ \sum_s A_s A'_s\le
+ \left(\sum_s a_s\right)\left(\sum_s a'_s\right)+2\sqrt{Ma}.
+\]
+Indeed the two omitted terms are $(A_s-a_s)A'_s$ and $a_s(A'_s-a'_s)$.
+
+For completeness, let $T$ indicate assignment to a row on one board,
+$p=\E T$, $r_i=\E[T\mid i]$ and $c_j=\E[1-T\mid j]$. Independence
+of the row and column gives
+\[
+ \Var(r)+\Var(c)=p(1-p)-\E(T-r_i-1+c_j+p)^2\le p(1-p).
+\]
+Let $h_b(p,t)$ be the probability that independent bits with row
+probabilities $p,t$ satisfy sign $b$. The sum of the two matched
+profile products, each averaged over the shared symbol, is at most
+\[
+ F_b(p,t)=h_b(p,t)+[p(1-p)+t(1-t)]/2
+\]
+by bounding each covariance by half the sum of the variances.
+Write $x,y$ for the two board means of $u$ and $z,w$ for those of $v$.
+With $p_u=(x+y)/2,\ p_v=(z+w)/2$ one has
+\[
+ F_0(x,y)+F_0(z,w)+F_b(x,w)+F_b(z,y)
+ \le 2(1+h_b(p_u,p_v)).
+\]
+The difference is $4(D^2+E^2+(-1)^bDE)$ with
+$D=(x-y)/2,\ E=(z-w)/2$. Divide by eight to average the eight line
+tests. The error $2\sqrt{Ma}$ remains unchanged. Round independently
+using probabilities $p_u$. Distinct endpoints ensure the expected
+satisfaction fraction is exactly the average of the $h_b$. Fixing
+one bit at a time to maximize conditional expectation deterministically
+attains at least that fraction using rational counts.
+\end{proof}
+
+\section{From ideal tests to simple unweighted edges}\label{sec:graph}
+Write $\xi$ for the requested accuracy in Proposition~\ref{prop:graph}.
+In this section use $\delta=\xi/8$. Repeat the list of $m_0$ equations
+$2m_0$ times so that $2m$ is a square. This preserves every assignment
+value. Write $d_v$ for the incidence count of variable $v$ in this list.
+
+\subsection{A uniform test metric}
+Let $0\le w_s\le1$ be arbitrary fixed label weights. We use $w_s=1$
+for collisions. For a
+doubly stochastic transition $P$ on two copies of the same set use the
+bilinear test
+\[
+  \sum_s w_s\langle f_s,Pg_s\rangle,\qquad
+  f_s,g_s\ge0,\quad \sum_s f_s\le1,\quad\sum_s g_s\le1 ,
+\]
+where inequalities are pointwise and the inner product is normalized
+by the set size. Such arrays include all label indicators, their averages
+over clones, and transitions applied to them. If two transitions differ
+in operator norm by at most $\delta$, all test values differ by at most
+$\delta$, by Cauchy--Schwarz and $\sum_s\|f_s\|_2^2\le1$ on each side.
+Errors for consecutive transitions add by telescoping, since stochastic
+averages preserve these pointwise conditions, as do the transposes of
+doubly stochastic matrices. A disjoint union of blocks with such an error
+has the same error bound by averaging.
+
+\subsection{Averaging an arbitrary line}
+On a square number of slots use the lazy version of the eight-regular
+Margulis--Gabber--Galil walk \cite[Sec.~8]{HLW}. On the torus the moves
+add $2y$ or $2y+1$ to $x$, or $2x$ or $2x+1$ to $y$, with their
+inverses. Add eight loops per vertex in the transition list. Its
+nonconstant eigenvalues are in $[0,\rho]$, where
+$\rho=(1+5\sqrt{2}/8)/2<1$. Choose a fixed power $a$ with
+$\rho^a\le\delta$ and keep its $D=16^a$ walk choices as separate edges.
+
+A line with $n=Qd_v$ slots before cloning need not have square order.
+Take $n'=\lceil\sqrt n\rceil^2$, restrict this powered bipartite
+transition to $n$ slots on each side, and pair all missing edge ends
+across the two sides arbitrarily. Their counts are equal. The result
+is a $D$-regular bipartite multigraph. Its test error relative to
+uniform averaging is at most
+\[
+ \delta+(1-n/n')+(n'-n)/n\le 2\delta
+\]
+for $Q$ sufficiently large. Indeed extend the test arrays by zeros to
+the square. On changing the normalization back from $n'$ to $n$, their
+two squared norm sums are each at most $n/n'$ before rescaling, so the
+spectral error remains at most $\delta$. The restricted uniform matrix
+is $n/n'$ times the desired one. Finally, at most $D(n'-n)$ edges
+were added, each contributing at most one before normalization.
+
+\subsection{A regular multigraph}
+Start with the $2mQ^2$ points on each side before cloning. Temporarily
+give each point two states, one per active axis. A state has a variable,
+an incidence, an active axis, a shared symbol and an unused symbol.
+Let $J$ average uniformly over the incidence and unused symbol, keeping
+the other entries. Let $B$ follow the incidence to the opposite end of
+its equation, changing the active axis according to its sign and carrying
+both symbols. This is a permutation and an involution.
+
+Lift the left point uniformly to its two states, apply
+\[
+ \tfrac12(JJ+JBJ),
+\]
+then forget the right axis. This is precisely the ideal experiment
+without clones. The first average makes the incidence independent of
+the initial point. The second average makes the final point independent
+of the traversed incidence given its board, axis and shared symbol.
+A uniformly chosen incidence at stationarity selects a uniform directed
+equation. The identity case samples a self pair with the same endpoint
+distribution.
+
+Replace both occurrences of $J$ by the line transition just constructed,
+on each block of states. The change costs at most $4\delta$ in test
+value. Each point now has $4D^2$ incident edges on either side, counting
+multiplicity, from the two axes, two cases and two length-$a$ walks.
+For a global spectral gap superpose a copy of the lazy degree-$16$
+walk on the full square of $2mQ^2$ points with sufficiently many equal
+copies of the entire test multigraph that the lazy walk has a fixed
+positive edge fraction $\omega\le\delta$. This costs at most $\delta$
+in test value. Call the resulting degree $d_0$. The normalized
+biadjacency on mean-zero vectors has norm at most
+$1-\omega(1-\rho)$ by the triangle inequality.
+
+\subsection{Clones and the final degree}\label{sec:clones}
+Choose a fixed prime $p\equiv1\bmod4$ large enough that
+$2\sqrt p/(p+1)\le\delta$. The bipartite Lubotzky--Phillips--Sarnak
+construction \cite{LPS} supplies a simple $(p+1)$-regular template on
+$K$ vertices per side with
+\[
+ K=z(z^2-1)/2,\qquad
+ g_{\rm temp}\ge4\log_p z-\log_p4,\qquad
+ \sigma_2\le 2\sqrt p/(p+1)
+\]
+for sufficiently large primes $z\equiv1\bmod4$ with $p$ a quadratic
+nonresidue modulo $z$. Here $\sigma_2$ is the second singular value of
+normalized biadjacency. By quadratic reciprocity it suffices to choose
+$z$ in a fixed reduced residue class modulo $4p$ with $z$ a nonsquare
+modulo $p$. The prime number theorem in arithmetic progressions gives
+such a prime in $[Q^\beta,2Q^\beta]$ for all sufficiently large $Q$
+and any fixed rational $\beta>0$. Scanning by trial division is
+polynomial in $Q$. Equivalently choose $Q$ a suitable perfect power to
+avoid computing fractional endpoints.
+
+Replace each point by $K$ clones and each individual multiedge by a
+separately relabelled template on its two clone sets. Call each such
+copy a block. Within each block, independently uniform clones instead
+of template neighbors would recover the pre-cloning test with the
+arrays averaged over clones. Hence the cost of using the templates is at
+most $\delta$ in the normalized test metric. This holds for \emph{any}
+permutations of the two ends of every block, including between parallel
+multiedges. On vectors constant within each clone set the transition is
+exactly the previous multigraph transition. On the orthogonal complement
+it has norm at most $\delta$, by Jensen's inequality over incident
+blocks followed by regularity. Both subspaces are preserved between
+sides because every block is regular on both sides.
+
+The degree so far is $d_1=d_0(p+1)$. For any sufficiently large fixed
+$\Delta$, use $\lfloor\Delta/d_1\rfloor$ copies of this construction and
+fill the remaining $r<d_1$ degrees by $r$ perfect matchings between
+the two sides. Each matching pairs clone sets by a bijection, and
+within each pair uses one perfect matching as a separate block.
+Take $\Delta$ large enough that $r/\Delta\le\delta$. This costs at most
+another $\delta$. The norm on mean-zero vectors is now at most
+\[
+ (1-r/\Delta)\max\{1-\omega(1-\rho),\delta\}+r/\Delta < 1.
+\]
+All estimates hold after arbitrary independent relabelling inside each
+block. They imply connectivity and \eqref{eq:mix} with tolerance $\xi$, since the
+accumulated error is at most $7\delta$. It remains to choose the
+relabellings so that the graph is simple and has large girth.
+
+\subsection{Removing short cycles without changing the estimates}
+\begin{lemma}\label{lem:girth}
+Suppose a bipartite multigraph of maximum degree $\Delta\ge2$ is
+partitioned into blocks between clone sets of size $K$. Each block has
+girth at least $g$, counting parallel pairs as cycles of length two.
+If $K>1+\sum_{j=1}^{2g+2}\Delta^j$, one can relabel the vertices of
+each block within its two clone sets to make the union have girth at
+least $g$. For fixed $\Delta$ and $g=O(\log N)$ this takes polynomial time.
+\end{lemma}
+\begin{proof}
+If a short cycle remains, let $\ell<g$ be the current shortest cycle length. Choose an
+$\ell$-cycle. It uses two distinct blocks at some vertex $x$. Choose
+one of them, $A$. In the same clone set choose $y$ at distance greater
+than $2g+2$ from $x$, possible by the assumed bound. Transpose $x,y$
+only in $A$. This preserves the isomorphism type of every block.
+
+We verify the strict descent, allowing parallel edges. Remove $x,y$
+temporarily. All their old neighbors fall into two groups according
+to their old center. A path in the remaining graph of length at most
+$\ell$ cannot join the two groups, by the distance bound. Consequently
+a new cycle of length at most $\ell$ meeting just one center uses two
+edges from the same old group. They either both moved or neither did.
+Restoring their old center maps the cycle injectively to an old cycle
+of the same length, using the identities of the edges. Cycles avoiding
+both centers are unchanged.
+
+A new cycle through both centers consists of two internally disjoint
+paths between them. Each such path uses neighbors in a single old group,
+so restoring the two end edges to their old center makes an old cycle.
+The edges are distinct, including for a path of length two. Each path
+therefore has length at least $\ell$, impossible for a cycle of length
+at most $\ell$. The chosen old cycle has no preimage, since exactly one
+of its two incident edges at $x$ moved. Thus the number of shortest
+cycles strictly decreases and no shorter cycle appears. At each length
+there are at most $N\Delta^g$ relevant cycles. Breadth-first search or
+enumeration finds the required cycles and far vertices in polynomial time.
+\end{proof}
+
+Choose, for example, $g=\lfloor\log_\Delta K/5\rfloor$ for all
+sufficiently large inputs, increasing the lower bound on $\Delta$ to
+ensure $\Delta\ge p+1$. This meets both girth requirements. Since
+$\log K=3\beta\log Q+O(1)$, it gives $g=\Omega(\log N)$ with the
+parameter choices below. In particular all parallel edges disappear.
+The sides were disjoint throughout, so no loop occurs.
+
+Take $\beta>0$ sufficiently small, then $Q$ a sufficiently high
+fixed power of $2m$ times a large fixed perfect power. This gives
+$\log M=\log(4m)+3\beta\log Q+O(1)$ and $\log N=\Theta(\log Q)$,
+so $\log M/H$ is as small as required. All sizes are polynomial in the
+explicit source size for fixed accuracy. This proves
+Proposition~\ref{prop:graph}.
+\section{Decoding an unrestricted hierarchy}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{th:transfer}]
+Take a small fixed $\theta>0$, $a=\theta^2/M$ and $Q\ge1/\theta^2$.
+Then $1/N\le a/Q\le a\le1$. Apply the decoding bound in
+Lemma~\ref{lem:collision} at the coarser cut and the first bound at the
+finer cut. By \eqref{eq:mix}, for the assignment decoded at the coarser
+cut,
+\begin{align*}
+ P_G(\lab_a)&\le (1+t)/4+2\theta+\delta,\\
+ P_G(\lab_{a/Q})&\le \theta^2+\delta .
+\end{align*}
+Insert these into Lemma~\ref{lem:cuts} and use $\log Q\le H/2$.
+For the same assignment we obtain
+\begin{align}
+ \LS(\T)&\ge C(t)H-E,\qquad
+ E=(\theta+\theta^2+3\delta/2)H-\log a,\label{eq:decoded}\\
+ \Lmap(\T)&\ge C(t)H-E+\log\gamma-1. \label{eq:decodedmap}
+\end{align}
+The second line uses Theorem~\ref{th:comparison}. In particular the
+total error never depends on the number of books or their depths.
+
+For completeness each variable reads its chosen axis on both boards.
+Partition by the symbol read. There are $Q$ classes each of mass $1/Q$
+with equal counts on both sides. The ideal collision probability is at
+least $(1+t)/4$ since a self test or a satisfied cross test selects the
+desired axis half the time. In the graph it is at least
+$(1+t)/4-\delta$. The flat structural cost is
+$H-P_G(\lab)\log Q$. The flat map cost exceeds it by at most four
+nats by Theorem~\ref{th:comparison}, since the total exit rate of the flat books is at most one.
+Thus both costs are at most
+\[
+ C(t)H+\log M+\delta H+4.
+\]
+This is a legal hierarchy even if all books must be pure index books
+or pure vertex books.
+
+First choose $\theta,\delta$ small relative to $\eta$. Fix the degree
+and hence a positive $\gamma$. By Proposition~\ref{prop:graph} make
+$\log M/H$ small and $H$ large enough that both errors after division
+by $H$ are at most $\eta$. All these choices allow a polynomial-size
+graph. The two cuts and the decoding are polynomial-time operations.
+\end{proof}
+
+\subsection*{An alternative bound using all mass thresholds}
+There is also a bound with a constant error from the ideal grid,
+without the $\theta H$ term. Suppose the binary optimum is $\kappa$
+and set $A=(1+\kappa)/4$. The identity
+$\E[-\log m_J]=\int_0^H P_G(\lab_{\exp(-s)})\,ds$
+holds up to endpoint conventions. Use one as the bound up to $\log M$.
+Over the next $\log Q$ use
+$A+2\exp(-(s-\log M)/2)$ for the ideal probability, and from there
+to $H$ use $QM\exp(-s)$. The integrated exponential errors are at
+most four and one. Hence
+\[
+ \Lmap(\T)\ge H-A\log Q-\log M-\delta H+\log\gamma-6 .
+\]
+In the ideal bounds, $M$ inside the logarithmic overhead can even be
+replaced by $4m$ since each board contains at least $K$ points per
+cell. The two-cut proof additionally specifies a single partition to
+decode without knowing $\kappa$.
+
+\section{Hardness consequences}\label{sec:more}
+\subsection{A stronger source}
+For any binary gap with limiting values $y>n$ the excluded factors
+are those strictly below $(7-n)/(7-y)$. As a separate input, the direct
+Max-Cut preprint \cite[Theorem~1.2]{Direct} gives
+\[
+ y=(1+t)/2,\qquad n=(1+B(t))/2,\qquad B(t)=2\arcsin(t)/\pi
+\]
+up to arbitrarily small fixed slack for rational $0<t<1$.
+Round rational weights to a polynomial multiset at arbitrarily small
+additive cost as above. If the weighted instance contains loops, discard
+them and let $w$ be the remaining weight before renormalization.
+A case $w<y-\eps$ can be answered NO directly. Otherwise use the
+known thresholds $(y-\eps)/w$ and $(n+\eps)/w$ with the same
+rounding. Their limiting ratio after transfer is
+$(7w-n)/(7w-y)\ge(7-n)/(7-y)$ for $w\le1$ and $7w>y$.
+The slack is uniform since $w$ stays bounded away from zero.
+Thus, using that preprint,
+every factor below $\sup_{0<t<1}(13-B(t))/(13-t)$ is excluded.
+Already $t=39/50$ gives a ratio exceeding $1.01722$.
+The bound $B(39/50)<0.569563$ follows from the alternating sine series
+through degree eleven at $0.569563\cdot3.1415926/2$.
+The result excluding a PTAS and the $101/100$ threshold are independent
+of this preprint.
+
+\subsection{Structural entropy and binary trees}
+The very same gap holds for the minimum structural entropy over
+unrestricted trees. It also holds when a full binary tree is required.
+Resolve every multiway node into arbitrary binary splits. The least
+common ancestor of an edge can only shrink as a set, so the structural
+cost cannot increase. The NO bound already covers all trees. This
+binary assertion is for the logarithmic cluster cost \eqref{eq:se}.
+The map equation also charges for the additional codebooks, so the
+same binary refinement argument does not apply to it.
+
+\subsection{Threshold complexity}
+\begin{corollary}
+Deciding whether the minimum hierarchical map equation in bits is at
+most a given rational threshold is strongly NP-complete on unweighted
+graphs, even restricting the reduction to the graphs of
+Theorem~\ref{th:gap} and integer thresholds.
+\end{corollary}
+\begin{proof}
+Choose a fixed rational $r$ strictly between the separated coefficients.
+For sufficiently large $N$, $\lfloor r\lfloor\log_2N\rfloor\rfloor$ is
+an integer threshold between the two cases. Inputs may always be padded
+in the construction. A reduced tree has at most $2N-1$ distinct
+nonempty laminar sets after adjoining the singleton leaves. If duplicate
+unary books are removed, the length never increases. Hence a polynomial
+certificate suffices.
+
+On a simple unweighted graph with $D=2|E|>0$, all symbol rates are
+integers divided by $D$. A book with numerator counts $a_i$ and
+$W=\sum_i a_i$ contributes
+$(W\log_2 W-\sum_i a_i\log_2 a_i)/D$. Omit zero counts.
+Multiplying over books gives $\Lmap=D^{-1}\log_2(A/B)$ with $A,B$
+positive integers of polynomial bit length. Integer thresholds of
+polynomial magnitude need only elementary integer comparisons.
+For a nonnegative binary rational $p/q$ compare $A^q$ and $B^q2^{Dp}$
+using the fixed-number-of-bases comparison of \cite{ESY}. Negative
+thresholds are trivial. On inputs with isolated vertices one can use
+degree stationarity and discard zero-rate vertices.
+\end{proof}
+
+\subsection{Recorded teleportation}
+For a fixed rational $0\le\tau<1$, use a uniform independent jump with
+probability $\tau$ and record all steps. The stationary law is uniform.
+Each cut has collision probability
+$(1-\tau)P_G(\lab)+\tau\sum_{s\in\lab}\mu_s^2$, with $\mu_s$ the
+class masses. The second sum is at most the largest class mass.
+The expansion bound becomes $(1-\tau)\gamma+\tau$.
+A self-step may have its lowest book above a singleton class, but
+$\Pr[m_J\le a]\le P(\lab_a)$ still holds, which suffices for
+Lemma~\ref{lem:cuts}. Thus the only leading change in the NO bound
+is to multiply $(1+t)/4$ by $1-\tau$ in the coarse collision bound.
+The extra terms at both cuts are at most $\tau a$. For the flat witness
+the same factor $1-\tau$ applies to its guaranteed collision probability.
+The transfer therefore holds with
+\[
+ C_\tau(t)=1-(1-\tau)(1+t)/8.
+\]
+Using the published gap excludes every factor strictly below
+$(101+27\tau)/(100+28\tau)$, which exceeds one for every $\tau<1$.
+
+\section{Preserving logarithmic costs under degree reduction}\label{sec:ports}
+We now prove the degree assertion in Theorem~\ref{th:equiv} and the
+hard half of Theorem~\ref{th:degree}. In both applications a vertex
+becomes a connected block with a sparse set of marked vertices called
+ports. Each port has one external edge. The input graph may be irregular.
+
+\begin{lemma}[Projection at all thresholds]\label{lem:project}
+Replace every vertex $v$ of $G$ by a disjoint block $B_v$ and every
+old edge by $t$ external edges between the corresponding blocks.
+Suppose for all $A\subseteq B_v$ of size at most $|B_v|/2$,
+\begin{equation}\label{eq:port}
+ |\partial_{B_v}A|\ge 2\,|\{\text{ports in }A\}|.
+\end{equation}
+For every coding tree on the resulting graph $F$ one can construct
+a single tree $R$ on $G$ satisfying
+\[
+ |E(F)| T_F\ \ge\ t |E(G)| T_G(R).
+\]
+\end{lemma}
+\begin{proof}
+In each block the tree nodes containing a strict majority of the block
+are nested. Choose a representative leaf of the block in the smallest
+such node. Restrict the tree to representatives, contract unary paths
+and identify each representative with its original vertex.
+
+At threshold $r\ge1$, take the maximal subtrees of order at most $r$
+in the original tree on $F$. Give every block member the class of the
+representative. In a block with a majority class the representative
+belongs to it. Sum \eqref{eq:port} over all classes disagreeing with
+the representative, intersected with the block. Every such class is a
+minority or a tie, and each cut internal edge is counted at most twice.
+Thus the number of changed ports is at most the number of internal
+crossings. Each changed port creates at most one additional external
+crossing. Rounding cannot increase the total cut.
+
+The partition on representatives induces subtrees with at most $r$
+representatives each. The threshold cut of $R$ can only coarsen it.
+This proves the inequality for counts of edges with common ancestor
+of order greater than $r$. Integrate against $dr/(r\log2)$ for
+$r\ge1$. The representative choices were independent of $r$.
+\end{proof}
+
+\begin{lemma}[Ported expanders]\label{lem:ports}
+For fixed $d\ge3$ and every sufficiently large scale $K$, in time
+polynomial in $K$ one can build a bipartite block of order
+$k=\Theta(K)$ with $p$ ports, half on either side, for any even
+$p\le\rho k$. Here $\rho>0$ depends only on $d$. Port degrees are
+$d-1$ and all other degrees are $d$. The block has girth
+$\Omega(\log k)$, satisfies \eqref{eq:port} and has edge expansion
+at least $h>0$ independent of $K$.
+\end{lemma}
+\begin{proof}
+Choose a fixed prime $P\equiv1\bmod 4(d-2)$. Use a bipartite
+LPS graph \cite{LPS} of degree $P+1$ on $q^3-q$ vertices with
+$q\asymp K^{1/3}$ as in Section~\ref{sec:clones}.
+Replace each vertex by a path of even order $a=(P-1)/(d-2)$.
+Filling degrees to $d$ takes $P+1$ external slots, half on each path
+color. Factor the original regular bipartite graph into perfect
+matchings. Assign half the matching colors to each path color,
+reversing the choice on the opposite side. A cycle projects to a
+nonempty closed trail of distinct original edges and hence contains
+a cycle in the original graph after projection. Expansion persists.
+A cut of size $b'$ splits at most $b'$ paths. Rounding split paths
+changes at most $ab'$ vertices and adds at most $(P+1)b'$ crossing
+edges. Original expansion bounds the smaller rounded side by $O(b')$
+paths. Denote a positive lower bound on the new edge expansion by $h_0$.
+
+Choose an integer $R$ with $h_0(R+1)\ge3$. Greedily delete $p/2$
+edges whose endpoints on distinct chosen edges were at distance
+greater than $2R$. Each choice forbids only constantly many edges,
+so small enough $\rho$ works. After deletion the mates also have
+distance greater than $2R$ by girth. The endpoints are the ports.
+
+Consider a connected component of the induced graph on a minority set
+after deletion. Let it have $s$ vertices and $j$ ports. If $j\ge2$,
+the disjoint radius-$R$ balls in the component about these ports
+each have at least $R+1$ vertices by following a path to another port.
+Thus $h_0s\ge3j$. This also holds for $j=0$ or for $j=1$ and
+$s\ge3/h_0$. In the remaining case the original induced subgraph is
+a tree by girth, so the original boundary is $(d-2)s+2\ge3$.
+The old boundary is always at least $\max\{3j,h_0s\}$. At most $j$
+edges are lost. Sum over components to obtain \eqref{eq:port} and
+$h=2h_0/3$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:equiv}]
+First suppose $G$ is connected. For a prescribed fixed girth $g$,
+take $d=3$, $K=C d_v$ in block $v$, and $p_v=2d_v$ ports.
+Choose the fixed constant $C$ large enough for Lemma~\ref{lem:ports},
+with girth and post-deletion port distances greater than $g$
+by increasing $R$ before fixing $\rho$. Each incident edge uses one
+port per color. Join opposite colors by two links per old edge.
+The result $F$ is simple, connected, cubic and bipartite, with
+$|E(F)|=\Theta(D)$. A cycle traversing blocks uses an internal
+path between distinct ports, proving the girth guarantee.
+
+Lift the centroid tree of a code of cost $L$ by replacing each vertex
+leaf with its block. An internal edge pays at most $\lg |B_v|$.
+Averaging these charges contributes $O(1+b)$ since
+$|B_v|=\Theta(d_v)$. For an external edge the new common ancestor
+has size at most a constant times its former volume. Thus the mean
+log size is $O(L)$ by Theorem~\ref{th:centroid} and \eqref{eq:floor}.
+A depth-first order and Lemma~\ref{lem:layout} give $L_*(F)=O(L_*(G))$.
+Conversely, apply centroid conversion to the algorithm's output on
+$F$, project by Lemma~\ref{lem:project}, and convert the resulting
+tree on $G$ to a code by its order. This costs $O(L_F)$ since
+$|E(F)|/(2|E(G)|)$ is bounded. Every transformation is polynomial.
+
+For a disconnected graph the optimum is the degree-mass weighted
+average of component optima. Indeed the unnormalized book entropy
+$f(\sum a_i)-\sum f(a_i)$ is superadditive in its nonnegative
+count vector by concavity of Shannon entropy. Decompose the counts
+by component and restrict the tree, deleting empty and redundant
+books. The reverse bound follows by attaching component codes to a
+zero-flow root. This completes the equivalence.
+\end{proof}
+
+\subsection*{Preserving the factor on regular expanders}
+Start with the $n$-vertex graph $G$ of Theorem~\ref{th:gap} at fixed
+degree $\Delta$. Use identical blocks from Lemma~\ref{lem:ports}
+with $K=n^\beta$ for small fixed rational $\beta>0$. Take
+$p=2\Delta\lfloor\rho k/(2\Delta)\rfloor$, $t=p/\Delta$ and
+$\alpha=p/(dk)$. Allocate $t/2$ ports per color to each neighbor.
+Match opposite colors. The external edge fraction is $\alpha$,
+which is at least $\rho/(2d)$ for large inputs.
+
+To preserve logarithmic girth take $g=\lfloor c\log k\rfloor$ below
+block girth, with $d^{2g+3}=o(k)$. A shortest cycle of length $s<g$
+uses some external edge $xy$. In the same matching and color orientation
+take $uv$ with both ends farther than $2g$ from $x,y$. There are
+$\Theta(k)$ candidates and only $o(k)$ exclusions. Replace the two
+edges by $xv,uy$. A cycle of length at most $s$ using just one new
+edge violates the distance condition. One using both must have
+old paths between distant ends, or from $x$ to $y$ and $u$ to $v$,
+each of length at least $s-1$. Both are impossible. The number of
+shortest cycles strictly decreases, with polynomially many possible
+cycles at each relevant length as in Lemma~\ref{lem:girth}.
+The final girth is $\Omega(\log(nk))$.
+
+For expansion, round a set of size $x\le nk/2$ by majority in each
+block. Write $b'$ for its cut size and $u$ for the smaller number of
+blocks on the two rounded sides. At most $b'/h$ vertices change.
+Rounding does not increase the cut by \eqref{eq:port}, so if $G$
+has edge expansion $h_G$,
+\[
+ b'\ge t h_G u,\qquad x\le ku+b'/h
+ \le [k/(t h_G)+1/h]b'.
+\]
+This gives \eqref{eq:exp} with fixed $\gamma>0$ for the new graph.
+
+In the YES case add a bottom book per block. Every old symbol count
+in stationary units is multiplied by $\alpha$, and a bottom book
+has $k$ equal vertex weights and an exit of relative mass $\alpha$.
+The exact cost is
+\[
+ L_F=\alpha L_G+\log k+f(1+\alpha)-f(\alpha).
+\]
+For structural entropy the analogous lift has cost $\alpha S_G+\log k$.
+In the NO case Lemma~\ref{lem:project} yields $S_F\ge\alpha S_G(R)$
+by regularity. Thus for $y=100/128+\eps$, $z=101/128-\eps$, the
+YES map cost is at most $(\alpha y+\beta)\log n+O(1)$ and the NO
+cost at least $\alpha z\log n+\log\gamma-1$. For a requested factor
+$r<101/100$, choose $\eps$ with $z>ry$, then $\beta>0$ with
+$r\beta<\rho(z-ry)/(2d)$. The cases separate by $\Omega(\log n)$.
+The same conclusion holds for structural entropy and, by the additive
+comparison in Section~\ref{sec:layout}, for logarithmic arrangement.
+Any stronger source gap transfers in exactly the same strict sense.
+
+\section{Exact codes in degree at most two}\label{sec:two}
+By the component identity it suffices to solve paths and cycles.
+Work in counts. A book has boundary $b$ and total use count $w$,
+the sum of $b$ and the counts of its children. A direct vertex has
+count equal to its degree. Up to the fixed vertex term the objective
+multiplied by $D$ is the sum of $f(w)-2f(b)$ over books.
+Increasing one proper boundary changes its book and its parent.
+The derivative at $b>0$ is $\log(ww_{\rm parent}/b^2)\ge0$.
+Continuity covers zero. The inequality holds for independent
+nonnegative boundary variables, so one may change them successively.
+
+Fix a tree shape and, on a path, the two leaves designated as endpoints.
+Order the children so each subtree is a cyclic interval. On a path
+make the endpoint branches adjacent at their common ancestor with
+the endpoints facing each other. This is possible by putting each
+endpoint at the required extreme in its branch. Break the circular
+order between the endpoints. Every proper nonempty subtree attains
+its minimum possible boundary simultaneously. It is two on a cycle,
+and on a path it is one if the subtree contains exactly one endpoint
+and two otherwise. In particular a proper subtree containing both
+endpoints may be the union of two end intervals. The root has zero
+boundary.
+
+Use dynamic programming over size and number of endpoints. A forest of
+children is assembled by a knapsack recurrence tracking these totals,
+the sum of child counts, and the number of children capped at two.
+Appending a previously computed child adds its statistics and cost.
+At a branching book require at least two children and add its local
+term. A direct leaf is an alternative at size one. For pure books
+permit either a group of direct leaves, including one leaf, or only
+child books. Their feasible states use the same statistics. The
+interval construction realizes every shape obtained this way.
+
+All indices are $O(n)$. Exponentiating the local term gives
+$w^w/b^{2b}$ with zero factors omitted. Products over the $O(n)$
+books have polynomial bit length. Comparisons and recovery of a
+minimizing shape are exact in polynomial time. This completes the
+proof of Theorem~\ref{th:degree}.
+
+
+\section{How much depth does a constant factor require?}\label{sec:depth}
+Depth counts books on a root-to-vertex path, including the root.
+Write $L_h$ for the minimum subject to depth at most $h$.
+The answer on cycles differs from the worst case even among
+graphs of bounded degree.
+
+\begin{theorem}\label{th:cycles}
+Define $b_0=n$ and $b_{j+1}=1+\log b_j$. On the cycle $C_n$, for
+every $h\ge1$,
+\[
+ b_h-1\le L_h(C_n)\le b_h+12 .
+\]
+Consequently a constant factor on cycles requires
+$h\ge\log^* n-O(1)$ and $h=\log^*n$ suffices. Here $\log^*$ counts
+applications of the natural logarithm needed to reach at most one.
+\end{theorem}
+\begin{proof}
+The interval argument of Section~\ref{sec:two} permits every proper
+boundary to be set to two. For a book with $k$ children the contribution
+to $nL$ is then $k\log k$ at the root and $(k+1)\log(k+1)$ elsewhere.
+This follows directly from the uniform symbol counts. For the lower
+bound discard exit symbols in this expression and pad short paths with
+unary arities of cost zero. At depth $j$, with the root at depth zero,
+use the tangent
+\[
+ k\log k\ge k(1+\log b_j)-b_j=k b_{j+1}-b_j .
+\]
+Every internal potential except the root cancels, leaving $nb_h-n$.
+
+For the upper bound use induction on $h$, allowing abstract circular
+lists of one or two items as well. One book suffices when $h=1$ or
+$n\le3$. Otherwise put $b=b_{h-1}$ and $k=\max(4,\lceil b\rceil)$,
+which is at most $n$. Form $m=\lceil n/k\rceil$ consecutive groups of
+at most $k$ items. Encode the $m$ groups using $h-1$ levels and replace
+each terminal symbol by a bottom book, preserving all the earlier
+symbol counts. The previous soft iterate for $m$ is at most $b$.
+Thus
+\[
+ nL_h\le m(b+12)+(n+m)\log(k+1)\le n(1+\log b+12).
+\]
+Indeed $mk\le2n$, $m\le n/2$, $k+1\le5b$, $\log5<2$ and
+$\log(k+1)\le k$. This construction uses pure books.
+
+For the depth statement, $b_h$ dominates the ordinary iterated log
+until the latter reaches one. Conversely write $T_0=1$,
+$T_{j+1}=\exp T_j$. From $b_i\le4T_j$ with $j>0$ one gets
+$b_{i+1}\le4T_{j-1}$. Start at $j=\log^* n$ and use \eqref{eq:floor}.
+\end{proof}
+
+\begin{theorem}[Worst-case depth]\label{th:depth}
+Given any hierarchy on a simple unweighted $n$-vertex graph, one can
+convert it in polynomial time into a pure hierarchy of depth
+$O(1+\log\log n)$ with at most a universal constant loss in cost.
+Conversely there is a family of connected simple unweighted cubic
+bipartite graphs on which every fixed-factor approximation requires
+depth $\Omega(\log\log n)$. More precisely, along the family, if
+$h=o(\log\log n)$ then $L_h/L_*\to\infty$.
+\end{theorem}
+\begin{proof}
+For the upper bound use a depth-first order of the tree from Theorem~\ref{th:centroid}
+and the best dyadic shift in Section~\ref{sec:layout}. Retain level
+zero, the top, and levels whose indices are powers of two. Round
+each common level $J$ up to the next retained level $J'\le2J$.
+The proof of Lemma~\ref{lem:layout} applies verbatim at retained
+levels. Keep singleton intervals as needed so that only the bottom
+books have vertex symbols. Contract redundant books. This requires
+only $O(1+\log\log n)$ levels and has cost $O(L)$.
+
+For the lower bound we first build a regular graph of growing degree.
+Let $q\ge4$ run through powers of two. Above each point of
+$\{0,1\}^q$ place a fiber of $2K$ vertices with $K=16q^2$ on each
+side, joined internally by a complete bipartite graph. Across each
+cube edge in direction $i$, $1\le i\le q$, use
+$a_i=\lceil q^2/i^2\rceil$ disjoint perfect matchings between
+opposite colors, in both color orientations. Cyclic shifts suffice.
+This gives a simple bipartite graph $G_q$ of degree
+$\Delta=K+\sum_i a_i\le19q^2$ and order $N=2K2^q$.
+
+\emph{Upper bound on the optimum.}
+Use the binary prefix clusters obtained by fixing the first
+$j=1,2,4,\ldots,q$ bits and finish with the individual vertices.
+Here a node may have many children. At prefix length $j$ the fraction
+of edges leaving their cluster is at most
+$\sum_{i>j}a_i/\Delta=O(1/j)$.
+The log volume ratio to the parent is at most $j\log2$. The leaf
+term is $\log(2K)$. The structural cost is therefore $O(\log q)$,
+and Theorem~\ref{th:comparison} gives the same upper bound for the map.
+
+\emph{Expansion below half the cube dimension.}
+Let $A$ have size $s\le2^{q/2}$. Sample a uniform vertex of $A$ and
+write $Z$ for its cube point. Let $u_i$ be the probability that a
+uniform matching move in direction $i$ stays in $A$. Then
+\[
+ \sum_i u_i\le\sum_i H_2(Z_i\mid Z_{-i})\le H_2(Z)\le\lg s ,
+\]
+where $H_2$ denotes Shannon entropy in bits. Indeed, condition on the
+other bits. If the two fibers contain $a,b$ selected vertices, a
+matching leaves at most $2\min(a,b)$ selected endpoints paired
+internally. Binary entropy at $a/(a+b)$ dominates
+$2\min(a,b)/(a+b)$ by concavity. The next inequality follows from
+the chain rule and conditioning. Put $r=\max(1,\lceil\lg s\rceil)$,
+so $2r\le q$. Among the first $2r$ directions the sum of $1-u_i$
+is at least $r$. Hence
+\begin{equation}\label{eq:cubeprofile}
+ \frac{|\partial A|}{\Delta s}\ge
+ \frac{q^2 r}{4r^2\Delta}\ge\frac{1}{76(1+\lg s)} .
+\end{equation}
+
+\emph{Cost of skipping scales.}
+On a leaf-to-root path set $t(A)=1+\min(\lg |A|,q/2)$.
+Using the path formula for structural entropy and
+\eqref{eq:cubeprofile}, each step from a child $A$ to its parent $B$
+contributes, in the average over starting leaves, at least
+\[
+ \frac{\log2}{76}\,\frac{t(B)-t(A)}{t(A)} .
+\]
+If the child is too large for \eqref{eq:cubeprofile}, the right side
+is zero. The ratios $t(B)/t(A)$ on every path have product $1+q/2$.
+Pad paths with ratios one to length $h$. Write $U=\log(1+q/2)$.
+The arithmetic--geometric mean bound gives, at depth at most $h$,
+\begin{equation}\label{eq:depthloss}
+ S\ge (\log2/76)h\big(\exp(U/h)-1\big).
+\end{equation}
+
+\emph{Transfer to cubic graphs.}
+The edge expansion of $G_q$ in unnormalized counts is bounded below
+by a positive absolute constant. To see this, take a set of size at
+most $N/2$ with cut $b'$. Round each fiber by majority.
+A minority of size $a\le K$ has internal boundary at least
+$Ka-a^2/2\ge Ka/2$, exceeding its $3q^2a$ possible external losses.
+At most $2b'/K$ vertices change and the cut cannot increase. In the
+ordinary $q$-cube every minority of $u$ points cuts at least $u$
+edges, by the entropy argument above with singleton fibers and
+$\lg u\le q-1$. Thus the smaller rounded side has at most $b'/(2K)$
+fibers. The original set has size at most $b'+2b'/K$.
+
+Use the cubic construction of Section~\ref{sec:ports} with identical
+blocks of size $k=\Theta(\Delta)$ and two external edges per old edge.
+The external fraction $\alpha=2\Delta/(3k)$ is bounded below.
+The resulting graph $F_q$ has order $n=Nk$ and
+$L_*(F_q)=O(\log q)$ by the extra bottom book construction.
+Its expansion parameter in \eqref{eq:exp} is $\Omega(1/k)$ by the
+majority cut argument of Section~\ref{sec:ports}. In
+Lemma~\ref{lem:project} restriction to representatives never increases
+depth. Therefore every depth-$h$ code on $F_q$ satisfies
+\[
+ L_h(F_q)\ge c\,h\big(\exp(U/h)-1\big)-O(\log q)
+\]
+for an absolute $c>0$, by Theorem~\ref{th:comparison}.
+Since $U=\Theta(\log q)=\Theta(\log\log n)$, a bounded ratio requires
+$h=\Omega(U)$, for instance by $\exp z-1\ge z^2/4$ for $z\ge0$.
+This proves the lower bound. In fact $L_*(F_q)=\Theta(\log q)$
+by \eqref{eq:depthloss}, projection and Theorem~\ref{th:centroid}.
+\end{proof}
+
+The upper conversion starts with a feasible code. It settles the
+necessary depth of good descriptions, while finding one efficiently
+from the graph alone remains the constant-factor question.
+
+\section{Two-level codes in degree three}\label{sec:flat}
+The third level in the lift of Section~\ref{sec:ports} pays for a separate book in
+each block. Here we give an independent reduction that uses only two
+levels throughout. The proof prices the global exit flow by a tangent
+and decodes a packing of three-vertex paths.
+Write $L$ for the ordinary two-level map equation in bits, with
+nonoverlapping modules, and $\opt=\min_{\cP} L(\cP)$. Each edge of an
+undirected graph is traversed according to its weight. In a weighted graph
+cubic refers to the number of distinct neighbors. All graphs below
+are loopless. The results concern the objective itself. They make no
+prediction about the typical output of a particular implementation.
+
+\begin{theorem}\label{th:main}
+There is a constant $\Delta>0$ for which it is NP-hard to distinguish
+$\opt\le K$ from $\opt\ge K+\Delta$, given a rational $K$ and a connected
+simple unweighted cubic bipartite graph on $N$ vertices. The hardness persists with girth at least
+$\tfrac12\log_2\log_2 N-O(1)$. On this class the ordinary threshold
+problem is strongly NP-complete, including for binary rational thresholds.
+On the hard family $\opt=\log_2\log_2 N+O(1)$.
+\end{theorem}
+
+\begin{theorem}\label{th:weighted}
+On connected simple cubic bipartite graphs with equal vertex strengths
+and two positive integer edge weights, $1$ and $O(\log N)$, the same
+constant-gap conclusion holds. It is NP-hard to approximate the minimum
+within a factor $1+\eps_0$ for some $\eps_0>0$. A fixed rational threshold
+suffices for NP-hardness on a subfamily.
+\end{theorem}
+
+The constants depend on the gap in a path packing theorem.
+Section~\ref{sec:variants} treats recorded teleportation, including
+probability $0.15$, and gives a sharp order bound for the unweighted
+case. All statements use arbitrary partitions. There is no promise on
+the number, sizes, connectivity or balance of the modules in the
+optimization problem.
+
+\section{Preparing the path-packing instance}\label{sec:source}
+Let $\nu(H)$ denote the maximum number of vertex-disjoint paths on three
+vertices in $H$. A path uses two edges. We use Monnot and Toulouse
+\cite[Theorem~3.5 of the HAL version]{MT} at $k=3$. For some fixed
+$\eps>0$ it is NP-hard on bipartite graphs of maximum degree three to
+distinguish $3\nu(H)=v$ from $3\nu(H)\le(1-\eps)v$, where $v=|V(H)|$.
+We may decrease $\eps$ to a positive rational.
+
+\begin{lemma}\label{lem:sub}
+Replacing one edge $uv$ by $uabc v$ with three new vertices increases
+$\nu$ by exactly one.
+\end{lemma}
+\begin{proof}
+If a packing avoids $uv$, add $abc$. If it uses $xuv$, replace that path
+by $xua$ and $bcv$. The reversed orientation is identical. Conversely,
+delete all paths meeting $\{a,b,c\}$. At most two paths are deleted,
+since each must use $a$ or $c$. If two are deleted, one meets $a$ and
+$u$, the other meets $c$ and $v$. At least one must extend to an old
+neighbor beyond $u$ or $v$, since only one can use $b$. Restore a path
+through that neighbor and $uv$. The net loss is at most one.
+\end{proof}
+
+Replace every edge by a path of length $16$ using five applications of
+Lemma~\ref{lem:sub}. For $e$ old edges this gives $v+15e$ vertices and
+packing number $\nu(H)+5e$. Since $2e\le3v$, the uncovered fraction in
+a NO instance is at least
+\begin{equation}\label{eq:eta}
+                  \eta=2\eps/47 .
+\end{equation}
+The girth is greater than $32$, with forests allowed. Every component
+has a vertex of degree at most two, including isolated vertices.
+
+\subsection*{A regular graph of atoms}
+Make $3001$ copies of the subdivided graph. Call each vertex an atom,
+each copied edge a strong edge of weight $1$, and write $n$ for the
+number of atoms. For each position of current degree $d$, join
+its copies cyclically at offsets $\pm1,\ldots,\pm500(3-d)$ by weak edges
+of weight $1/1000$. This is a simple graph of weighted degree three.
+Within each component the copies are now connected by the offset-one
+edges at a deficient position.
+
+Connect these enlarged components in a chain. For each consecutive pair
+remove one unused offset-two edge in each component and join their four
+endpoints across the two components in pairs by two weak edges.
+Choose disjoint removed edges within each component. This preserves
+simplicity and degrees, and keeps all offset-one edges. Every strong path
+lies in a single copy of a single component and has no internal weak edge.
+Write $G$ for the resulting connected graph. Its strong subgraph retains
+the YES/NO alternatives with gap $\eta$.
+
+For $S$ of size $s$, let $e_S,w_S$ count its strong and weak internal
+edges, respectively. Its boundary weight is
+\begin{equation}\label{eq:cut}
+ d(S)=3s-2e_S-0.002w_S.
+\end{equation}
+For $1\le s\le32$, we have $e_S\le s-1$ and $2w_S\le s(s-1)$.
+For $s=3,e_S=2$ we have a strong path and $d(S)=5$.
+These elementary facts are the only local restrictions on $G$ used
+in the analytic argument.
+
+\section{A certificate for arbitrary partitions}\label{sec:analytic}
+Use natural logarithms until conversion to bits. Let $f(z)=z\ln z$,
+$f(0)=0$. A module of visit mass $p_i$ has exit mass $c_i$ and
+conditional exit probability $r_i=c_i/p_i$. In stationarity its entry
+mass equals $c_i$. For node entropy $H$, in nats, the expanded objective is
+\begin{equation}\label{eq:original}
+ \cL=(\ln 2)L=H+f\bigl(\textstyle\sum_i c_i\bigr)
+                 +\sum_i [f(p_i+c_i)-2f(c_i)] .
+\end{equation}
+This follows by expanding the index and local codebook entropies
+\cite{RAB}. Zero exit flow is permitted.
+
+Replace each atom by a block of $B$ vertices, all vertices of strength
+$a/B$ in our weight units. A union of blocks indexed by $S$ has boundary
+$d(S)$. For a nonempty module let $x$ be its size divided by $B$ and
+$b$ its boundary weight. Then $p=x/n$, $r=b/(ax)$, $0\le r\le1$ and
+$\sum_i x_i=n$. Put
+\[
+ h(r)=f(1+r)-2f(r),\qquad Q=\sum_i x_i r_i,\qquad
+ q=n\frac{5}{3a},\qquad P=1+\ln q.
+\]
+Here $Q$ is scaled by $n$. Using $f(xy)=y f(x)+x f(y)$ gives
+\begin{align}
+ \cL&=\ln B+\frac1n\left(f(Q)+
+          \sum_i x_i\big[(1-r_i)\ln x_i+h(r_i)\big]\right),\label{eq:scaled}\\
+ \cL&\ge\ln B-q/n+\frac1n\sum_i x_i F(x_i,r_i),\nonumber\\
+ F(x,r)&=(1-r)\ln x+h(r)+Pr .\label{eq:flat-charge}
+\end{align}
+The inequality $f(Q)\ge P Q-q$ is exact at $Q=q$. Call a module
+\emph{canonical} if it consists of the three whole blocks of a strong
+path. Write
+\[
+ F_* = F(3,5/(3a)),\qquad T=\ln B-q/n+F_* .
+\]
+A partition into canonical modules has cost exactly $T$.
+
+\subsection*{Why three vertices?}
+For a union of $s$ blocks inducing a strong tree with no weak edges,
+$b=s+2$. For fixed $s$ and $P/a\to c$, the limiting charge is
+$\ln s+c(1+2/s)$. Its derivative has the sign of $s-2c$.
+At $c=1.30$ the real minimizer is $2.6$. The charges for $s=2,3,4$
+are approximately $3.293$, $3.265$, and $3.336$. The gap between the
+first two explains why the weak edges must be spread across many copies.
+The proof below also controls nonintegral $x$ and large sets with cycles.
+
+\subsection*{Choice of scale}
+We use only
+\begin{equation}\label{eq:tune}
+  a\ge 2\,000\,000,\qquad 1.30a+4\le P\le1.30005a.
+\end{equation}
+For $k=\lfloor\log_2 n\rfloor\ge10^7$ it suffices to ensure
+\begin{equation}\label{eq:interval}
+                 0.533176 k\le a\le0.53318 k.
+\end{equation}
+Indeed $1.30002a\le\ln n\le1.30004a$ using the bounds on $\ln2$
+below, and $\ln a\le12+a/131072$ by the support inequality for the
+logarithm. Substitute in $P=1+\ln n+\ln(5/(3a))$.
+Only integer comparisons are needed to select the block size.
+
+\begin{lemma}[Stability]\label{lem:stability}
+Suppose every module with $x<32$, $b<128$ that splits a block admits
+a set of atoms $S$ satisfying
+\begin{equation}\label{eq:repair}
+              \big|x-|S|\big|\le10^{-5},\qquad b\ge d(S)+0.001 .
+\end{equation}
+Under \eqref{eq:tune}, if $\alpha$ is the fraction of vertices in
+noncanonical modules, then $\cL\ge T+10^{-4}\alpha$. In particular,
+$\cL\le T$ holds exactly for canonical partitions.
+\end{lemma}
+\begin{proof}
+First, $F_*\le3.2655$. To see this, $r_*=5/(3a)\le10^{-6}$, and
+$h(r_*)\le0.00005$. Indeed $(1+r)\ln(1+r)\le2r$ for $0\le r\le1$,
+and the tangent for $f$ at $2^{-18}$ gives
+$f(r)\ge-12r-2^{-18}$. Use
+$\ln3<1.0987$ and $Pr_*\le 1.30005\cdot5/3$.
+
+We show $F(x,r)\ge3.2656$ outside the canonical case.
+As $h(r)\ge0$, for $x\ge32$ we have
+$F\ge\min(\ln32,P)>3.4$. For $x<32$, $P-\ln x\ge1.30a$, so
+\begin{equation}\label{eq:lower}
+ xF(x,r)\ \ge\ x\ln x+1.30b
+       \ \ge\ x(1+\ln z)-z+1.30b\quad(z>0).
+\end{equation}
+For $b\ge128$ take $z=1$. Otherwise let $S$ be as in
+\eqref{eq:repair} or take the actual set of whole blocks. Then $s=|S|\le32$.
+The following bounds suffice, with $\xi=10^{-5}$.
+\[
+\begin{array}{cclc}
+\toprule
+s & x\ \text{at most} & b\ \text{at least} & z\\
+\midrule
+0 &\xi &0.001&2^{-16}\\
+1 &1+\xi &3&1\\
+2 &2+\xi &3.998&2\\
+3 &3+\xi &5.001&3\\
+4\text{ to }32 &s+\xi &0.969s+2&4\\
+\bottomrule
+\end{array}
+\]
+For $s=0$ the nonempty module must split a block. For $s=3$ a strong
+path must incur the extra cut in \eqref{eq:repair}, or the module would
+be canonical. With at most one strong edge the cut is at least $6.994$.
+The last row uses $s-1\le31$ in the weak-edge bound.
+
+Subtract $3.2656x$ from the rightmost expression of \eqref{eq:lower}.
+Its coefficient of $x$ is negative in every row. Substitution of the
+displayed upper bounds gives a positive number. For $s=3$ the lower
+bound is $1.30(5.001)-3+(1+1.09855-3.2656)(3+\xi)>0$.
+In the last row the result increases with $s$ and is positive at four.
+All comparisons use only $0.6931471803<\ln2<0.6931471808$ and
+$1.09855<\ln3<1.0987$. The latter follows by bounding the logarithms
+of $3^{12}/2^{19}$ and its reciprocal by argument minus one.
+Summing \eqref{eq:flat-charge} proves the assertion.
+\end{proof}
+
+Every canonical module decodes to a strong path. Disjoint modules
+give disjoint paths, so $\alpha\ge\eta$ in a NO instance. Conversely,
+a perfect packing lifts to a partition attaining $T$. Thus the two
+alternatives are separated by at least $10^{-4}\eta/\ln2$ bits per step.
+The same inequality quantifies the packing one recovers from any
+partition, irrespective of the algorithm that produced it.
+
+\section{Realizing the blocks}\label{sec:real}
+It is convenient to multiply all edge weights by $1000$ during
+construction. A strong edge now requires $1000$ external links, a weak
+edge one. Each atom has $3000$ endpoints to supply. Orient this connected
+even-degree multigraph along an Euler tour. Every atom sends and receives
+$1500$ links. Supply $1500$ black and $1500$ white ports at distinct
+vertices of each block and join black tails to white heads. Thus no two
+external links have a common endpoint. Even parallel demands create
+distinct simple edges. For the analysis divide all weights by $1000$ again.
+
+\subsection{Two weights}
+For each atom use a cycle of length $B=3000$ with alternating colors.
+Every vertex is a port. Give each cycle edge integer weight $R$ and each
+external edge weight one. The result is connected, cubic and bipartite.
+Now $a=3(2R+1)$. Choose $R$ to make $a$ nearest to $0.533178 k$.
+For all sufficiently large $k$ this gives \eqref{eq:interval} and
+$2R/1000>128$. Splitting any cycle cuts at least two cycle edges,
+so \eqref{eq:repair} holds vacuously. This proves the weighted gap.
+Since $T\le\ln 3000+3.2655$, any fixed relative error strictly smaller
+than $10^{-4}\eta/(\ln 3000+3.2655)$ would distinguish the two cases
+on an optimal YES benchmark, with room for rounding if the error is halved.
+Moreover $P/a\to\ln2/0.533178$, so
+\[
+            T\longrightarrow \ln 3000+\ln3+
+                       \frac53\,\frac{\ln2}{0.533178}.
+\]
+Write $T_\infty$ for this limit. Any fixed rational in
+$(T_\infty/\ln2,(T_\infty+10^{-4}\eta)/\ln2)$ separates the two
+cases for all sufficiently large instances.
+
+\subsection{A smaller weighted realization}
+An alternative helpful for verification uses two vertices per atom.
+Write $W$ for the unscaled symmetric matrix of $G$. Between the left
+copy of $u$ and right copy of $v$ put weight
+$(W_{uv}+(a-3)\mathbf1_{u=v})/2$, omitting zero weights.
+Each vertex has strength $a/2$. A split pair alone costs $(a-3)/2$
+in the boundary. A whole-block cut has weight $d(S)$. This proves the
+same gap with $B=2$ and $T\le\ln2+3.2655$, at the cost of a larger
+constant degree. Integer $a$ in \eqref{eq:interval} and a global
+rescaling by $2000$ suffice.
+
+\subsection{Unit weights}
+Choose an odd integer $m$ with $a=3m(m-1)/1000$ nearest to $0.533178 k$.
+Consecutive admissible values differ by $O(\sqrt k)$, so for all
+sufficiently large $k$ condition \eqref{eq:interval} holds and
+$m\ge6\,400\,000\,000$. These are deliberately loose sufficient bounds.
+The block has $B=m(m-1)$ vertices. Its $m$ rows are disjoint even cycles
+of length $m-1$. Use alternating black and white vertices in every row.
+
+Orient the complete graph on the rows as a regular tournament, for example
+by cyclic differences $1,\ldots,(m-1)/2$. For each arc join a black
+vertex of its tail row to a white vertex of its head row, using each
+vertex once. Delete the links of a matching of size $1500$ in the
+complete graph on rows. The freed endpoints are the ports. There is
+at most one per row. Each block remains connected because its graph of
+rows is a complete graph minus a matching. Adding the external links
+as above gives a connected simple unweighted cubic bipartite graph.
+
+\begin{lemma}\label{lem:rows}
+The unit-weight construction satisfies \eqref{eq:repair}.
+\end{lemma}
+\begin{proof}
+Consider a module with $b<128$. In physical edge counts it cuts fewer
+than $128000$ edges. A mixed row has vertices on both sides and cuts at
+least two cycle edges. The number $D$ of mixed rows over all blocks is
+therefore at most $64000$.
+
+In one block, suppose one intact row is full and another is empty.
+Each other intact row contributes an edge to the opposite one of these
+two rows, except possibly for the two missing matching neighbors.
+The number of intact rows would be at most $1000b+4$.
+Even the weaker bound $2000b+4$ obtained by counting both endpoints
+contradicts $m-D>256004$. Thus all intact rows in each block agree,
+and at least one exists. Round each block according to its intact rows,
+obtaining $S$. At most $D(m-1)$ vertex memberships change. Consequently
+$\big|x-|S|\big|\le D/m\le10^{-5}$.
+
+Write $E$ for the number of cut external links before rounding.
+At most $D$ external endpoints change sides, so $1000d(S)\le E+D$,
+whereas $1000b\ge E+2D$. If a block is split then $D\ge1$.
+Subtraction gives \eqref{eq:repair}.
+\end{proof}
+
+\subsection{Removing short cycles}\label{sec:girth}
+Set $g=\lfloor\log_2 m\rfloor-6$. We can arrange girth at least $g$
+without changing any of the above counts. If the current shortest cycle
+has length $\ell<g$, it must use an internal link $xy$ between distinct
+rows of a block. Indeed, after removing all such links the external
+links form a matching on rows, and only the long row cycles remain as
+cycles. In the row of $x$, choose a same-color vertex $x'$ with an
+internal link $x'y'$ such that both $x',y'$ are farther than $g$ from
+both $x,y$. There are at least $(m-1)/2-1$ candidate links. The union
+of the two radius-$g$ balls has at most $6\cdot 2^g$ vertices in a cubic
+graph. Each vertex rules out at most one candidate.
+
+Replace $xy,x'y'$ by $xy',x'y$. The operation preserves the pair of
+rows joined by each demand, colors, degrees and ports. A new cycle using
+one new edge would require an old path of length greater than $g$.
+A cycle using both new edges either uses a path between the far sets
+or has old paths from $x$ to $y$ and from $x'$ to $y'$, each of length
+at least $\ell-1$ by old girth. In that case its length is at least
+$2\ell$. No new cycle of length at most $\ell$ is created and at least
+one shortest cycle disappears. At each length there are at most
+$3N2^\ell$ cycles to eliminate, by counting nonbacktracking walks.
+The procedure is polynomial using shortest-cycle searches. Since
+$m=\Theta(\sqrt{\ln n})$ and $N=nB$, this gives the asserted girth.
+
+\section{Encoding, approximation and exact decision}\label{sec:exact}
+Both constructions use $O(n\log n)$ vertices or fewer. The cutoffs on
+$k$ and $m$ are absolute constants, so the reductions apply to
+sufficiently large source instances. Equivalently one can take a fixed
+number of disjoint copies of the source before regularization to clear
+any fixed cutoff. This preserves the gap and gives a polynomial
+reduction with very large constants. These constructions are intended
+as asymptotic proofs.
+
+Put $\rho=10^{-4}\eta$. A computable dyadic $K$ between
+$T/\ln2+\rho/4$ and $T/\ln2+\rho/2$ gives a gap at least $\rho/2$ bits,
+since $\ln 2<1$. Its denominator is bounded by a constant depending
+only on the fixed source gap. Its numerator is $O(1+\log\log N)$.
+All logarithms involved have positive rational arguments of polynomial
+bit length. To evaluate them, divide by a power of two to put the mantissa
+$z$ in $[1,2)$ and use
+\[
+ \ln z=2\sum_{j\ge0}\frac{t^{2j+1}}{2j+1},\qquad t=(z-1)/(z+1).
+\]
+Here $0\le t\le1/3$ and the geometric tail is explicit. The same formula
+at $z=2$ supplies $\ln2$. A polynomial number of bits and terms suffice,
+including after multiplication by the rational coefficients. Comparing
+an approximation to the optimum, or evaluating a returned partition
+with suitably smaller error, would solve the promise problem. In
+particular the result applies to algorithms returning only the value.
+
+\begin{proposition}\label{prop:np}
+For positive integer edge weights of polynomially bounded total weight,
+the threshold problem in bits is in $\NP$ for an arbitrary binary
+rational threshold.
+\end{proposition}
+\begin{proof}
+The certificate is a module label per vertex. Let $D$ be total strength,
+$d_v$ the vertex strengths, $b_i$ the unscaled cuts and $v_i$ the module
+volumes. With $c=\sum_i b_i$, clearing the common denominator in
+\eqref{eq:original} gives
+\[
+ 2^{D L}=\frac{c^c\prod_i(v_i+b_i)^{v_i+b_i}}
+                 {\prod_i b_i^{2b_i}\prod_v d_v^{d_v}}=A_1/A_2 ,
+\]
+where $0^0=1$. These integers have $O(D\log(2D))$ bits because the
+sums of exponents are $O(D)$. For $K=p/q'$ with $p\ge0$, $q'>0$,
+compare $A_1^{q'}$ to $A_2^{q'}2^{Dp}$. If the threshold integers
+are polynomially bounded, direct integer arithmetic suffices. For
+arbitrary binary $p,q'$ use the unconditional polynomial-time comparison
+of products of powers with a fixed number of bases \cite{ESY}.
+A negative threshold is impossible by nonnegativity of entropy.
+\end{proof}
+This proves strong NP-completeness in Theorem~\ref{th:main}, and also
+on the two-weight class of Theorem~\ref{th:weighted}. It makes no NP
+membership assertion for arbitrary rational edge weights.
+
+\section{The cubic optimum and recorded teleportation}\label{sec:variants}
+\subsection{The size of the unweighted optimum}
+\begin{proposition}\label{prop:scale}
+Every connected unweighted cubic graph on $N$ vertices satisfies
+$\min\cL\ge\ln\ln N-O(1)$. The hard graphs of Theorem~\ref{th:main}
+attain this bound up to an additive constant, in both promise cases.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:scaled} with $B=1$, $n=N$ and support $f$ at
+$q=N/\ln N$ instead. For sufficiently large $N$,
+$P=1+\ln q\ge \frac12\ln N$. If a module has $s\ge N^{1/4}$
+vertices then its charge is at least $\min(P,\ln s)\ge\tfrac14\ln N$.
+Otherwise connectedness gives $r\ge1/(3s)$, so the charge is at least
+$\ln s+(\ln N)/(12s)\ge\ln(\ln N/12)+1$. Subtract $q/N$.
+For the upper bound put each block in its own module. Then
+$x=1$, $r=3/a$ and \eqref{eq:scaled} gives
+$\cL=\ln B+r\ln(nr)+h(r)=\ln\ln N+O(1)$.
+\end{proof}
+In particular there is a constant $c>0$ for which a ratio
+$1+c/\log_2\log_2 N$ is NP-hard on the unweighted class for sufficiently
+large $N$. It follows that an FPTAS is impossible unless $\PP=\NP$.
+Theorem~\ref{th:gap} rules out a PTAS at every sufficiently
+large fixed degree. A constant relative gap for the two-level
+objective on unweighted cubic graphs remains open in this work.
+Theorem~\ref{th:weighted} does exclude a PTAS on the weighted class.
+
+\subsection{Recorded uniform teleportation}
+\begin{theorem}\label{th:tele}
+For each fixed rational $0<\tau<1$, the additive hardness conclusion
+holds for recorded walks which, independently at each step, jump to a
+uniform vertex with probability $\tau$ and otherwise follow an edge.
+The underlying graph can be the same connected unweighted cubic
+bipartite graph of growing girth, represented by reciprocal arcs.
+\end{theorem}
+\begin{proof}
+Write $\lambda=1-\tau$, $u=b/(ax)$ and $y=x/n$. Uniform stationarity is
+preserved. A module has exit probability $r=\tau(1-y)+\lambda u$.
+Use the new canonical value
+$r_*=\tau(1-3/n)+\lambda 5/(3a)$, $q=nr_*$ and $P=1+\ln q$ in
+\eqref{eq:flat-charge}. Subtract the same constant $h(\tau)+\tau P$
+from every charge and divide by $\lambda$. The resulting charge is
+\begin{equation}\label{eq:tel}
+ J=\ln x+u(P-\ln x)
+      -\frac{\tau}{\lambda}y(P-\ln x)
+      +\frac{h(r)-h(\tau)}{\lambda}.
+\end{equation}
+Here $P=\ln n+O_\tau(1)$, $P/a\to\ln2/0.533178$ and $B=\Theta(a)$.
+The canonical charge in these units tends to
+$\ln3+(5/3)(\ln2/0.533178)<3.2655$.
+
+We verify a uniform lower bound for the other modules.
+Because $r_*\le1$, $y(P-\ln x)\le y(1-\ln y)\le1$.
+The first two terms of \eqref{eq:tel} have sum at least
+$\min(\ln x,P)$. As $h\ge0$, choose a fixed $X>32$ with
+$\ln X>4+(\tau+h(\tau))/\lambda$. For sufficiently large $n$,
+$x\ge X$ gives $J>4$.
+
+For $1/B\le x\le X$, we have $|\ln x|=O_\tau(\ln a)$ and
+$y(P-\ln x)=o(1)$ uniformly. If $u\ge a^{-1/2}$ then
+$u(P-\ln x)=\Omega_\tau(\sqrt a)$ dominates all negative terms.
+If $u<a^{-1/2}$ then $r=\tau+o(1)$ uniformly. By continuity of $h$,
+\[
+               J\ge \ln x+1.30 b/x-o(1),
+\]
+since $(P-\ln X)/a>1.30$ eventually. On $32\le x\le X$ this is at
+least $\ln32-o(1)$. On smaller modules \eqref{eq:lower} and its table
+give $J\ge3.2656-o(1)$ outside the canonical case. Consequently the
+original charge penalty is at least $\lambda\,10^{-4}/2$ for large
+$n$. The tangent is still exact in the YES case. The packing argument and
+dyadic separation now apply with this new penalty.
+\end{proof}
+If only followed edges are recorded and the one-step edge flow is
+renormalized, uniform stationarity on these graphs gives exactly the
+original edge flow. This conclusion uses the specified recording
+convention. It does not address nonreciprocal digraphs or the unrestricted
+multilevel objective.
+
+
+\section{Verification and remaining questions}
+\subsection*{Finite approximation estimates}
+The proof development uses Lean and Mathlib v4.26.0.
+\texttt{Transport.lean} treats a finite sample space of oriented
+edges. It proves the trace inequality, volume budget by scale and
+the logarithmic comparison in Theorem~\ref{th:centroid}.
+\texttt{Scales.lean} verifies geometric tail summation, choice of
+one scale and refinement estimates. \texttt{MetricRounding.lean}
+checks harmonic summation, averaging over radius intervals and the
+choice of a center under the touching-count identity.
+
+In \texttt{Approximation.lean}, the theorem \texttt{sublog} gives a
+factor $(10+108A)H_0/m$ from a finite certificate, a separator
+inequality with coefficient $A$ and the candidate cost bounds.
+The file \texttt{EntropyBounds.lean} checks the degree lower bound
+from conditional Kraft sums and stationarity, the last-symbol estimate
+and the two-level upper bound from class counts.
+\texttt{Candidates.lean} specializes the result to the full code
+expression. Its \texttt{flat\_sublog} checks the $1414 H_0/m$
+factor with $A=13$, using the rounding guarantee at each scale. The certificate requires disjoint volume
+budgets, pivot capacity, valid trace suffixes, and the entropy floors.
+Their realization by the centroid algorithm, the LP construction and
+rank-to-interval argument, the final runtime bound, and the conversions
+between algorithmic problems are hand proofs.
+
+\subsection*{Degree reduction and exact optimization}
+\texttt{Ports.lean} proves existence of a simultaneous representative
+for a laminar family, the changed-port bound from the minority
+inequalities and internal double count, and the integrated projection
+estimate given the threshold comparisons. It also checks the lift
+identity, gap arithmetic and monotonicity in a boundary count.
+The expander construction, wirings, restriction to representatives,
+path and cycle ordering argument, and dynamic program are hand proofs.
+
+\subsection*{Depth}
+\texttt{Depth.lean} proves the lower bound by induction on the
+tree of arities, the upper induction step, the path inequality and
+the depth consequence. \texttt{CubeProfile.lean} verifies the cube
+entropy bound by an alternative induction. Split on the last bit.
+For counts $a,b$ in the two halves, its internal contribution is at
+most $2\min(a,b)$. The inequality
+$f(a+b)-f(a)-f(b)\ge 2(\log2)\min(a,b)$ pays for this term.
+Lean also verifies the weighted direction loss and the constant
+in \eqref{eq:cubeprofile} given the count bounds. The construction
+of the arities, the shift matchings, their expansion, the connection
+of the profile to the structural path formula, and the asymptotic
+depth claims are hand arguments.
+
+\subsection*{Hardness estimates}
+The original hierarchy formalization uses finite regular adjacency
+lists indexed by ports.
+\begin{itemize}
+\item \texttt{Hierarchy.lean} models arbitrary laminar families with a
+least book for every vertex pair. \texttt{Codebooks.lean} constructs
+parents, counts symbols and proves \texttt{codebooks\_eq},
+the identity \eqref{eq:map} for the sum of unnormalized entropies.
+\item \texttt{TailEntropy.lean} proves the rank inequality by finite
+induction with ties and zero weights. The declarations
+\texttt{structural\_lower} and \texttt{structural\_upper} check both
+tree inequalities in Theorem~\ref{th:comparison}.
+\item \texttt{MassCuts.lean} constructs both cuts and proves the
+structural bound. \texttt{Collision.lean} verifies the line bounds and
+rounding using the earlier grid lemmas.
+\item \texttt{HierarchicalGap.lean} proves \texttt{hierarchy\_decode}
+and \texttt{hierarchy\_no} from expansion, two collision discrepancies
+and explicit parameter inequalities. \texttt{FlatEmbedding.lean}
+checks the exact embedding and \texttt{hierarchy\_yes} from the flat
+witness discrepancy. The factor arithmetic is in \texttt{Relative.lean}.
+\end{itemize}
+
+For the separate two-level reduction the files from
+\texttt{Subdivision.lean} through \texttt{Hardness.lean} cover local
+path replacement, tangent calibration, the stability penalty, cycle
+and port counting, and the gap from the prepared wiring hypotheses.
+The grid files also give a direct weighted-label argument for the
+flat objective. Complexity inputs, construction and size of the graphs,
+parameter limits, the exact decision complexity, teleportation and
+the pruning argument are hand proofs. We make no claim of an
+end-to-end formal proof of NP-hardness or algorithmic complexity.
+
+The scripts in \texttt{checks/} are independent finite tests.
+The centroid routine reconstructs the tree of pieces and checks
+pivot loads, volume budgets and suffix costs on 172,813 pairs of
+connected labelled graphs and reduced trees through five vertices.
+For paths and cycles through seven vertices the exact knapsack
+calculation agrees with exhaustive enumeration in both book models.
+The LP implementation uses numerical linear programming and exact
+rational conditional expectations on the computed balls. It passes
+2,264 comparisons with optimal small-graph separators through five
+vertices. These checks are separate from the mathematical proofs.
+
+\subsection*{What remains open}
+The main unresolved question is a constant approximation for the
+unrestricted problem. Theorems~\ref{th:equiv} and~\ref{th:centroid}
+reduce the search to cubic bipartite graphs and quantify the cost of
+changing representations. The separator profile gives another precise
+target. A proof using only the corresponding metric LP values faces
+the expander obstruction of Section~\ref{sec:alg}. We also leave open
+the optimal asymptotic additive difference between the two entropy
+minima and a multiplicative gap for two-level unweighted cubic inputs.
+\begin{thebibliography}{99}
+\bibitem{AST} N. Alon, P. Seymour and R. Thomas, A separator theorem
+for nonplanar graphs, \emph{J. Amer. Math. Soc.} \textbf{3} (1990), 801--808.
+\bibitem{Brandes} U. Brandes et al., On modularity clustering,
+\emph{IEEE Trans. Knowledge Data Eng.} \textbf{20} (2008), 172--188.
+\bibitem{ESY} K. Etessami, A. Stewart and M. Yannakakis,
+A note on the complexity of comparing succinctly represented integers,
+with an application to maximum probability parsing,
+\emph{ACM Trans. Comput. Theory} \textbf{6} (2014), no.~2.
+\arx{1304.5429}.
+\bibitem{Hamann} M. A. Hamann, \emph{Scalable Community Detection},
+Ph.D. thesis, Karlsruhe Institute of Technology,
+\href{https://publikationen.bibliothek.kit.edu/1000133317/116133619}{KITopen 1000133317}.
+\bibitem{H} J. H{\aa}stad, Some optimal inapproximability results,
+\emph{J. ACM} \textbf{48} (2001), 798--859.
+\href{https://johanhastad.se/optimalinap.pdf}{Author's version}.
+\bibitem{HLW} S. Hoory, N. Linial and A. Wigderson,
+Expander graphs and their applications, \emph{Bull. Amer. Math. Soc.}
+\textbf{43} (2006), 439--561.
+\bibitem{KR} T. Kawamoto and M. Rosvall, Estimating the resolution
+limit of the map equation in community detection, \emph{Phys. Rev. E}
+\textbf{91} (2015), 012809.
+\bibitem{Lee} E. Lee, Partitioning a graph into small pieces with
+applications to path transversal, \emph{Proc. SODA} (2017).
+\arx{1607.05122}.
+\bibitem{LP} A. Li and Y. Pan, Structural information and dynamical
+complexity of networks, \emph{IEEE Trans. Inform. Theory} \textbf{62}
+(2016), 3290--3339.
+\bibitem{LPS} A. Lubotzky, R. Phillips and P. Sarnak, Ramanujan graphs,
+\emph{Combinatorica} \textbf{8} (1988), 261--277.
+\bibitem{MP} J. Mestre and S. Pupyrev,
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2022.7}{Approximating the minimum logarithmic arrangement problem},
+\emph{LIPIcs} \textbf{248} (2022), 7:1--7:15.
+\bibitem{MT} J. Monnot and S. Toulouse, The $P_k$ partition problem
+and related problems in bipartite graphs, SOFSEM 2007,
+\emph{Lecture Notes in Comput. Sci.} \textbf{4362} (2007), 422--433.
+\href{https://hal.science/hal-00152314/document}{HAL-00152314}, Theorem~3.5.
+See also \emph{Oper. Res. Lett.} \textbf{35} (2007), 677--684.
+\bibitem{Direct} OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026}
+{\emph{A Direct Proof of Optimal Max-Cut Hardness}},
+preprint dated September 23, 2026, Theorem 1.2.
+\bibitem{Pan} Y. Pan, B. Fan, P. Long and F. Zheng,
+\href{https://proceedings.mlr.press/v286/pan25a.html}{An information-theoretic
+perspective of hierarchical clustering on graphs}, UAI 2025,
+\emph{Proc. Mach. Learn. Res.} \textbf{286}, 3322--3345.
+\bibitem{Pool} J. von Pichowski, C. Bl\"ocker and I. Scholtes,
+MDL-Pool: adaptive multilevel graph pooling based on minimum description
+length, \arx{2409.10263v2}.
+\bibitem{RAB} M. Rosvall, D. Axelsson and C. T. Bergstrom, The map equation,
+\emph{Eur. Phys. J. Special Topics} \textbf{178} (2009), 13--23.
+\arx{0906.1405}.
+\bibitem{FlatRB} M. Rosvall and C. T. Bergstrom, Maps of random walks on
+complex networks reveal community structure, \emph{Proc. Natl. Acad.
+Sci. USA} \textbf{105} (2008), 1118--1123.
+\bibitem{RB} M. Rosvall and C. T. Bergstrom,
+\href{https://doi.org/10.1371/journal.pone.0018209}{Multilevel compression
+of random walks on networks reveals hierarchical organization in large
+integrated systems}, \emph{PLoS ONE} \textbf{6} (2011), e18209.
+\bibitem{RP} A. Roy and S. Pokutta, Hierarchical clustering via spreading metrics,
+\emph{J. Mach. Learn. Res.} \textbf{18} (2017), 1--35.
+\bibitem{Tutorial} J. Smiljani\'c, C. Bl\"ocker, A. Holmgren, D. Edler,
+M. Neuman and M. Rosvall, Community detection with the map equation and
+Infomap: theory and applications, \arx{2311.04036v3}.
+\bibitem{CME} L. M. Smith, L. Zhu, K. Lerman and A. G. Percus,
+Partitioning networks with node attributes by compressing information flow,
+\emph{ACM Trans. Knowl. Discov. Data} \textbf{11}, no.~2, article~15,
+\href{https://scholar.cgu.edu/allon-percus/wp-content/uploads/sites/11/2017/02/cme.pdf}{published version}.
+\end{thebibliography}
+\end{document}
