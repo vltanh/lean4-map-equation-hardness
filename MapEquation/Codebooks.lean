@@ -1,19 +1,16 @@
-import MapEquation.Hierarchy
+module
+
+public import MapEquation.Hierarchy
 
 /-! The usual codebook expression as a sum of unnormalized Shannon
 entropies. The cost identity is proved for arbitrary laminar trees. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
 open scoped Classical
 variable {U T P : Type*} [Fintype U] [Nonempty U] [DecidableEq U]
   [Fintype P] [Nonempty P] [Fintype T] [DecidableEq T]
-
-/-- The root can be sent to itself. Its outgoing flow is zero. -/
-def Parents (B : Tree U T) (π : T → T) :=
-  ∀ u v, B.block u ⊂ B.block v →
-    B.block u ⊂ B.block (π u) ∧ B.block (π u) ⊆ B.block v
 
 theorem parents_exist (B : Tree U T) : ∃ π, Parents B π := by
   suffices ∀ u, ∃ p, ∀ v, B.block u ⊂ B.block v →
@@ -100,7 +97,7 @@ theorem symbol_step (B : Tree U T) {π : T → T} (hp : Parents B π)
         rw [hw] at hh
         exact False.elim (huv.2 hh)
       · rfl
-    rw [sum_eq_single u, if_pos hu, if_neg leaf, add_zero]
+    rw [sum_eq_single u, ite_eq_left hu, ite_eq_right leaf, add_zero]
     · by_cases hy : y ∈ B.block v
       · have he : B.join x y = v ↔ y ∉ B.block u := by
           constructor
@@ -132,17 +129,9 @@ theorem symbol_step (B : Tree U T) {π : T → T} (hp : Parents B π)
         · rfl
       · rfl
 
-
-def tokens {A : Type*} [Fintype A] (p : A → T) (w : A → ℝ) (v : T) :=
-  ∑ i, if p i = v then w i else 0
-
 theorem token_sum {A : Type*} [Fintype A] (p : A → T) (w : A → ℝ) :
     ∑ v, tokens p w v = ∑ i, w i := by
   unfold tokens; rw [sum_comm]; simp
-
-def leaves (B : Tree U T) (x : U) := B.join x x
-def useRate (G : Regular U P) (B : Tree U T) (π : T → T) (v : T) :=
-  exitOf G B v + (tokens π (exitOf G B) v + tokens (leaves B) (uniform U) v)
 
 theorem use_eq (G : Regular U P) (B : Tree U T) {π : T → T} (hp : Parents B π) (v : T) :
     useRate G B π v = 2 * exitOf G B v + splitMass G B v := by
@@ -152,13 +141,14 @@ theorem use_eq (G : Regular U P) (B : Tree U T) {π : T → T} (hp : Parents B �
     apply sum_congr rfl
     intro u _
     by_cases hu : π u = v
-    · simp only [hu,if_true]; rfl
+    · simp only [hu,ite_true]; rfl
     · simp [hu]
   have hl : tokens (leaves B) (uniform U) v =
       av (fun z : U × P => if B.join z.1 z.1 = v then (1:ℝ) else 0) := by
     rw [prod_av]
     trans av (fun x : U => if B.join x x = v then (1:ℝ) else 0)
     · simp only [av, div_eq_mul_inv, sum_mul, ite_mul, one_mul, zero_mul, tokens, leaves, uniform]
+      rfl
     · congr 1
       funext x
       exact (Grid.const _).symm
@@ -167,13 +157,6 @@ theorem use_eq (G : Regular U P) (B : Tree U T) {π : T → T} (hp : Parents B �
   rw [av_add]
   change exitOf G B v + (exitOf G B v + splitMass G B v) = _
   ring
-
-/-- Sum of rate-weighted codebook entropies. A book contains an exit,
-the entry symbols for each child, and its direct vertex symbols. -/
-def codebooks (G : Regular U P) (B : Tree U T) (π : T → T) :=
-  ∑ v, (f (useRate G B π v) - f (exitOf G B v) -
-      tokens π (fun u => f (exitOf G B u)) v -
-      tokens (leaves B) (fun x => f (uniform U x)) v)
 
 theorem codebooks_eq (G : Regular U P) (B : Tree U T) {π : T → T} (hp : Parents B π) :
     codebooks G B π = mapCost G B := by

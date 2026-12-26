@@ -1,33 +1,20 @@
-import MapEquation.Relative
-import Mathlib.Data.Fintype.Prod
+module
+
+public import MapEquation.Relative
+public import Mathlib.Data.Fintype.Prod
 
 /-! Simple regular graphs with distinct neighbours indexed by a common
 port type. A grid vertex has two symbols and a macro index (including
 side, incidence and clone). Only a saving discrepancy is needed from
 the expander construction. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false
 variable {U P S I X V E D : Type*}
 
-structure Regular (U P : Type*) where
-  nbr : U → P → U
-  distinct : ∀ x, Function.Injective (nbr x)
-  loopless : ∀ x i, nbr x i ≠ x
-  symm : ∀ x i, ∃ j, nbr (nbr x i) j = x
-
 variable [Fintype U] [Nonempty U] [Fintype P] [Nonempty P]
   [Fintype S] [DecidableEq S]
-def visits (c : U → S) (s : S) := av fun x => if c x = s then (1:ℝ) else 0
-
-def inside (G : Regular U P) (c : U → S) (s : S) :=
-  av fun x => av fun i => if c x = s ∧ c (G.nbr x i) = s then (1:ℝ) else 0
-
-def rate (G : Regular U P) (c : U → S) (s : S) := 1 - inside G c s / visits c s
-
-def code (G : Regular U P) (c : U → S) :=
-  length (log (size U)) (visits c) (rate G c)
 
 def edgeSaving (G : Regular U P) (c : U → S) :=
   av fun x => av fun i => if c x = c (G.nbr x i) then -log (visits c (c x)) else 0
@@ -87,9 +74,6 @@ theorem prod_av {A B : Type*} [Fintype A] [Fintype B] (g : A × B → ℝ) :
   rw [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul]
   simp only [div_eq_mul_inv, ← sum_mul, mul_inv_rev, mul_assoc]
 
-def boardOf (c : X × X × I → S) (d : V → D → I) (v : V) : Board X D S :=
-  fun i j k => c (i,j,d v k)
-
 theorem fits_of_graph (c : X × X × I → S) (d : V → D → I) (v : V) :
     Fits (size I) (visits c) (boardOf c d v) := by
   intro s
@@ -103,7 +87,7 @@ theorem fits_of_graph (c : X × X × I → S) (d : V → D → I) (v : V) :
   apply le_trans _ (const (X := D) _).le
   apply mono; intro k
   exact one_term (fun a => if c (i,j,a) = s then (1:ℝ) else 0)
-    (fun a => by dsimp only; split <;> norm_num) (d v k)
+    (fun a => by split <;> norm_num) (d v k)
 
 theorem log_card (X I : Type*) [Fintype X] [Nonempty X] [Fintype I] [Nonempty I] :
     log (size (X × X × I)) = 2*log (size X) + log (size I) := by
@@ -112,9 +96,6 @@ theorem log_card (X I : Type*) [Fintype X] [Nonempty X] [Fintype I] [Nonempty I]
   rw [he, log_mul (size_pos X).ne' (mul_pos (size_pos X) (size_pos I)).ne',
     log_mul (size_pos X).ne' (size_pos I).ne']
   ring
-
-def honest (π : I → V) (p : V → ℝ) (x : X × X × I) :=
-  if p (π x.2.2) = 1 then x.1 else x.2.1
 
 theorem honest_onto (π : I → V) (p : V → ℝ) :
     Function.Surjective (honest (X := X) π p) := by
@@ -137,7 +118,7 @@ theorem balanced (π : I → V) (p : V → ℝ) :
   funext k
   have one : av (fun i : X => if i = s then (1:ℝ) else 0) = uniform X s := by
     simp [av, uniform]
-  by_cases h : p (π k) = 1 <;> simp only [f, honest, h, if_true, if_false, const, one]
+  by_cases h : p (π k) = 1 <;> simp only [f, honest, h, ite_true, ite_false, const, one]
 
 variable [Fintype V] [Fintype E] [Nonempty E]
 

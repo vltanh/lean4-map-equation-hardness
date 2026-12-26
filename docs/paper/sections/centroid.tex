@@ -1,0 +1,87 @@
+\section{From arbitrary codes to balanced cuts}\label{sec:transport}
+Return to a simple unweighted graph. Use a uniformly random directed
+edge $(X,Y)$, so $\pi_x=d_x/D$ for vertex degree $d_x$. Write
+$b=\E\log d_Y$. A book has integer use count $w_v=DW_v$. Its symbol
+for a tree neighbor has count equal to the number of graph edges
+across the associated tree cut. For a terminal symbol that number is
+the degree. An emitted symbol of count $a$ costs $\log(w_v/a)$.
+In particular the sum of these costs for a directed step, denoted
+$\ell(X,Y)$, has expectation $\Lmap$.
+
+Two elementary bounds will be useful. One has
+\begin{equation}\label{eq:floor}
+ \Lmap\ge\max\{\log 2,b\}.
+\end{equation}
+Indeed both directions of every edge incident to a direct vertex
+visit its book. Thus the final symbol alone costs at least $\log 2$.
+Conditional on a starting vertex, generate symbols with their
+codebook probabilities until the first vertex symbol is reached.
+Each possible neighbor has a distinct terminating path. The probabilities
+of these paths sum to at most one, even if the process could fail to
+terminate. The inequality of arithmetic and geometric means for the $d_X$
+neighbors gives conditional mean length at least $\log d_X$.
+
+\begin{lemma}[Passing through a book]\label{lem:path}
+If a step visits a book $v$, then
+$\ell(X,Y)\ge\log w_v-\log d_Y$.
+\end{lemma}
+\begin{proof}
+Follow the suffix from $v$ to $Y$. Between consecutive books the
+emitted symbol count is at most the use count of the next book,
+since that book contains the reverse symbol with exactly the same
+count. The logarithms telescope to the claimed inequality. All
+earlier costs are nonnegative.
+\end{proof}
+
+\begin{theorem}[Centroid conversion]\label{th:centroid}
+Given a code of cost $L$, one can build in polynomial time a coding
+tree $R$ of structural entropy $S$ satisfying
+\[
+ S\le L+2\log(8L+34),\qquad S\le 2L+16 .
+\]
+In particular if $s$ is the total degree of the leaves below the
+new least common ancestor of a random edge, then
+$\E\log s\le 3L+16$. No expansion, degree bound or depth bound is required.
+\end{theorem}
+\begin{proof}
+View the original code as an unrooted tree with weight $d_x$ on a
+vertex leaf and zero on a book. In a connected piece with at least
+two leaves, remove a centroid book, retaining the nonempty leaf sets
+of the resulting components as children. Recurse until each piece
+has one leaf. A centroid can be found by walking toward any component
+of more than half the weight until none exists. If that would enter
+a leaf, use the adjacent book instead. Only a single-leaf child can
+then exceed half. Ignore components of weight zero.
+
+For each selected book $v$ let $s_v$ be the volume of its piece,
+$k_v=\lfloor\lg s_v\rfloor$, and $q_v$ the number of directed graph
+edges first separated there. Pieces with the same $k_v$ are disjoint
+in leaves, so their volumes sum to at most $D$. Let $P$ be the
+separating book of a random step. The endpoints are in different
+components after deleting $P$, so the step visits $P$ in the original
+tree. In particular $0<q_P\le w_P$. This comparison is valid even
+if $P$ is far from the original least common ancestor. Lemma~\ref{lem:path}
+yields
+\[
+ S=\E\log(s_P/d_Y)\le L+\E\log(s_P/q_P).
+\]
+Put $K=\E k_P$. Since $\Pr(P=v)=q_v/D$,
+\[
+ \E\frac{s_P/q_P}{(k_P+1)(k_P+2)}
+ \le \sum_{j\ge0}\frac{1}{(j+1)(j+2)}=1 .
+\]
+Twice applying concavity of the logarithm gives
+$S\le L+2\log(K+2)$. Moreover $K\le 2\E\log s_P=2(S+b)$.
+The tangent bound $\log z\le\log16+z/16-1$ and $b\le L$ give
+$S\le2L+16$. Substitution gives $K+2\le8L+34$, proving both claims.
+\end{proof}
+
+Together with Theorem~\ref{th:thin} this proves, on \emph{every}
+simple unweighted graph,
+\[
+ S_*-2\log(8L_*+34)\le L_*
+ \le S_*+2\sqrt{(\log 2)S_*}+3\log 2 .
+\]
+Consequently the ratio of the two optima tends to one whenever
+either diverges. The comparison is between optima. Keeping a bad
+hierarchy fixed can give a very different answer.

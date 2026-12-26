@@ -1,0 +1,63 @@
+\section{Encoding, approximation and exact decision}\label{sec:exact}
+Both constructions use $O(n\log n)$ vertices or fewer. The cutoffs on
+$k$ and $m$ are absolute constants, so the reductions apply to
+sufficiently large source instances. Equivalently one can take a fixed
+number of disjoint copies of the source before regularization to clear
+any fixed cutoff. This preserves the gap and gives a polynomial
+reduction with very large constants. These constructions are intended
+as asymptotic proofs.
+
+Put $\rho=0.0003\eta$. We first give a sufficient error bound in
+nats. If a returned partition has cost at most $(1+u)$ times the
+optimum plus $b$, where $u,b\ge0$, then the two cases separate whenever
+\begin{equation}\label{eq:mixedbudget}
+ u(\ln B+3.2654)+b<\rho .
+\end{equation}
+Indeed the YES cost is at most $(1+u)T+b<T+\rho$, by
+$T\le\ln B+3.2654$. Every NO partition costs at least $T+\rho$ by
+Lemma~\ref{lem:stability} and the uncovered fraction in \eqref{eq:eta}.
+For a polynomial-time test one can reserve half the margin by taking
+the left side at most $\rho/2$.
+
+A computable dyadic $K$ between
+$T/\ln2+\rho/4$ and $T/\ln2+\rho/2$ gives a gap at least $\rho/2$ bits,
+since $\ln 2<1$. Its denominator is bounded by a constant depending
+only on the fixed source gap. Its numerator is $O(1+\log\log N)$.
+All logarithms involved have positive rational arguments of polynomial
+bit length. To evaluate them, divide by a power of two to put the mantissa
+$z$ in $[1,2)$ and use
+\[
+ \ln z=2\sum_{j\ge0}\frac{t^{2j+1}}{2j+1},\qquad t=(z-1)/(z+1).
+\]
+Here $0\le t\le1/3$ and the geometric tail is explicit. The same formula
+at $z=2$ supplies $\ln2$. A polynomial number of bits and terms suffice,
+including after multiplication by the rational coefficients. Comparing
+an approximation to the optimum, or evaluating a returned partition
+with suitably smaller error, would solve the promise problem. In
+particular the result applies to algorithms returning only the value.
+
+\begin{proposition}\label{prop:np}
+For positive integer edge weights of polynomially bounded total weight,
+the threshold problem in bits is in $\NP$ for an arbitrary binary
+rational threshold.
+\end{proposition}
+\begin{proof}
+The certificate is a module label per vertex. Let $D$ be total strength,
+$d_v$ the vertex strengths, $b_i$ the unscaled cuts and $v_i$ the module
+volumes. With $c=\sum_i b_i$, clearing the common denominator in
+\eqref{eq:original} gives
+\[
+ 2^{D L}=\frac{c^c\prod_i(v_i+b_i)^{v_i+b_i}}
+                 {\prod_i b_i^{2b_i}\prod_v d_v^{d_v}}=A_1/A_2 ,
+\]
+where $0^0=1$. These integers have $O(D\log(2D))$ bits because the
+sums of exponents are $O(D)$. For $K=p/q'$ with $p\ge0$, $q'>0$,
+compare $A_1^{q'}$ to $A_2^{q'}2^{Dp}$. If the threshold integers
+are polynomially bounded, direct integer arithmetic suffices. For
+arbitrary binary $p,q'$ use the unconditional polynomial-time comparison
+of products of powers with a fixed number of bases \cite{ESY}.
+A negative threshold is impossible by nonnegativity of entropy.
+\end{proof}
+This proves strong NP-completeness in Theorem~\ref{th:main}, and also
+on the two-weight class of Theorem~\ref{th:weighted}. It makes no NP
+membership assertion for arbitrary rational edge weights.

@@ -1,0 +1,94 @@
+\section{The multiplicative gap from binary equations}\label{sec:gap}
+We first prove the hardness result with a large fixed degree.
+Bipartiteness is a property of the graph. We use the ordinary code
+even on these inputs, with no specialized bipartite convention.
+\begin{theorem}\label{th:gap}
+For every sufficiently small fixed $\eps>0$ and every sufficiently large
+fixed integer $\Delta$ depending on $\eps$, the following distinction is
+NP-hard on connected simple unweighted $\Delta$-regular bipartite graphs
+on $N$ vertices.
+\begin{align*}
+ \textup{YES}\quad &\text{A balanced two-level code has cost }
+                  \le (100/128+\eps)\log N.\\
+ \textup{NO}\quad &\text{Every hierarchy has cost }
+                  \ge (101/128-\eps)\log N.
+\end{align*}
+There is no restriction on the number, depths, arities or relative
+sizes of the codebooks in the NO case. The graphs have girth at least
+$c\log N$ and all normalized adjacency eigenvalues other than the two
+trivial eigenvalues have modulus at most $1-\gamma$, for constants
+$c,\gamma>0$ independent of $N$.
+\end{theorem}
+
+In particular there is no multiplicative PTAS on general unweighted
+graphs unless $\PP=\NP$. Every fixed feasible approximation factor
+strictly below $101/100$ is excluded, as is additive error $a\log N$
+for any fixed $a<1/128$. The same construction works simultaneously for
+every depth cap allowing the YES code, even a cap chosen as a function
+of the graph. It also rules out a polynomial-time guarantee of producing
+\emph{any hierarchy} within the stated factor of the best \emph{flat}
+cost. Section~\ref{sec:lift} lowers the degree at the expense of
+one additional level in the YES code.
+\subsection*{A quantitative transfer}
+Let $\kappa$ be the maximum satisfied fraction in a finite nonempty list
+of equations $x_u\oplus x_v=b$ on pairs of distinct Boolean variables,
+with repetitions allowed. Define
+\[
+ C(t)=1-(1+t)/8=(7-t)/8 .
+\]
+\begin{theorem}\label{th:transfer}
+Given any fixed $\eta>0$, for every sufficiently large fixed $\Delta$
+there is a deterministic polynomial construction of graphs as above
+with the following properties.
+\begin{enumerate}
+\item Any assignment of value $t$ gives a balanced two-level partition
+of normalized cost at most $C(t)+\eta$.
+\item Any hierarchy of normalized cost $l$ gives, in polynomial time, an
+assignment of value at least $7-8(l+\eta)$.
+\end{enumerate}
+Normalization divides the full cost by $\log N$. Both assertions hold
+for the map equation and for structural entropy. In particular each
+optimum divided by $\log N$ differs from $C(\kappa)$ by at most $\eta$.
+\end{theorem}
+
+\subsection*{Source gaps}
+We spell out the source to fix the constants. H{\aa}stad's
+Max-E3-Lin-2 gap and the Sorkin gadget in
+\cite[Theorems 5.4 and 5.14]{H} give binary instances with completeness
+$3/4-o(1)$ and soundness $11/16+o(1)$, where the errors can be made
+arbitrarily small fixed constants. Indeed, adjoin a common reference
+bit, interpreted as zero by complementation symmetry. Put it and the
+three literals of one equation on the left of a $K_{4,4}$, complementing
+one literal if needed to encode even parity. The four right bits are
+fresh. Ask for agreement across a designated perfect matching and
+disagreement on the other edges. Literal complements flip the incident
+signs. For $k=0,1,2,3,4$ ones on the left, the independently optimized
+right bits earn respectively $12,10,12,10,12$ edges. Thus the optimum
+transforms by $t\mapsto(10+2t)/16$. Applied to the limiting pair
+$(1,1/2)$ this proves the asserted source gap. Repeated variables create
+no loops. For rational edge probabilities on $m_0$ constraints, round
+each probability times $J$ down and distribute the remaining units
+one each to distinct edges. The change for every assignment is at most
+$m_0/J$. Taking $J$ a sufficiently large constant multiple of $m_0$
+gives an explicit polynomial multiset.
+
+\subsection*{The gap for a returned hierarchy}
+Take source thresholds $3/4-4\eps$ and $11/16+4\eps$ and transfer
+error $\eta=\eps/2$. The affine function $C$ turns the source error
+into another $\eps/2$. This proves Theorem~\ref{th:gap} from
+Theorem~\ref{th:transfer}. More explicitly, for any fixed rational
+$1\le r<101/100$, put
+\begin{equation}\label{eq:margin}
+ 0<\eps\le\frac{101-100r}{256(1+r)},\qquad
+ y=\frac{100}{128}+\eps,\quad z=\frac{101}{128}-\eps .
+\end{equation}
+Then $z-ry\ge(101-100r)/256>0$. Suppose an algorithm may output
+any hierarchy and need only compete within $r$ with each balanced
+witness from an assignment. In the YES case its normalized cost is
+at most $ry$. In the NO case feasibility alone forces a cost at least
+$z$. Comparing with $(ry+z)/2$ decides the source promise, even with
+numerical error less than $(z-ry)/4$. The logarithms can be evaluated
+to this precision in polynomial time as in Section~\ref{sec:exact}.
+An arbitrary real guarantee below $101/100$ can be relaxed to a
+rational one still strictly below the threshold. This proves the
+large-degree assertion of Theorem~\ref{th:flatintro}.

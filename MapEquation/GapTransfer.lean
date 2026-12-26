@@ -1,10 +1,12 @@
-import MapEquation.Comparison
-import MapEquation.Ports
+module
+
+public import MapEquation.Comparison
+public import MapEquation.Ports
 
 /-! Finite hardness transfer. The same unweighted collision estimate is used
 for the balanced YES partition and both cuts of any NO hierarchy. The
 expander construction and hardness of the binary promise are external. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 
@@ -38,29 +40,6 @@ theorem graph_uniform (G : Regular U P) (π : I → V) (p : V → ℝ) :
   rw [balanced, prod_av (A := U) (B := P)]
   simp only [uniform, log_inv, neg_neg, ← scale, mul_ite, mul_one, mul_zero]
 
-/-- The graph construction supplies the two-sided discrepancy for all
-partitions, positive expansion and explicit finite error budgets. -/
-structure GridInstance (G : Regular U P) (edges : E → Edge V)
-    (L R : V → D → I) (π : I → V) (ε : ℝ) where
-  left : ∀ v k, π (L v k) = v
-  right : ∀ v k, π (R v k) = v
-  a : ℝ
-  θ : ℝ
-  δ : ℝ
-  γ : ℝ
-  fineSize : 1 / size U ≤ a / size X
-  upper : a ≤ 1
-  positive : 0 ≤ θ
-  coarseSize : size I * a ≤ θ^2
-  slack : 0 ≤ δ
-  mixing : ∀ (S : Type) [Fintype S] [DecidableEq S] (c : U → S),
-    |collision G c - idealHit edges (boardOf c L) (boardOf c R)| ≤ δ
-  gap : 0 < γ
-  unit : γ ≤ 1
-  expands : Expands G γ
-  yesError : log (size I) + log (size X) * δ + 4 ≤ ε / 2 * log (size U)
-  noError : error (log (size U)) a θ δ - log γ + 1 ≤ ε / 2 * log (size U)
-
 variable {G : Regular (X × X × I) P} {edges : E → Edge V} {L R : V → D → I} {π : I → V}
   {ε : ℝ} (M : GridInstance G edges L R π ε)
 include M
@@ -69,6 +48,51 @@ omit [Nonempty X] [Nonempty I] [Nonempty D] [Fintype V] [Nonempty E] [Nonempty P
 theorem GridInstance.cut_discrepancy (c : U → Finset U) :
     discrepancy G edges L R c M.δ := by
   exact sub_le_iff_le_add'.mp (abs_le.mp (M.mixing _ c)).2
+
+/-- A source score lower bound gives a balanced partition for any binary gap. -/
+theorem GridInstance.encode {p : V → ℝ} (hp : integral p) {y : ℝ}
+    (hy : y ≤ 1) (hs : y ≤ score2 edges p) :
+    Grid.code G (honest π p) ≤ (coeff y + ε/2)*log (size U) := by
+  have hm := (abs_le.mp (M.mixing _ (honest π p))).1
+  have hmix : saving edges (visits (honest (X := X) π p)) (boardOf (honest π p) L)
+      (boardOf (honest π p) R) ≤ edgeSaving G (honest π p) + log (size X) * M.δ := by
+    rw [balanced, ideal_uniform, graph_uniform, ← mul_add]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hm]) (log_size X)
+  have bound := graph_yes G edges L R π M.left M.right hy p hp hs hmix
+  linarith only [bound, M.yesError]
+
+/-- A single assignment controls both costs of a given tree, with explicit loss. -/
+theorem GridInstance.decode (B : Tree U T) {σ : T → T} (hσ : Parents B σ) :
+    ∃ p, integral p ∧
+      (coeff (score2 edges p) - ε/2)*log (size U) ≤ structural G B ∧
+      (coeff (score2 edges p) - ε/2)*log (size U) ≤ codebooks G B σ := by
+  obtain ⟨p,hp,hs,hc⟩ := hierarchy_decode G B edges L R M.fineSize M.upper M.positive
+    M.coarseSize M.slack (M.cut_discrepancy _) (M.cut_discrepancy _) M.gap M.unit M.expands
+  rw [codebooks_eq G B hσ]
+  refine ⟨p,hp,?_,?_⟩ <;>
+    linarith only [hs, hc, M.noError, log_nonpos M.gap.le M.unit]
+
+/-- The source thresholds and approximation ratio enter only through the strict margin. -/
+theorem GridInstance.binary_test {y z r : ℝ} (hy : y ≤ 1) (hr : 0 ≤ r)
+    (margin : r * (coeff y + ε/2) < coeff z - ε/2) (hU : 1 < size U)
+    (promise : (∃ p, integral p ∧ y ≤ score2 edges p) ∨
+      (∀ p, integral p → score2 edges p ≤ z))
+    (B : Tree U T) {σ : T → T} (hσ : Parents B σ)
+    (approx : ∀ p, integral p → codebooks G B σ ≤ r * Grid.code G (honest π p)) :
+    (∃ p, integral p ∧ y ≤ score2 edges p) ↔
+      codebooks G B σ ≤ r * ((coeff y + ε/2)*log (size U)) := by
+  constructor
+  · rintro ⟨p,hp,hs⟩
+    exact (approx p hp).trans (mul_le_mul_of_nonneg_left (M.encode hp hy hs) hr)
+  · intro cheap
+    rcases promise with h|hn
+    · exact h
+    obtain ⟨p,hp,_,hc⟩ := M.decode B hσ
+    have h := mul_lt_mul_of_pos_right margin (log_pos hU)
+    have hle := mul_le_mul_of_nonneg_right (hn p hp) (log_size U)
+    unfold coeff at hc cheap h
+    exfalso
+    linarith only [hc,cheap,h,hle]
 
 variable [Nontrivial X]
 
@@ -81,18 +105,12 @@ theorem GridInstance.witness {p : V → ℝ} (hp : integral p)
     by_contra! neg
     have hu := mul_nonpos_of_nonpos_of_nonneg (show ε / 2 ≤ 0 by linarith) (log_size U)
     linarith only [M.yesError, hu, log_size I, mul_nonneg (log_size X) M.slack]
-  have hm := (abs_le.mp (M.mixing _ (honest π p))).1
-  have hmix : saving edges (visits (honest (X := X) π p)) (boardOf (honest π p) L)
-      (boardOf (honest π p) R) ≤ edgeSaving G (honest π p) + log (size X) * M.δ := by
-    rw [balanced, ideal_uniform, graph_uniform, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (by linarith only [hm]) (log_size X)
   obtain ⟨σ,hσ⟩ := parents_exist (flat (honest_onto (X := X) π p))
   refine ⟨σ,hσ,?_⟩
-  rw [codebooks_eq G _ hσ]
-  have bound := hierarchy_yes G edges L R π M.left M.right (by linarith : 3/4-4*ε ≤ 1)
-    p hp hy hmix
+  rw [codebooks_eq G _ hσ, flat_cost]
+  have bound := M.encode hp (by linarith : 3/4-4*ε ≤ 1) hy
   unfold coeff at bound
-  linarith only [bound, M.yesError]
+  linarith only [bound]
 
 omit [Nontrivial X] in
 /-- Soundness simultaneously for structural cost (for projection to
@@ -101,13 +119,10 @@ theorem GridInstance.soundness (hn : ∀ p, integral p → score2 edges p ≤ 11
     (B : Tree U T) {σ : T → T} (hσ : Parents B σ) :
     (101/128-ε)*log (size U) ≤ structural G B ∧
     (101/128-ε)*log (size U) ≤ codebooks G B σ := by
-  obtain ⟨p,hp,hs,hc⟩ := hierarchy_decode G B edges L R M.fineSize M.upper M.positive
-    M.coarseSize M.slack (M.cut_discrepancy _) (M.cut_discrepancy _) M.gap M.unit M.expands
+  obtain ⟨p,hp,hs,hc⟩ := M.decode B hσ
   have h := mul_le_mul_of_nonneg_right (hn p hp) (log_size U)
-  have hg := log_nonpos M.gap.le M.unit
-  rw [codebooks_eq G B hσ]
   unfold coeff at hs hc
-  constructor <;> linarith only [hs,hc,M.noError,h,hg]
+  constructor <;> linarith only [hs,hc,h]
 
 omit M
 

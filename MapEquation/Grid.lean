@@ -1,15 +1,15 @@
-import MapEquation.Objective
+module
+
+public import MapEquation.Objective
 
 /-! Entropy-weighted agreement on a pair of lines in two labelled grids.
 The extra index D allows arbitrary splits of each cell. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false
 variable {X Y D S : Type*} [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y]
   [Fintype D] [Nonempty D]
-
-def size (X : Type*) [Fintype X] : ℝ := Fintype.card X
 
 theorem size_pos (X : Type*) [Fintype X] [Nonempty X] : 0 < size X := by
   unfold size
@@ -17,8 +17,6 @@ theorem size_pos (X : Type*) [Fintype X] [Nonempty X] : 0 < size X := by
 
 theorem log_size (X : Type*) [Fintype X] [Nonempty X] : 0 ≤ log (size X) :=
   log_nonneg (by unfold size; exact_mod_cast Fintype.card_pos (α := X))
-
-def av (g : X → ℝ) : ℝ := (∑ i, g i) / size X
 
 theorem mono {g k : X → ℝ} (h : ∀ i, g i ≤ k i) : av g ≤ av k :=
   div_le_div_of_nonneg_right (sum_le_sum fun i _ => h i) (size_pos X).le
@@ -55,9 +53,6 @@ theorem one_term (g : X → ℝ) (h : ∀ i, 0 ≤ g i) (i : X) :
   unfold av
   rw [mul_div_cancel₀ _ (size_pos X).ne']
   exact single_le_sum (fun j _ => h j) (mem_univ i)
-
-def line (g : X → X → D → ℝ) (i : X) := av fun j => av (g i j)
-def flip (g : X → X → D → S) (j i : X) := g i j
 
 theorem interchange (g : X → X → D → ℝ) : av (line g) = av (line (flip g)) :=
   swap (fun i j => av (g i j))
@@ -120,7 +115,6 @@ theorem charge_pair {μ M q A B a b : ℝ}
   linarith only [bulk, ha', hb', mul_le_mul_of_nonneg_right good hb,
     mul_le_mul_of_nonneg_right left (hb.trans hb'), mul_le_mul_of_nonneg_left right ha]
 
-
 variable [Fintype S]
 /-- One line's frequencies and fractions credited to the active axis. -/
 structure Valid (M q : ℝ) (μ A a : S → ℝ) (r : ℝ) : Prop where
@@ -150,11 +144,6 @@ theorem agreement {M q r t : ℝ} {μ A B a b : S → ℝ}
 
 variable [DecidableEq S]
 
-def mass (g : X → X → D → S) (s : S) (i j : X) (k : D) : ℝ :=
-  if g i j k = s then 1 else 0
-
-def freq (g : X → X → D → S) (i : X) (s : S) := line (mass g s) i
-
 def credit (g : X → X → D → S) (T : X → X → D → ℝ) (i : X) (s : S) :=
   line (fun x y k => mass g s x y k * T x y k) i
 
@@ -175,7 +164,7 @@ theorem valid_line (g : X → X → D → S) (T : X → X → D → ℝ) {μ : S
   · unfold freq line
     simp_rw [sum_av (fun s j => av (mass g s i j))]
     simp only [sum_av (fun s k => mass g s i _ k), mass, sum_ite_eq, mem_univ,
-      if_true, const]
+      ite_true, const]
   · unfold credit line
     rw [sum_av]
     simp_rw [sum_av (fun s k => mass g s i _ k * T i _ k)]

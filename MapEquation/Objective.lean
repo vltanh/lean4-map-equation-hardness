@@ -1,6 +1,8 @@
-import MapEquation.Separation
+module
 
-noncomputable section
+public import MapEquation.Separation
+
+@[expose] public noncomputable section
 namespace MapEquation
 open Real Finset
 
@@ -20,11 +22,6 @@ theorem expand_local (x r : ℝ) :
   ring
 
 variable {ι : Type*} (P : Finset ι) (x r : ι → ℝ)
-
-/-- The expanded two-level map equation, in nats, with node entropy H.
-p is the module visit mass, c is the exit mass. -/
-def expanded (H : ℝ) (p c : ι → ℝ) :=
-  H + f (∑ i ∈ P, c i) + ∑ i ∈ P, (f (p i + c i) - 2 * f (c i))
 
 def exits := ∑ i ∈ P, x i * r i
 
@@ -64,31 +61,28 @@ structure Certificate (good : ι → Prop) (a n : ℝ) : Prop where
   round : ∀ i ∈ P, x i < 32 → a*x i*r i < 128 →
     Nonempty (Round (x i) (a*x i*r i) (good i))
 
-def target (a n : ℝ) := n * (5 / (3*a))
-def benchmark (a n : ℝ) := n * ideal a (target a n) - target a n
-
 variable {P x r} {a n : ℝ} {good : ι → Prop}
 
 theorem stability (t : Tune a (target a n)) (c : Certificate P x r good a n) :
-    benchmark a n + 0.0001 * (n - covered P x good) ≤ score P x r := by
+    benchmark a n + 0.0003 * (n - covered P x good) ≤ score P x r := by
   classical
   let q := target a n
   have hz : 0 ≤ exits P x r :=
     sum_nonneg fun i hi => mul_nonneg (c.positive i hi).le (c.prob i hi).1
   have ht := tangent t.pos hz
   have hsum : (∑ i ∈ P, (x i * ideal a q +
-      0.0001 * (x i - if good i then x i else 0))) ≤
+      0.0003 * (x i - if good i then x i else 0))) ≤
       ∑ i ∈ P, (x i * localTerm (x i) (r i) + price q * (x i * r i)) := by
     refine sum_le_sum fun i hi => ?_
     by_cases hg : good i
     · obtain ⟨h1,h2⟩ := c.exactPath i hi hg
-      rw [if_pos hg, h1, h2]
+      rw [ite_eq_left hg, h1, h2]
       unfold ideal charge
       exact le_of_eq (by ring)
-    · rw [if_neg hg]
+    · rw [ite_eq_right hg]
       have h := separation t (c.positive i hi) (c.prob i hi).1 (c.prob i hi).2
         rfl (c.round i hi) hg
-      change ideal a q + 0.0001 ≤ charge q (x i) (r i) at h
+      change ideal a q + 0.0003 ≤ charge q (x i) (r i) at h
       unfold charge at h
       linarith [mul_le_mul_of_nonneg_left h (c.positive i hi).le]
   rw [sum_add_distrib, sum_add_distrib, ← sum_mul, ← mul_sum, ← mul_sum,
@@ -131,7 +125,7 @@ theorem equality_iff (t : Tune a (target a n)) (c : Certificate P x r good a n) 
 
 theorem gap (t : Tune a (target a n)) (c : Certificate P x r good a n)
     (hn : 0 < n) (H δ : ℝ) (hp : covered P x good ≤ (1 - δ) * n) :
-    H - log n + benchmark a n / n + 0.0001 * δ ≤
+    H - log n + benchmark a n / n + 0.0003 * δ ≤
       expanded P H (fun i => x i / n) (fun i => x i * r i / n) := by
   rw [normalize P x r H n hn c.total, add_assoc, add_le_add_iff_left,
     ← le_sub_iff_add_le', ← sub_div, le_div_iff₀ hn]

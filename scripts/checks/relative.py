@@ -11,9 +11,9 @@ def source():
         best = max(sum((a[i] == b[j]) == (i == j) for i in range(4) for j in range(4))
                    for b in product(range(2), repeat=4))
         assert best == 12 - 2 * (sum(a) % 2)
-    x = F(569563, 10**6) * F(31415926, 10**7) / 2
+    x = F(569562, 10**6) * F(31415926, 10**7) / 2
     assert sum((-1)**k * x**(2*k+1) / factorial(2*k+1) for k in range(6)) > F(39, 50)
-    assert (13 - F(569563, 10**6)) / (13 - F(39, 50)) > F(101722, 100000)
+    assert (13 - F(569562, 10**6)) / (13 - F(39, 50)) > F(101722078, 10**8)
     print("16 parity inputs and rational factor checks passed")
 
 

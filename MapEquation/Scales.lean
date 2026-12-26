@@ -1,13 +1,13 @@
-import MapEquation.Transport
+module
+
+public import MapEquation.Transport
 
 /-! A geometric family of component bounds. Rates are normalized by the
 number of directed edges. A threshold t in bits means at most 2^t vertices. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Transport
 open Finset Grid Real
 variable {E : Type*} [Fintype E] [Nonempty E]
-
-def tailAt (r : E → ℝ) (i : ℕ) := av (fun e => if (2:ℝ)^i < r e then (1:ℝ) else 0)
 
 theorem step_sum (r : ℝ) (hr : 0 ≤ r) (m : ℕ) :
     (∑ i ∈ range m, (2:ℝ)^i * (if (2:ℝ)^i < r then (1:ℝ) else 0)) ≤ 2*r := by

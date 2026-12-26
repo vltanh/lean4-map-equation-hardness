@@ -1,9 +1,11 @@
-import MapEquation.Refinement
+module
+
+public import MapEquation.Refinement
 
 /-! At one removal compare the selected set with all the sweep candidates.
 Reference parts are the nonempty intersections with the remaining graph.
 Their total boundary, rather than the final separator guarantee, is input. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real
 open scoped Classical
@@ -27,8 +29,6 @@ theorem time_window {p k : ℝ} (hp : 0 < p) (small : p ≤ 1) (hk : 2 ≤ k) :
 
 variable {V : Type} [Fintype V] (Q : Chain V)
 
-def phi (A : Finset V) := boundary Q A / A.card
-
 theorem boundary_range (A : Finset V) : 0 ≤ boundary Q A ∧ boundary Q A ≤ A.card := by
   have b (v : V) : 0 ≤ 1 - mark A v ∧ 1 - mark A v ≤ 1 := by
     unfold mark
@@ -43,30 +43,6 @@ theorem boundary_range (A : Finset V) : 0 ≤ boundary Q A ∧ boundary Q A ≤ 
 theorem phi_range {A : Finset V} (ha : A.Nonempty) : 0 ≤ phi Q A ∧ phi Q A ≤ 1 := by
   have a : 0 < (A.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ha)
   exact ⟨div_nonneg (boundary_range Q A).1 a.le,(div_le_one a).mpr (boundary_range Q A).2⟩
-
-/-- The chain on each remaining set is uniformly stationary. The selected
-conductance is zero when a small zero-boundary part is available. The search
-covers all nonempty positive sweeps through the specified time horizon. -/
-structure Removal (k p r s b : ℝ) where
-  State : Type
-  [finite : Fintype State]
-  chain : Chain State
-  parts : Finset (Finset State)
-  present : parts.Nonempty
-  live : ∀ A ∈ parts, A.Nonempty
-  cap : ∀ A ∈ parts, (A.card:ℝ) ≤ k
-  budget : (∑ A ∈ parts, boundary chain A) ≤ (p/r) * ∑ A ∈ parts, (A.card:ℝ)
-  residual : 0 < r ∧ 0 ≤ s ∧ s ≤ r
-  chosen : Finset State
-  nonempty : chosen.Nonempty
-  bounded : (chosen.card:ℝ) ≤ 4*k^5
-  charge : b = 2*(r-s)*phi chain chosen
-  zero : ∀ A ∈ parts, boundary chain A = 0 → phi chain chosen = 0
-  horizon : ℕ
-  enough : ∀ A ∈ parts, 0 < phi chain A → 2*log k ≤ horizon * phi chain A
-  best : ∀ x : State, ∀ t < horizon, ∀ u : ℝ, 0 ≤ u →
-    let S := upper ((lazyStep chain)^[t] (point x)) u
-    S.Nonempty → (S.card:ℝ) ≤ 4*k^5 → phi chain chosen ≤ phi chain S
 
 attribute [instance] Removal.finite
 
@@ -121,15 +97,6 @@ theorem removal_bound {k p r s b : ℝ} (D : Removal k p r s b) (hk : 2 ≤ k) :
       (mul_le_mul_of_nonneg_left (sqrt_le_sqrt hp) (by norm_num))
   rw [D.charge]
   linarith only [mul_le_mul_of_nonneg_left chosen (sub_nonneg.mpr D.residual.2.2)]
-
-/-- The sum of the charges is the actual fraction of cut edges. -/
-structure Run (k p c : ℝ) where
-  count : ℕ
-  r : ℕ → ℝ
-  b : ℕ → ℝ
-  start : r 0 = 1
-  step : ∀ j < count, Removal k p (r j) (r (j+1)) (b j)
-  account : c = ∑ j ∈ range count, b j
 
 theorem run_bound {k p c : ℝ} (D : Run k p c) (hk : 2 ≤ k) : c ≤ 28*√p := by
   rw [D.account]

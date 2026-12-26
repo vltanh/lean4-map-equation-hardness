@@ -5,3 +5,6 @@
 *.toc
 __pycache__/
 *.synctex.gz
+/notes
+/CLAUDE.md
+/.vscode

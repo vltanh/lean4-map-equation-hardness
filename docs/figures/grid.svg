@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="790" height="232" viewBox="0 0 790 232" role="img" aria-labelledby="name desc">
+  <title id="name">Matched row and column in a grid test</title>
+  <desc id="desc">A point of the second row on the left and a point of the second column on the right both receive label two. The other coordinates are independent.</desc>
+  <defs>
+    <g id="row"><circle r="5"/><circle cx="40" r="5"/><circle cx="80" r="5"/><circle cx="120" r="5"/></g>
+    <g id="board">
+      <rect width="160" height="160" rx="5" fill="#f4f7f7" stroke="#617781" stroke-width="1.6"/>
+      <path d="M40 0V160M80 0V160M120 0V160M0 40H160M0 80H160M0 120H160" fill="none" stroke="#c5d2d6" stroke-width="1.4"/>
+      <rect x="1" y="41" width="158" height="38" fill="#cbe7e5" stroke="#086861" stroke-width="2"/>
+      <g transform="translate(20 20)" fill="#718591"><use xlink:href="#row"/><use xlink:href="#row" y="40" fill="#086861"/><use xlink:href="#row" y="80"/><use xlink:href="#row" y="120"/></g>
+    </g>
+    <circle id="point" r="8" stroke="white" stroke-width="2.5" fill="#c04e13"/>
+  </defs>
+  <rect width="790" height="232" fill="white"/>
+  <g fill="#142f40" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+    <use xlink:href="#board" x="65" y="42"/>
+    <use xlink:href="#board" transform="translate(565 202) rotate(-90)"/>
+    <g font-size="18">
+      <text x="145" y="26">Read the row</text>
+      <text x="645" y="26">Read the column</text>
+      <text x="395" y="80" font-weight="bold" fill="#086861">Matched label</text>
+      <text x="395" y="172">Opposite axes</text>
+    </g>
+    <g font-size="16">
+      <text x="43" y="68">1</text><text x="43" y="108" fill="#086861" font-weight="bold">2</text><text x="43" y="148">3</text><text x="43" y="188">4</text>
+      <text x="585" y="224">1</text><text x="625" y="224" fill="#086861" font-weight="bold">2</text><text x="665" y="224">3</text><text x="705" y="224">4</text>
+    </g>
+    <path d="M165 102C270 102 270 118 370 118M420 118C505 118 510 142 625 142" fill="none" stroke="#bc4e1a" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <use xlink:href="#point" x="165" y="102"/><use xlink:href="#point" x="625" y="142"/>
+    <circle cx="395" cy="118" r="24" fill="#086861"/><text x="395" y="126" fill="white" font-size="24" font-weight="bold">2</text>
+  </g>
+</svg>

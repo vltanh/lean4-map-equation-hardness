@@ -1,0 +1,35 @@
+\section{Two-level codes in degree three}\label{sec:flat}
+The third level in the lift of Section~\ref{sec:lift} pays for a separate book in
+each block. Here we give an independent reduction that uses only two
+levels throughout. The proof prices the global exit flow by a tangent
+and decodes a packing of three-vertex paths.
+Write $L$ for the ordinary two-level map equation in bits, with
+nonoverlapping modules, and $\opt=\min_{\cP} L(\cP)$. Each edge of an
+undirected graph is traversed according to its weight. In a weighted graph
+cubic refers to the number of distinct neighbors. All graphs below
+are loopless. The results concern the objective itself. They make no
+prediction about the typical output of a particular implementation.
+
+\begin{theorem}\label{th:main}
+There is a constant $\Delta>0$ for which it is NP-hard to distinguish
+$\opt\le K$ from $\opt\ge K+\Delta$, given a rational $K$ and a connected
+simple unweighted cubic bipartite graph on $N$ vertices. The hardness persists with girth at least
+$\tfrac12\log_2\log_2 N-O(1)$. On this class the ordinary threshold
+problem is strongly NP-complete, including for binary rational thresholds.
+On the hard family $\opt=\log_2\log_2 N+O(1)$.
+\end{theorem}
+
+\begin{theorem}\label{th:weighted}
+On connected simple cubic bipartite graphs with equal vertex strengths
+and two positive integer edge weights, $1$ and $O(\log N)$, the same
+constant-gap conclusion holds. It is NP-hard to approximate the minimum
+within a factor $1+\eps_0$ for some $\eps_0>0$. A fixed rational threshold
+suffices for NP-hardness on a subfamily.
+\end{theorem}
+
+The constants depend on the gap in a path packing theorem.
+Section~\ref{sec:variants} treats recorded teleportation, including
+probability $0.15$, and gives a sharp order bound for the unweighted
+case. All statements use arbitrary partitions. There is no promise on
+the number, sizes, connectivity or balance of the modules in the
+optimization problem.

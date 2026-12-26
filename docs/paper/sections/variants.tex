@@ -1,0 +1,77 @@
+\section{The cubic optimum and recorded teleportation}\label{sec:variants}
+\subsection{The size of the unweighted optimum}
+\begin{proposition}\label{prop:scale}
+Every connected unweighted cubic graph on $N$ vertices satisfies
+$\min\cL\ge\ln\ln N-O(1)$. The hard graphs of Theorem~\ref{th:main}
+attain this bound up to an additive constant, in both promise cases.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:scaled} with $B=1$, $n=N$ and support $f$ at
+$q=N/\ln N$ instead. For sufficiently large $N$,
+$P=1+\ln q\ge \frac12\ln N$. If a module has $s\ge N^{1/4}$
+vertices then its charge is at least $\min(P,\ln s)\ge\tfrac14\ln N$.
+Otherwise connectedness gives $r\ge1/(3s)$, so the charge is at least
+$\ln s+(\ln N)/(12s)\ge\ln(\ln N/12)+1$. Subtract $q/N$.
+For the upper bound put each block in its own module. Then
+$x=1$, $r=3/a$ and \eqref{eq:scaled} gives
+$\cL=\ln B+r\ln(nr)+h(r)=\ln\ln N+O(1)$.
+\end{proof}
+In particular there is a constant $c>0$ for which a ratio
+$1+c/\log_2\log_2 N$ is NP-hard on the unweighted class for sufficiently
+large $N$. It follows that an FPTAS is impossible unless $\PP=\NP$.
+Theorem~\ref{th:gap} rules out a PTAS at every sufficiently
+large fixed degree. A constant relative gap for the two-level
+objective on unweighted cubic graphs remains open in this work.
+Theorem~\ref{th:weighted} does exclude a PTAS on the weighted class.
+Together these statements complete Theorem~\ref{th:flatintro}.
+
+\subsection{Recorded uniform teleportation}
+\begin{theorem}\label{th:tele}
+For each fixed rational $0<\tau<1$, the additive hardness conclusion
+holds for recorded walks which, independently at each step, jump to a
+uniform vertex with probability $\tau$ and otherwise follow an edge.
+The underlying graph can be the same connected unweighted cubic
+bipartite graph of growing girth, represented by reciprocal arcs.
+\end{theorem}
+\begin{proof}
+Write $\lambda=1-\tau$, $u=b/(ax)$ and $y=x/n$. Uniform stationarity is
+preserved. A module has exit probability $r=\tau(1-y)+\lambda u$.
+Use the new canonical value
+$r_*=\tau(1-3/n)+\lambda 5/(3a)$, $q=nr_*$ and $P=1+\ln q$ in
+\eqref{eq:flat-charge}. Subtract the same constant $h(\tau)+\tau P$
+from every charge and divide by $\lambda$. The resulting charge is
+\begin{equation}\label{eq:tel}
+ J=\ln x+u(P-\ln x)
+      -\frac{\tau}{\lambda}y(P-\ln x)
+      +\frac{h(r)-h(\tau)}{\lambda}.
+\end{equation}
+Here $P=\ln n+O_\tau(1)$, $P/a\to\ln2/0.533178$ and $B=\Theta(a)$.
+The canonical charge in these units tends to
+$\ln3+(5/3)(\ln2/0.533178)<3.2654$.
+
+We verify a uniform lower bound for the other modules.
+Because $r_*\le1$, $y(P-\ln x)\le y(1-\ln y)\le1$.
+The first two terms of \eqref{eq:tel} have sum at least
+$\min(\ln x,P)$. As $h\ge0$, choose a fixed $X>32$ with
+$\ln X>4+(\tau+h(\tau))/\lambda$. For sufficiently large $n$,
+$x\ge X$ gives $J>4$.
+
+For $1/B\le x\le X$, we have $|\ln x|=O_\tau(\ln a)$ and
+$y(P-\ln x)=o(1)$ uniformly. If $u\ge a^{-1/2}$ then
+$u(P-\ln x)=\Omega_\tau(\sqrt a)$ dominates all negative terms.
+If $u<a^{-1/2}$ then $r=\tau+o(1)$ uniformly. By continuity of $h$,
+\[
+               J\ge \ln x+1.30 b/x-o(1),
+\]
+since $(P-\ln X)/a>1.30$ eventually. On $32\le x\le X$ this is at
+least $\ln32-o(1)$. On smaller modules \eqref{eq:lower} and its table
+give $J\ge3.2657-o(1)$ outside the canonical case. Consequently the
+original charge penalty is at least $0.0003\lambda/2$ for large
+$n$. The tangent is still exact in the YES case. The packing argument and
+dyadic separation apply with this penalty.
+\end{proof}
+If only followed edges are recorded and the one-step edge flow is
+renormalized, uniform stationarity on these graphs gives exactly the
+original edge flow. This conclusion uses the specified recording
+convention. It does not address nonreciprocal digraphs or the unrestricted
+multilevel objective.

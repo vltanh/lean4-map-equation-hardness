@@ -1,10 +1,12 @@
-import MapEquation.Peeling
+module
+
+public import MapEquation.Peeling
 
 /-! Main finite statements for the random-walk approximation. The unweighted graph is shared
 by the cost comparison, the partition labels, and the constructed books.
 The input records describe residual transitions and counting identities.
 The computation of those records and the running time are hand proofs. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Refinement
 open Finset Real Grid Walk Hier
 open scoped Classical
@@ -13,24 +15,11 @@ variable {U P I T : Type} [Fintype U] [Nonempty U] [DecidableEq U]
   [Fintype P] [Nonempty P] [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
 variable (G : Regular U P) (L : ℕ → U → U) (m : ℕ)
 
-def rateAt (i : ℕ) := av (split L G i)
-def score := total m (fun i => (rateAt G L i)^2)
-
 theorem rate_nn (i : ℕ) : 0 ≤ rateAt G L i := Grid.nonneg (split_nn L G i)
 
 theorem two_limit (i : ℕ) : 2 ≤ (limit i : ℝ) := by
   have h : (2:ℕ) ≤ 2^(2^i:ℕ) := Nat.le_self_pow (by positivity) _
   exact_mod_cast h
-
-/-- The labels at scale i record removals on the corresponding chain.
-Each output part has the size of a selected set. The reference partition
-used in a run comes from the centroid tree of the comparison code. -/
-structure History (R : Transport.Certificate (U × P) I) where
-  root : Fintype.card U ≤ limit m
-  least : ∀ i < m, limit i < Fintype.card U
-  runs : ∀ i < m, Run (limit i) (Transport.tailAt (Transport.radius R) i) (rateAt G L i)
-  recorded : ∀ i (hi : i < m) (x : U), ∃ j, ∃ hj : j < (runs i hi).count,
-    (univ.filter fun y => L i x = L i y).card = ((runs i hi).step j hj).chosen.card
 
 variable (R : Transport.Certificate (U × P) I)
 
@@ -88,13 +77,13 @@ theorem linear_code (root : Fintype.card U ≤ limit m) (cap : Cap L m (fun k =>
 /-- The conditional port theorem, including the case where there are
 no crossing edges. x and y are the reference and computed port rates. -/
 theorem port_code (root : Fintype.card U ≤ limit m) (cap : Cap L m (fun k => k^20))
-    (q x y : ℕ → ℝ) (B : ℝ) (hB : 0 ≤ B) (start : q 0 = 1)
+    (q x y : ℕ → ℝ) (B : ℝ) (start : q 0 = 1)
     (rates : ∀ i, q (i+1) = rateAt G L i)
     (hx : ∀ i < m, 0 ≤ x i) (hy : ∀ i < m, 0 ≤ y i)
-    (comparison : ∀ i < m, 2*q i*x i ≤ (1+B)*Transport.tailAt (Transport.radius R) i)
+    (comparison : ∀ i < m, q i*x i ≤ max 1 (2*B)*Transport.tailAt (Transport.radius R) i)
     (rounding : ∀ i < m, y i ≤ 28*√(x i))
-    (lift : ∀ i < m, q (i+1) ≤ 6*q i*y i) :
-    mapCost G (tree L m) ≤ (50+6500*(14112*(1+B)))*av R.cost := by
+    (lift : ∀ i < m, q (i+1) ≤ q i*y i) :
+    mapCost G (tree L m) ≤ (50+6500*(784*max 1 (2*B)))*av R.cost := by
   have hq : ∀ i, 0 ≤ q i := by
     rintro (_|i)
     · rw [start]; norm_num

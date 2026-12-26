@@ -1,0 +1,111 @@
+\section{Logarithmic arrangements and the separator profile}\label{sec:layout}
+Recall $A$ and $T$ from Section~\ref{sec:ports}. We use the
+same dyadic orders on graphs of arbitrary degree. For a nonregular
+graph the number of leaves and the stationary volume of a subtree
+can differ substantially.
+
+\begin{lemma}\label{lem:layout}
+Any order yields in polynomial time a hierarchy of cost $O(A)$
+on an arbitrary simple graph.
+\end{lemma}
+\begin{proof}
+At a fixed dyadic level $j$ let $B_j(x)$ be the interval class of $x$.
+The size is at most $2^j$. For a degree-weighted random vertex $Y$,
+\[
+ \E\frac{\operatorname{vol}(B_j(Y))}{|B_j(Y)|d_Y}=1
+\]
+by summing within each class. Restrict this expectation to steps with
+$J=j$ to get an upper bound of one. Apply the weights
+$1/((j+1)(j+2))$ and the two concavity steps of
+Theorem~\ref{th:centroid}. Thus
+$S\le(\log2)\E J+2\log(\E J+2)$.
+Each step exits at most $J$ proper books. The upper bound of
+Theorem~\ref{th:comparison} proves the claim. Removing unary books
+and converting to pure books if needed costs at most an additional
+$2\log2$ by the singleton construction of Theorem~\ref{th:thin}.
+\end{proof}
+
+In the other direction, Theorem~\ref{th:centroid} gives
+$T\le(3L+16)/\log2$ for the new tree, hence $A=O(L)$.
+To turn an arbitrary structural tree into a code in polynomial time,
+retain books crossing integer multiples of $\log2$ in the pruning of
+Theorem~\ref{th:thin}. Along any step the loss in structural height is
+at most $\log2$ and the number of exits is at most one plus the
+original log mass ratio from the starting leaf to the common ancestor
+divided by $\log2$. These decisions use integer comparisons of volumes.
+The resulting cost is $O(S+1)=O(S)$, since the common ancestor contains
+both endpoints and
+$\E\log((d_X+d_Y)/d_Y)\ge\log2$ by symmetry. Binary refinement
+can only decrease structural entropy. This proves the equivalence
+of items 1, 3 and 4 in Theorem~\ref{th:equiv}. Both approximation guarantees transfer to these objectives by
+the same conversions.
+
+\subsection*{The sum of the cut fractions across scales}
+Let $M$ be the least nonnegative index with $k_M\ge n$. Define
+\[
+ P=1+\sum_{i<M} t_i p_{k_i}.
+\]
+Then $P=\Theta(T_*)=\Theta(L_*)$ by the following constructive argument.
+The lower-bound direction uses \eqref{eq:sumcut}, or the same geometric
+sum applied directly to $\lg|\lca|$. For the converse, take one partition
+at each scale, with crossing fractions $c_i$. At level $i$ use the common
+refinement of all partitions at indices $j\ge i$, with a single root at
+$M$ and singleton leaves at the bottom. If the largest separating index
+is $i$, the common ancestor has order at most $k_{i+1}$.
+If no partition separates the edge its order is at most two.
+Consequently
+\[
+ T\le1+2\sum_{i<M} t_i c_i.
+\]
+Using optimal partitions proves the upper bound. In particular,
+obtaining a constant factor for the \emph{sum} is necessary and
+sufficient. A sufficient algorithmic condition is a constant-factor
+cut guarantee at every scale allowing output size $k_i^C$ for fixed
+$C\ge1$. This only multiplies the last display by $C$.
+No nesting assumption on the separate outputs is needed.
+
+\subsection*{A constant factor for graphs with separators}
+Suppose every induced subgraph of order $s$ admits a computable
+separator of at most $Cs^{1-\delta}$ vertices leaving components of
+size at most $\theta s$, with $\delta>0$ and $\theta<1$ fixed.
+We may decrease $\delta$ to at most one. Recurse on the components,
+putting the separator vertices at the current node as individual
+leaves. An edge first separated here meets a separator vertex.
+If an incident separator vertex has original degree at least
+$s^{\delta/2}$, charge the cost $\lg s$ to that endpoint, at most
+$(2/\delta)\lg d_x$ per incident edge. The total of these charges
+is $O(Db)$ in bits. Otherwise there are at most $Cs^{1-\delta/2}$
+such edges at the node. Spread their cost equally over its $s$
+vertices. Along a root path the total per vertex is bounded by a
+constant, since there are only constantly many sizes per dyadic
+range and $\sum_{j\ge0}(j+1)2^{-j\delta/2}<\infty$.
+Thus $T=O(1+b)=O(L_*)$ by \eqref{eq:floor}. Use the depth-first
+order and Lemma~\ref{lem:layout}. The excluded-minor case follows
+from Alon, Seymour and Thomas \cite{AST}.
+
+\subsection{Reduction to cubic bipartite graphs}\label{sec:cubicapprox}
+\begin{proof}[Completion of Theorem~\ref{th:equiv}]
+First suppose $G$ is connected. For a prescribed fixed girth $g$,
+take $d=3$, $K=C d_v$ in block $v$, and $p_v=2d_v$ ports.
+Choose the fixed constant $C$ large enough for Lemma~\ref{lem:ports},
+with girth and post-deletion port distances greater than $g$
+by increasing $R$ before fixing $\rho$. Each incident edge uses one
+port per color. Join opposite colors by two links per old edge.
+The result $F$ is simple, connected, cubic and bipartite, with
+$|E(F)|=\Theta(D)$. A cycle traversing blocks uses an internal
+path between distinct ports, proving the girth guarantee.
+
+Lift the centroid tree of a code of cost $L$ by replacing each vertex
+leaf with its block. An internal edge pays at most $\lg |B_v|$.
+Averaging these charges contributes $O(1+b)$ since
+$|B_v|=\Theta(d_v)$. For an external edge the new common ancestor
+has size at most a constant times its former volume. Thus the mean
+log size is $O(L)$ by Theorem~\ref{th:centroid} and \eqref{eq:floor}.
+A depth-first order and Lemma~\ref{lem:layout} give $L_*(F)=O(L_*(G))$.
+Conversely, apply centroid conversion to the algorithm's output on
+$F$, project by Lemma~\ref{lem:project}, and convert the resulting
+tree on $G$ to a code by its order. This costs $O(L_F)$ since
+$|E(F)|/(2|E(G)|)$ is bounded. Every transformation is polynomial.
+
+The component identity of Section~\ref{sec:two} completes the equivalence.
+\end{proof}

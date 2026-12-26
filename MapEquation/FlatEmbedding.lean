@@ -1,7 +1,9 @@
-import MapEquation.HierarchicalGap
+module
+
+public import MapEquation.HierarchicalGap
 
 /-! A genuine depth-two witness in the class of all finite hierarchies. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
@@ -55,7 +57,7 @@ def flat {c : U → S} (hc : Function.Surjective c) : Tree U (Option S) where
     rintro x y (_|s) hx hy
     · exact subset_univ _
     · rw [cell_some] at hx hy
-      rw [hx,hy,if_pos rfl]
+      rw [hx,hy,ite_eq_left rfl]
 
 variable (G : Regular U P) {c : U → S} (hc : Function.Surjective c)
 
@@ -98,10 +100,10 @@ theorem flat_root :
   rw [sum_sub_distrib, (rates_of_graph G hc).total]
   linarith
 
-theorem flat_cost : mapCost G (flat hc) = code G c := by
+theorem flat_cost : mapCost G (flat hc) = Grid.code G c := by
   have he : exitOf G (flat hc) none = 0 := by
     simp [exitOf, flow, flat, cell]
-  unfold mapCost code Grid.length expanded
+  unfold mapCost Grid.code Grid.length expanded
   rw [Fintype.sum_option, he, flat_root, add_assoc]
   have zero (x : ℝ) : charge 0 x = f x := by simp [charge, f]
   rw [zero]

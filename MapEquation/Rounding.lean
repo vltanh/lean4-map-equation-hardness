@@ -1,12 +1,12 @@
-import MapEquation.Tests
+module
 
-noncomputable section
+public import MapEquation.Tests
+
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false
 variable {V E X D S : Type*} [Fintype E] [Nonempty E]
-
-def integral (p : V → ℝ) := ∀ v, p v = 0 ∨ p v = 1
 
 section
 variable [DecidableEq V]
@@ -24,12 +24,12 @@ theorem split_score (edges : E → Edge V) (p : V → ℝ) (v : V) :
   unfold value sat setAt
   by_cases hu : (edges i).u = v
   · have hv : (edges i).v ≠ v := fun he => hn (hu.trans he.symm)
-    simp only [hu, hv, if_false, if_true]
+    simp only [hu, hv, ite_false, ite_true]
     split <;> ring
   · by_cases hv : (edges i).v = v
-    · simp only [hu, hv, if_false, if_true]
+    · simp only [hu, hv, ite_false, ite_true]
       split <;> ring
-    · simp only [hu, hv, if_false]
+    · simp only [hu, hv, ite_false]
       ring
 
 theorem make_integral (edges : E → Edge V) (s : Finset V) (p : V → ℝ)
@@ -80,8 +80,6 @@ theorem sound [Fintype V] (edges : E → Edge V) {μ : S → ℝ} {M : ℝ}
   linarith [mul_le_mul_of_nonneg_left h (log_size X)]
 
 variable [DecidableEq X]
-
-def uniform (X : Type*) [Fintype X] (_ : X) := (size X)⁻¹
 
 def readAxis (D : Type*) (a : ℝ) : Board X D X := fun i j _ => if a = 1 then i else j
 

@@ -1,0 +1,54 @@
+\section{One random step and the lowest shared codebook}\label{sec:book}
+Consider a stationary step $(X,Y)$ with marginal $\pi$, positive at
+every vertex. Write $H=-\sum_x\pi_x\log\pi_x$. A codebook is a node
+$v$ of a rooted tree, with a nonempty set $A_v$ of descendant vertices.
+A vertex itself is a terminal symbol. A book can have child books,
+direct vertex symbols, or both. Thus the lower bound even permits mixed
+books. A flat code has one root book and one book per module.
+A redundant nonroot book with a single child book of equal support
+uses two symbols of rate $e$, so contracting it saves $2e\log 2$
+without changing the entry rate in its parent. A redundant root has
+zero cost. It suffices to work with distinct descendant
+sets.
+
+Let $J$ be the lowest \emph{book} containing both endpoints. Define
+\[
+ m_v=\pi(A_v),\qquad
+ e_v=\Pr[X\in A_v,Y\notin A_v],\qquad d_v=\Pr[J=v].
+\]
+The root has exit rate zero and $\sum_v d_v=1$. Stationarity gives
+equal entering and exiting rates. For a step between different vertices
+$J$ is their least common ancestor. A self-step uses the book containing
+the direct vertex symbol. Put $f(x)=x\log x$ with $f(0)=0$.
+
+\begin{lemma}\label{lem:expand}
+The use rate of book $v$ is $W_v=2e_v+d_v$. In particular,
+\begin{equation}\label{eq:map}
+ \Lmap(\T)=H+\sum_v\big[f(2e_v+d_v)-2f(e_v)\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+First count the symbols other than the exit. Each child book contributes
+its exit rate by stationarity, and each direct vertex contributes its
+visit rate. Count these flows at the starting point of a step. A point
+in a child book contributes if the step leaves that child. A direct
+vertex contributes on every step from it. Together these count precisely
+the disjoint events of exiting $v$ and having $J=v$. Adding the exit
+symbol gives $W_v$. The weighted entropy of a book with symbol rates
+$r_i$ is $f(\sum_i r_i)-\sum_i f(r_i)$. Each vertex rate appears once
+and each nonroot book exit rate twice, as exit and as entry in its
+parent. Summation gives \eqref{eq:map}, equivalently the recursive
+formula in \cite[eqs.~(2)--(4)]{RB} and \cite[Appendix]{KR}.
+\end{proof}
+
+For loopless walks the structural entropy of a coding tree
+\cite{LP,Pan} is
+\begin{equation}\label{eq:se}
+ \LS(\T)=H+\E\log m_J.
+\end{equation}
+Indeed each nonroot node $v$, including terminal vertices, contributes
+$e_v\log(m_{\rm parent}/m_v)$, with $m_x=e_x=\pi_x$ at a vertex.
+A step charges exactly the edges of the tree path from $X$ up to $J$.
+The logs telescope. On a regular graph this is the average of
+$\log |A_J|$ over edges. In formulas involving self-steps we simply
+use the right side of \eqref{eq:se} as an auxiliary statistic.

@@ -1,0 +1,229 @@
+\section{The cost of preserving a size-constrained partition}\label{sec:greedy}
+
+Must one ever undo an optimal cut? For a partition $\lab$, let
+$L_*(G\mid\lab)$ be the least cost among hierarchies in which each
+part occurs as the leaf set below a node. Singleton leaves already
+qualify. We may optimize freely inside and above the prescribed parts.
+Let $R(G,\lab)=L_*(G\mid\lab)/L_*(G)$.
+
+\begin{theorem}\label{th:greedy}
+On cubic graphs, for $2\le k\le n$, every partition $\lab$ attaining
+$p_k$ with connected parts satisfies
+\[
+ R(G,\lab)=O\left(\min\left\{k,\frac{\log n}{\log k}\right\}\right).
+\]
+There are connected simple cubic bipartite graphs with a \emph{unique}
+partition attaining $p_k$, all its parts connected and of size $k$,
+for which
+\[
+ R(G,\lab)=\Omega\left(\min\left\{k,\frac{\log n}{\log k}\right\}\right).
+\]
+In particular the worst loss over size limits is of order
+$\log n/\log\log n$, attained along an infinite sequence. The lower
+bound allows unlimited time after the first partition is fixed.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+Take a centroid tree of an optimal code. Write $T$ for its mean
+log size in bits, $t=\lg k$, and $H=\lg n$. Then
+$1\le T=O(L_*)$. We give two extensions. First restrict this tree
+separately to each part and attach the results below a common root.
+Internal log sizes cannot increase. The new mean is at most
+$T+p_k H$. Cutting the centroid tree at size $k$ shows $p_k t\le T$.
+
+For a second extension select one representative per part, restrict
+the centroid tree to the representatives, and replace each by its
+whole part. At any original size threshold, assign all vertices the
+threshold label of their representative. Every part changing any
+labels contains at least one internally separated edge by connectivity.
+At most $k$ vertices per such edge change labels, affecting at most
+$3k$ edges. Thus the number separated in the projected labels is at
+most $1+3k$ times the original count. Integrating as in
+Lemma~\ref{lem:project} bounds the mean log size of the original
+ancestor of the representatives by $(1+3k)T$, taking size one
+for identical representatives. Replacing them by their parts costs
+at most $t$ further bits on any edge. Inside a part use one book.
+
+Both structural trees convert to codes at constant loss while
+preserving the prescribed sets. Use the pruning of
+Section~\ref{sec:layout} and reinsert any omitted prescribed nodes.
+Reinsertion decreases or preserves structural cost and adds at most
+one exit on each step, since the prescribed sets are disjoint.
+For pure books, insert a singleton book wherever a vertex symbol
+would otherwise occur alongside a child book, adding at most one
+more exit. Theorem~\ref{th:comparison} applies.
+Taking the better extension gives the stated bound. The maximum
+of the displayed minimum is $O(H/\lg H)$, as seen by splitting at
+$k=\sqrt H$.
+\end{proof}
+
+\subsection*{Two incompatible ways to group the same blocks}
+The lower-bound graph has one block for every incidence of a base graph.
+Pairing the two incidences of each edge is uniquely optimal at
+the chosen cap. Grouping all incidences of each vertex instead
+gives a short code. A large number of weak connections within
+each vertex group collectively dominates the few stronger connections
+used by the optimum at the smaller cap.
+
+\begin{proof}[Lower bound]
+Use the cubic blocks of Lemma~\ref{lem:ports}, of order $b\to\infty$.
+Choose $d=\Theta(b)$ small enough that for $\Delta=3d$ we have
+$2(\Delta-1)+8\le\rho b$. The order of the block before deleting
+the port edges is independent of their number. Put $k=2b$.
+For a parameter $m\ge b$, take a simple cubic bipartite expander
+of order $2^{\Theta(m)}$ with a fixed positive normalized spectral
+gap. Such sizes also follow from the construction before deletion
+in Lemma~\ref{lem:ports} and the Cheeger inequality \cite{HLW}.
+Replace each vertex by $d$ independent copies and each edge by the
+complete bipartite graph between the two fibers. The resulting base
+graph $F$ has degree $\Delta$ and retains its normalized gap,
+up to capping it at one. The extra eigenvalues are zero.
+
+For every incidence $(v,e)$ of $F$, use a separate block with
+$2(\Delta-1)+8$ ports. Each pair of blocks with the same vertex
+$v$ receives two links. The two blocks of an edge $e$ receive
+eight links, and we call these blocks mates. Use half the links
+of each bundle in each color orientation, always joining opposite
+colors. Use each port once. The resulting graph $G$ is connected,
+simple, cubic and bipartite. Its order is $n=2b|E(F)|$ and
+$\lg n=\Theta(m)$. The partition $\lab$ into mate pairs retains
+four links per block on average, in addition to all internal edges.
+
+\smallskip
+\noindent\emph{Uniqueness at cap $2b$.}
+Consider any feasible partition. Assign a block to its strict
+majority part if it has one. In such a block mark the ports outside
+the majority. By \eqref{eq:port} their number is at most half
+the internal cut count in that block. In a block without a strict
+majority mark all ports. Applying \eqref{eq:port} separately to all
+part intersections and summing shows that their number is at most
+the internal cut count. Each retained link touching a marked port
+can be charged to one such port.
+
+Each part has at most three assigned blocks since each contributes
+more than $b/2$ vertices. For $s=0,1,2,3$ assigned blocks, the
+number of retained links with neither port marked is at most
+$0,0,8,12$, respectively. Indeed a triple contains at most one
+mate pair. Each bound is at most $4s$. Summing gives at most four
+unmarked retained links per assigned block on average. After paying
+for internal cuts, the proposed partition can therefore only tie
+$\lab$ if every block has a majority and no block is split.
+Now groups have at most two blocks. Equality requires every group
+to consist of two mates. This proves uniqueness, including against
+partitions with disconnected parts.
+
+\smallskip
+\noindent\emph{Cost above the prescribed pairs.}
+Contract every mate pair. The graph of remaining links is the
+line graph of $F$ with every edge doubled. The normalized spectral
+gap of the line graph is bounded below by a positive constant.
+Indeed for the unsigned incidence matrix $U$,
+$UU^\top=\Delta I+A_F$ and $U^\top U=2I+A_{\rm line}$.
+A base gap $\gamma\in(0,1]$ gives a line graph gap at least
+$\gamma/2$, since its degree is $2(\Delta-1)$ and the extra
+adjacency eigenvalues are $-2$.
+
+The fraction $q=2(\Delta-1)/(3b)$ of original edges crossing mate
+pairs is bounded below. In any hierarchy containing those pairs,
+contract the corresponding subtrees to vertex symbols. All books
+strictly above the pairs have exactly the counts of the quotient
+code, in unnormalized units with the doubled edges. In particular
+a pair symbol is used once per entry across its boundary. Thus the
+contribution of those books alone is $q$ times the quotient code
+length. The fixed-gap lower bound after Theorem~\ref{th:thin}
+gives $\Omega(\log |E(F)|)=\Omega(\log n)$ for this contribution.
+
+\smallskip
+\noindent\emph{An unrestricted witness.}
+Use a flat partition into the $\Delta$ blocks of each base vertex.
+Its parts have size $b\Delta$ and its crossing fraction is
+$8/(3b)$. By Lemma~\ref{lem:flat} the cost is
+$O(\log b+(\log n)/b)$. Dividing proves the lower bound.
+Taking $m=\lceil b\lg b\rceil$ gives the asserted worst-case order.
+\end{proof}
+
+The obstruction is specific to irrevocable choices. Even with the
+exact minimizer available at every scale, the intersections in
+Section~\ref{sec:layout} can split the earlier parts. Hence this
+example is compatible with a possible constant approximation to
+the unrestricted problem. It also shows concretely why
+\eqref{eq:linked} can fail. In a mate pair, either block carries
+half the external ports, yet only eight edges join the halves.
+
+\subsection*{Allowing slack in the first cut}
+The distinction between a prescribed partition and a choice of nearly
+optimal partitions has a sharp quantitative form. Let $R_\eps(G,k)$
+be the minimum of $R(G,\lab)$ over partitions into connected parts
+of size at most $k$ with crossing fraction at most $(1+\eps)p_k$.
+
+\begin{theorem}\label{th:slack}
+As $\eps\downarrow0$,
+\[
+ \sup_{G,k} R_\eps(G,k)=\Theta(1/\eps)
+\]
+over connected simple cubic bipartite graphs and $2\le k\le |V(G)|$.
+The upper bound holds on all cubic graphs.
+\end{theorem}
+\begin{proof}
+For the upper bound begin with a partition attaining $p=p_k$.
+If $p=0$, use the component decomposition. Otherwise take a centroid
+tree as before with mean log size $T$. Cut it into maximal subtrees
+of log size at most $h=T/(\eps p)$ in bits. By Markov's inequality
+the new cut rate is at most $\eps p$. Intersect the two partitions
+and separate disconnected components within each intersection.
+The resulting partition meets both requirements. In each selected
+subtree put the new parts under its root, using the restricted
+original tree inside each part. Edges leaving the subtree keep
+their old ancestors. An internal edge can increase its log size
+only if cut by the first partition, and then by at most $h$.
+Thus the new mean is at most $T+ph=(1+1/\eps)T$. Preserve the
+parts in conversion to a code as above. The argument uses an
+optimal hierarchy and an optimal cut. It is an existence bound.
+
+For the converse use the preceding construction with $N=|E(F)|$
+mate pairs, and let $\eta>0$ be a uniform normalized gap for the
+line graph, capped at one. Consider \emph{any} partition within
+the specified tolerance. Its excess number $z$ of cut edges obeys
+$z\le\eps |E(G)|=3\eps bN$. Write $u$ for the number of blocks
+without a majority, $v$ for the internal cut count in all blocks
+with a majority, and $d'$ for the sum of the deficits $4s$ minus
+the unmarked retained links in each part. The counting proof above
+gives
+\[
+ 4u+v/2+d'\le z .
+\]
+At most $v$ assigned blocks are split, by connectivity. Their parts
+account for at most $3v$ assigned blocks in total. In every other
+part the assigned blocks are whole. Unless they form a complete
+mate pair or there are none, that part has positive integer deficit
+and at most two assigned blocks. It follows that at most
+$u+3v+2d'\le6z$ mate pairs fail to occur intact as parts.
+
+Take $\eps b\le\eta/576$. Then at most $\eta N/32$ vertices of
+the line graph represent failed pairs. Delete their incident edges.
+Since the graph is regular this removes at most an $\eta/16$
+fraction of its edges. Any partition into parts of size at most
+$N/2$ originally cut at least an $\eta/2$ fraction by
+\eqref{eq:exp}. The surviving graph therefore still cuts at least
+an $\eta/8$ fraction at this threshold, even after accounting for
+isolates. Apply Theorem~\ref{th:centroid} to the surviving graph,
+ignoring isolates. Cutting the centroid tree at $N/2$ forces
+$\E\log s\ge(\eta/8)\log(N/2)$, so its optimal cost is
+$\Omega(\log N)$.
+
+In a code respecting the proposed partition, retain only steps
+corresponding to surviving line graph edges in the books above
+the intact pairs. Removing counts cannot increase the unnormalized
+entropy of a book, by superadditivity. Contract the intact pairs
+to symbols and omit unused branches. The retained counts are
+those of a code on the surviving graph with doubled edges. Its
+steps are a constant fraction of all steps. The original code
+thus costs $\Omega(\log N)$.
+
+Finally, choose $b=\Theta(1/\eps)$ with the small constant needed
+above, possible since the block construction has order within
+fixed factors of any sufficiently large requested scale.
+Choose $m=\lceil b\lg b\rceil$. The unrestricted witness costs
+$O(\log b)$ and every allowed extension costs $\Omega(b\log b)$.
+This proves the claim.
+\end{proof}

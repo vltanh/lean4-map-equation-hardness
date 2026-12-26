@@ -1,9 +1,11 @@
-import MapEquation.Reduction
+module
+
+public import MapEquation.Reduction
 
 /-! A concrete loopless bipartite realization. Each atom has two vertices.
 The matching edge has weight (a-3)/2. For every other pair u,v the link
 from the left copy of u to the right copy of v has weight W u v / 2. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation
 open Finset
 variable {U : Type} [Fintype U] [DecidableEq U] {G : Atoms U}
@@ -102,13 +104,13 @@ theorem blocks (ha : 260 ≤ a) : Blocks G a (D.cut a) := by
 variable [Nonempty U]
 
 theorem doubleCover_gap {I : Type} {P : Finset I} {M : I → ModuleSet U Bool}
-    (t : Tune a (target a (size U))) {δ : ℝ} (h : PackingBound G δ)
+    (t : Tune a (target a (Grid.size U))) {δ : ℝ} (h : PackingBound G δ)
     (p : Partition P M) :
-    refCost U Bool a + 0.0001 * δ ≤ code a (D.cut a) P M :=
+    refCost U Bool a + 0.0003 * δ ≤ code a (D.cut a) P M :=
   soundness t (D.blocks a (by linarith [t.big])) h p
 
 theorem doubleCover_exact {I : Type} {P : Finset I} {M : I → ModuleSet U Bool}
-    (t : Tune a (target a (size U))) (p : Partition P M) :
+    (t : Tune a (target a (Grid.size U))) (p : Partition P M) :
     code a (D.cut a) P M ≤ refCost U Bool a ↔ ∀ i ∈ P, canonical G (M i) :=
   optimum_iff t (D.blocks a (by linarith [t.big])) p
 

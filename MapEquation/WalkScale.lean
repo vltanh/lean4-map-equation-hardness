@@ -1,7 +1,9 @@
-import MapEquation.CubeProfile
-import MapEquation.Comparison
+module
 
-noncomputable section
+public import MapEquation.CubeProfile
+public import MapEquation.Comparison
+
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real Transport Grid Hier
 
@@ -27,8 +29,6 @@ theorem peel (r b : ℕ → ℝ) (p : ℝ) (m : ℕ) (start : r 0 = 1)
     exact peel_step a d c e
   rw [← mul_sum,sum_range_sub' (fun i => √(r i)),start,sqrt_one] at h
   nlinarith only [h,mul_nonneg (sqrt_nonneg p) (sqrt_nonneg (r m))]
-
-def total (m : ℕ) (c : ℕ → ℝ) := ∑ i ∈ range m, (2:ℝ)^i*c i
 
 theorem weighted (m : ℕ) (c : ℕ → ℝ) :
     (total m c)^2 ≤ ((2:ℝ)^m-1)*total m (fun i => (c i)^2) := by

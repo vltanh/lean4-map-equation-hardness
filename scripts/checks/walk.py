@@ -1,4 +1,4 @@
-"""Walk algorithm for regular graphs and port variant for cubic graphs. Standard library.
+"""Walk algorithm for simple graphs and port variant for cubic graphs. Standard library.
 
 All decisions use integer weights. The book entropy calculation at the
 end is a numerical check only. Vertices are numbered 0,...,n-1.
@@ -70,30 +70,74 @@ def peel(rows, denom, k, factor):
     return label, Fraction(cost, denom*len(rows))
 
 
-def port_step(edges, prev, k):
-    """A port is an oriented crossing edge. Its mate has index xor 1."""
-    ports, block = [], defaultdict(list)
-    for u, v in edges:
-        if prev[u] != prev[v]:
-            for x in (u, v):
-                block[prev[x]].append(len(ports))
-                ports.append(x)
-    if not ports:
-        return prev.copy()
-    L = lcm(*(len(C) for C in block.values()))
+def incidence_chain(edges):
+    """Replace each nonisolated node of a loopless multigraph by its incidences."""
+    adj, stubs = defaultdict(Counter), defaultdict(list)
+    for i, (u, v) in enumerate(edges):
+        assert u != v
+        adj[u][v] += 1
+        adj[v][u] += 1
+        stubs[u].append(2*i)
+        stubs[v].append(2*i+1)
+    denom = lcm(*(len(stubs[u])*len(stubs[v]) for u, v in edges))
     rows = {}
-    for C in block.values():
-        for i in C:
-            rows[i] = {j: L//len(C) for j in C if i != j}
-            rows[i][i ^ 1] = L
-    lab, y = peel(rows, 2*L, 3*k, 4*len(ports))
-    choice = {}
-    for name, C in block.items():
-        counts = Counter(lab[i] for i in C)
-        choice[name] = min(counts, key=lambda j: (-counts[j], j))
-    labels = {v: (0, choice[c]) if c in choice else (1, c) for v, c in prev.items()}
-    assert sum(labels[u] != labels[v] for u, v in edges) <= 3*len(ports)*y
+    for u, block in stubs.items():
+        row = {b: mult * (denom // (len(block)*len(stubs[v])))
+               for v, mult in adj[u].items() for b in stubs[v]}
+        assert sum(row.values()) == denom
+        for a in block:
+            rows[a] = row
+    assert all(rows[v][u] == w for u, row in rows.items() for v, w in row.items())
+    return adj, stubs, rows, denom
+
+
+def round_labels(adj, stubs, lab):
+    """Fix labels one vertex at a time by conditional expectation."""
+    laws = {v: Counter(lab[i] for i in block) for v, block in stubs.items()}
+    chosen = {}
+    for u, nbrs in adj.items():
+        def agreement(label):
+            return sum(mult * Fraction(laws[v][label], laws[v].total())
+                       for v, mult in nbrs.items())
+        choice = min(laws[u], key=lambda label: (-agreement(label), label))
+        laws[u] = Counter([choice])
+        chosen[u] = choice
+    assert max(Counter(chosen.values()).values()) <= max(Counter(lab.values()).values())
+    return chosen
+
+
+def incidence_step(edges, k):
+    adj, stubs, rows, denom = incidence_chain(edges)
+    lab, rate = peel(rows, denom, k, 2*max(map(len, stubs.values()))**2)
+    labels = round_labels(adj, stubs, lab)
+    assert sum(labels[u] != labels[v] for u, v in edges) <= len(edges)*rate
     return labels
+
+
+def port_step(edges, prev, k):
+    """Run the incidence walk on the multigraph of crossing edges."""
+    cross = [(prev[u], prev[v]) for u, v in edges if prev[u] != prev[v]]
+    if not cross:
+        return prev.copy()
+    choice = incidence_step(cross, 3*k)
+    return {v: (0, choice[c]) if c in choice else (1, c) for v, c in prev.items()}
+
+
+def incidence_check():
+    """Exhaust all binary incidence labels on a path, star, and multigraph."""
+    for edges in [[(0, 1), (1, 2), (2, 3)], [(0, 1), (0, 2), (0, 3), (0, 4)],
+                  [(1, 2), (1, 2), (1, 3), (2, 3), (3, 4)]]:
+        adj, stubs, rows, denom = incidence_chain(edges)
+        for mask in range(1 << len(rows)):
+            lab = {i: (mask >> i) & 1 for i in rows}
+            labels = round_labels(adj, stubs, lab)
+            weight = sum(w for i in rows for j, w in rows[i].items() if lab[i] != lab[j])
+            assert 2*denom*sum(labels[u] != labels[v] for u, v in edges) <= weight
+    for n in range(3, 6):
+        for graph in graphs(n):
+            edges = [(u.bit_length()-1, v.bit_length()-1) for u, v in graph]
+            hierarchy(n, edges)
+    hierarchy(7, [(0, 1), (2, 3), (2, 4), (4, 5), (4, 6)])
 
 
 def refine(n, levels):
@@ -138,16 +182,22 @@ def hierarchy(n, edges, port=False):
         assert u != v and v not in rows[u]
         rows[u][v] = rows[v][u] = 1
     degree = len(rows[0])
-    assert degree > 0 and all(len(N) == degree for N in rows.values())
-    if port and degree != 3:
+    assert all(rows.values())
+    regular = all(len(N) == degree for N in rows.values())
+    if port and (degree != 3 or not regular):
         raise ValueError("The port variant assumes a cubic graph.")
     prev = {v: v for v in rows}
     t, levels, C, Z = 1, [], Fraction(0), Fraction(0)
     while (k := 1 << t) < n:
         if port:
             a = port_step(edges, prev, k)
-        else:
+        elif regular:
             a, _ = peel(rows, degree, k, 2*degree)
+        elif k == 2:
+            a = {v: min(v, next(iter(N))) if len(N) == 1 and
+                 len(rows[next(iter(N))]) == 1 else v for v, N in rows.items()}
+        else:
+            a = incidence_step(edges, k)
         c = Fraction(sum(a[u] != a[v] for u, v in edges), len(edges))
         C += t*c
         Z += t*c*c
@@ -249,7 +299,11 @@ def port_check():
             disagree = sum(Fraction(sum(r[u] != r[v] for u in C for v in C), len(C))
                            for C in ports.values())
             assert disagree <= 2*beta*(cut-ext)
-            assert 2*ext + disagree <= 2*(1+beta)*cut
+            hits = Counter((a[u], r[u]) for edge in cross for u in edge)
+            rate = sum(1 - Fraction(sum(hits[a[u], label]*hits[a[v], label]
+                                        for label in set(r.values())),
+                                    len(ports[a[u]])*len(ports[a[v]])) for u, v in cross)
+            assert rate <= ext + disagree <= max(1, 2*beta)*cut
             checked += 1
     return checked
 
@@ -311,6 +365,7 @@ def bottleneck():
 
 
 if __name__ == "__main__":
+    incidence_check()
     print("Common refinements:", pairs())
     for degree in (1, 2, 3, 4, 5):
         n = degree + 1

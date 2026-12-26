@@ -1,0 +1,109 @@
+\section{Decoding an unrestricted hierarchy}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{th:transfer}]
+Take a small fixed $\theta>0$, $a=\theta^2/M$ and $Q\ge1/\theta^2$.
+Then $1/N\le a/Q\le a\le1$. Apply the decoding bound in
+Lemma~\ref{lem:collision} at the coarser cut and the first bound at the
+finer cut. By \eqref{eq:mix}, for the assignment decoded at the coarser
+cut,
+\begin{align*}
+ P_G(\lab_a)&\le (1+t)/4+2\theta+\delta,\\
+ P_G(\lab_{a/Q})&\le \theta^2+\delta .
+\end{align*}
+Insert these into Lemma~\ref{lem:cuts} and use $\log Q\le H/2$.
+For the same assignment we obtain
+\begin{align}
+ \LS(\T)&\ge C(t)H-E,\qquad
+ E=(\theta+\theta^2+3\delta/2)H-\log a,\label{eq:decoded}\\
+ \Lmap(\T)&\ge C(t)H-E+\log\gamma-1. \label{eq:decodedmap}
+\end{align}
+The second line uses Theorem~\ref{th:comparison}. In particular the
+total error never depends on the number of books or their depths.
+
+For completeness each variable reads its chosen axis on both boards.
+Partition by the symbol read. There are $Q$ classes each of mass $1/Q$
+with equal counts on both sides. The ideal collision probability is at
+least $(1+t)/4$ since a self test or a satisfied cross test selects the
+desired axis half the time. In the graph it is at least
+$(1+t)/4-\delta$. The flat structural cost is
+$H-P_G(\lab)\log Q$. The flat map cost exceeds it by at most four
+nats by Theorem~\ref{th:comparison}, since the total exit rate of the flat books is at most one.
+Thus both costs are at most
+\[
+ C(t)H+\log M+\delta H+4.
+\]
+This is a legal hierarchy even if all books must be pure index books
+or pure vertex books.
+
+First choose $\theta,\delta$ small relative to $\eta$. Fix the degree
+and hence a positive $\gamma$. By Proposition~\ref{prop:graph} make
+$\log M/H$ small and $H$ large enough that both errors after division
+by $H$ are at most $\eta$. All these choices allow a polynomial-size
+graph. The two cuts and the decoding are polynomial-time operations.
+\end{proof}
+
+\subsection*{Integrating the cuts}
+The coarse-cut error can be made independent of $H$ in the ideal
+test by using all mass thresholds. For $s$ from $\log M$ to
+$\log M+\log Q$, apply Lemma~\ref{lem:collision} to
+$\lab_{\exp(-s)}$ and choose the best resulting assignment. This
+takes polynomial time. The partition changes only at book masses,
+which are rational, and the endpoints correspond to masses $1/M$
+and $1/(MQ)$. Write $t$ for the best decoded score and $A=(1+t)/4$.
+Since the walk is loopless,
+\[
+ \E[-\log m_J]=\int_0^H P_G(\lab_{\exp(-s)})\,ds .
+\]
+Bound the integrand by one up to $\log M$. Over the middle interval
+the ideal probability is at most $A+2\exp(-(s-\log M)/2)$, and on
+the last interval up to $H$ it is at most $QM\exp(-s)$. The
+exponential terms have integrals at most four and one, respectively.
+By \eqref{eq:mix} and Theorem~\ref{th:comparison},
+\begin{equation}\label{eq:integrated}
+ \Lmap(\T)\ge H-A\log Q-\log M-\delta H+\log\gamma-6 .
+\end{equation}
+The bound holds with $\kappa$ in place of $t$ as well. The overhead
+$\log M$ can be reduced to $\log(4m)$ by using the actual minimum
+board mass $1/(4m)$ throughout this integration as a lower bound.
+
+\subsection*{Weighted agreement for flat partitions}
+For a module of mass $\mu_s$ set $\lambda_s=-\log\mu_s$ and let
+$r_s$ be its conditional exit rate. Define
+$\sv=\sum_s\mu_s(1-r_s)\lambda_s$, the expected weight of a label
+agreement, and $q_0=\sum_s\mu_s r_s$. The structural cost is $H-\sv$.
+Expanding the book entropies gives
+\[
+ L=H-\sv+f(q_0)+\sum_s\mu_s[f(1+r_s)-2f(r_s)] .
+\]
+Since $-1\le f(x)\le0$ on $[0,1]$ and $0\le f(1+x)\le2$ there,
+$H-\sv-1\le L\le H-\sv+4$. The following direct decoder avoids
+the expansion loss in \eqref{eq:integrated} for a flat output.
+
+\begin{lemma}[Weighted agreement]\label{lem:line}
+Every flat partition yields in polynomial time an assignment of
+score $t$ for which
+\[
+ \sv_{\rm ideal}\le \tfrac14(1+t)\log Q+\log M+5,\qquad
+ L\ge H-\tfrac14(1+t)\log Q-\log M-\delta H-6 .
+\]
+Here the graph implementation uses tolerance $\delta$ for the
+weighted tests of Section~\ref{sec:graph}.
+\end{lemma}
+\begin{proof}
+Use the line notation of Lemma~\ref{lem:collision}. We have
+$A_s\le QM\mu_s$ and $(A_s-a_s)^2\le M\mu_s$. For $0\le x\le z$,
+$z>0$, one has $-x\log z\le1$, and for $0\le x$, $x^2\le z$ the
+bound is two. It follows that
+\[
+ (\lambda_s-\log M-\log Q)a_s\le1,\qquad
+ (\lambda_s-\log M)(A_s-a_s)\le2.
+\]
+Separate the $\log M$ term and expand
+$AA'=aa'+(A-a)A'+a(A'-a')$ for a single label. This gives
+$\lambda AA'\le(\log Q)aa'+(\log M+3)A'+2A$.
+Summing over labels bounds the weighted agreement by
+$(\log Q)(\sum_s a_s)(\sum_s a'_s)+\log M+5$.
+The profile inequality and conditional rounding in
+Lemma~\ref{lem:collision} apply to the coefficient of $\log Q$.
+Finally $\lambda_s/H\in[0,1]$, so the weighted test changes $\sv$
+by at most $\delta H$.
+\end{proof}

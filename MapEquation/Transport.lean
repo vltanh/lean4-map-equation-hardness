@@ -1,20 +1,15 @@
-import MapEquation.Comparison
+module
+
+public import MapEquation.Comparison
 
 /-! Finite estimates for changing hierarchies. The sample space is the
 directed edges, so no regularity or expansion is assumed. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Transport
 open Finset Real Grid
 open scoped Classical
 
 variable {E I : Type*} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]
-
-/-- Rate counts along a downward or upward segment, ending at a vertex.
-Book use dominates the incoming rate and the next symbol rate. -/
-inductive Trace : ℝ → ℝ → ℝ → Prop where
-  | stop {w d : ℝ} (hd : 0 < d) (hw : d ≤ w) : Trace w d (log w - log d)
-  | step {w r u d c : ℝ} (hr : 0 < r) (hw : r ≤ w) (hu : r ≤ u)
-      (tail : Trace u d c) : Trace w d (log w - log r + c)
 
 theorem telescope {w d c : ℝ} (h : Trace w d c) :
     log w - log d ≤ c ∧ 0 ≤ c := by
@@ -94,9 +89,6 @@ theorem scale_entropy (k : E → ℕ) (x : E → ℝ) (n : ℕ)
   rw [← ha]
   linarith
 
-
-def load (p : E → I) (v : I) : ℝ := (univ.filter fun e => p e = v).card
-
 omit [Nonempty E] [Fintype I] in
 theorem load_pos (p : E → I) (e : E) : 0 < load p (p e) := by
   unfold load
@@ -142,7 +134,6 @@ theorem centroid_bound (p : E → I) (k : I → ℕ) (s w : I → ℝ)
     (k := fun e => cost e + log (s (p e) / load p (p e))) (by
       intro e
       obtain ⟨c,hc,hu⟩ := routes e
-      dsimp only
       rw [log_div (hs _).ne' (load_pos p e).ne']
       linarith only [(telescope hc).1,hu,log_le_log (load_pos p e) (capacity _)])
   rw [av_add] at h

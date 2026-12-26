@@ -1,15 +1,16 @@
-import MapEquation.Rounding
+module
+
+public import MapEquation.Rounding
 
 /-! The relative gap for the ordinary (uncentred) two-level code length.
 The graph implementation supplies the error bound on savings. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false
 variable {S : Type*} [Fintype S]
 
 def retained (μ r : S → ℝ) := ∑ s, μ s * (1 - r s) * (-log (μ s))
-def length (H : ℝ) (μ r : S → ℝ) := expanded univ H μ (fun s => μ s * r s)
 
 structure Rates (μ r : S → ℝ) : Prop where
   pos : ∀ s, 0 < μ s
@@ -52,8 +53,6 @@ theorem code_bounds (H : ℝ) {μ r : S → ℝ} (hr : Rates μ r) :
 
 variable {V E X D : Type*} [Fintype V] [Fintype E] [Nonempty E]
   [Fintype X] [Nonempty X] [Fintype D] [Nonempty D] [DecidableEq S]
-
-def coeff (x : ℝ) := (7-x)/8
 
 /-- Uniform soundness for all partitions. The variable err is in nats. -/
 theorem no_bound (edges : E → Edge V) {M H n err : ℝ} {μ r : S → ℝ}

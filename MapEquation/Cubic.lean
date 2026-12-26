@@ -1,8 +1,10 @@
-import MapEquation.Cycles
+module
+
+public import MapEquation.Cycles
 
 /-! Derivation of the rounding hypotheses directly from adjacency.
 All vertices have two cycle neighbors and a matching neighbor. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Cycles
 open Finset Rows
 open scoped Classical
@@ -27,9 +29,9 @@ lemma loss (v : V U R C) :
     |mark (full S) v - mark (full S) (D.mate v)| ≤
       |mark M v - mark M (D.mate v)| + moved D M S v + moved D M S (D.mate v) := by
   by_cases he : (D.mate v).1 = v.1
-  · simp [moved, D.involution, he, mark, full]
+  · by_cases hv : v.1 ∈ S <;> simp [moved, D.involution, he, mark, full, hv]
   · unfold moved
-    rw [if_neg he, D.involution, if_neg (Ne.symm he)]
+    rw [ite_eq_right he, D.involution, ite_eq_right (Ne.symm he)]
     have h₁ := abs_sub_le (mark (full S) v) (mark M v) (mark (full S) (D.mate v))
     have h₂ := abs_sub_le (mark M v) (mark M (D.mate v)) (mark (full S) (D.mate v))
     rw [abs_sub_comm (mark M (D.mate v))] at h₂
@@ -43,10 +45,10 @@ lemma moved_le (g : Geometry D) (h : consistent M S) :
   obtain ⟨j,hj⟩ := g.port u i
   rw [sum_eq_single j]
   · by_cases hm : mixed M u i
-    · rw [if_pos hm]
+    · rw [ite_eq_left hm]
       unfold moved mark
       split_ifs <;> norm_num
-    · simp [moved, mark, full, hm, h u i j hm]
+    · by_cases hu : u ∈ S <;> simp [moved, mark, full, hm, h u i j hm, hu]
   · intro k _ hk
     simp [moved, hj k hk]
   · simp
@@ -75,13 +77,13 @@ lemma row_link (g : Geometry D) (u : U) (i k : R)
       cost t + (if t ∈ skip then 1 else 0) := by
     have hc : 0 ≤ cost t := sum_nonneg fun _ _ => abs_nonneg _
     by_cases hx : t ∈ skip
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       split_ifs <;> linarith
-    rw [if_neg hx]
+    rw [ite_eq_right hx]
     by_cases hm : mixed M u t
-    · rw [if_pos hm]
+    · rw [ite_eq_left hm]
       linarith
-    rw [if_neg hm]
+    rw [ite_eq_right hm]
     obtain ⟨⟨j,l,hj⟩,⟨j',l',hj'⟩⟩ := hlink t hx
     have hl (z : C) : |mark M (u,t,z) - mark M (D.mate (u,t,z))| ≤ cost t := by
       unfold cost

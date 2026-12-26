@@ -1,8 +1,10 @@
-import MapEquation.Scales
+module
+
+public import MapEquation.Scales
 
 /-! Conditional Kraft estimates and the two-level candidate bound, for
 arbitrary vertex degrees. Each sample is one oriented edge. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Transport
 open Real Finset Grid
 

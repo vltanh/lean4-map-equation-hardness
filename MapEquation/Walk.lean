@@ -1,31 +1,22 @@
-import MapEquation.CubeProfile
+module
+
+public import MapEquation.CubeProfile
 
 /-! A finite reversible chain with uniform stationary measure. When peeling
 a cubic graph, stay put on missing ports and then add half laziness. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real
 open scoped Classical
-
-structure Chain (V : Type) [Fintype V] where
-  a : V → V → ℝ
-  pos : ∀ i j, 0 ≤ a i j
-  sym : ∀ i j, a i j = a j i
-  row : ∀ i, ∑ j, a i j = 1
 
 variable {V : Type} [Fintype V]
 
 def energy (f : V → ℝ) := ∑ i, f i ^ 2
 def dot (f g : V → ℝ) := ∑ i, f i * g i
-def mark (s : Finset V) (i : V) : ℝ := if i ∈ s then 1 else 0
-def point (x i : V) : ℝ := if i = x then 1 else 0
 
 variable (G : Chain V)
-def step (f : V → ℝ) (i : V) := ∑ j, G.a i j * f j
-def lazyStep (f : V → ℝ) (i : V) := (f i + step G f i)/2
 def grad (f : V → ℝ) := ∑ i, ∑ j, G.a i j * (f i - f j)^2
 def variation (f : V → ℝ) := ∑ i, ∑ j, G.a i j * |f i - f j|
-def boundary (s : Finset V) := ∑ i ∈ s, ∑ j, G.a i j * (1 - mark s j)
 
 theorem col (i : V) : ∑ j, G.a j i = 1 := by
   simp_rw [G.sym _ i]
@@ -107,7 +98,7 @@ theorem mark_one (s : Finset V) :
   have h : (s.card:ℝ) = ∑ _i ∈ s, (1:ℝ) := by simp
   rw [h,boundary,div_eq_inv_mul,mul_sum,← sum_sub_distrib]
   refine sum_congr rfl fun i hi => ?_
-  simp only [lazyStep,step,mark,if_pos hi,mul_sub,mul_one,sum_sub_distrib,G.row]
+  simp only [lazyStep,step,mark,ite_eq_left hi,mul_sub,mul_one,sum_sub_distrib,G.row]
   ring
 
 theorem cs (f g : V → ℝ) : dot f g ^ 2 ≤ energy f * energy g :=

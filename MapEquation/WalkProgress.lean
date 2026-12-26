@@ -1,9 +1,11 @@
-import MapEquation.WalkScale
-import MapEquation.WalkSweep
+module
+
+public import MapEquation.WalkScale
+public import MapEquation.WalkSweep
 
 /-! Sufficient progress between scales, with the previous crossing fraction
 as the normalizing measure. The recurrence does not follow from degree alone. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real Transport Grid Hier
 
@@ -20,12 +22,12 @@ theorem majority {J : Type} [Fintype J] (w : J → ℝ) (hn : ∀ i, 0 ≤ w i)
 q is the old cut rate, c the new one, y the rounded port cut, x the
 reference port cut and p the original reference rate. -/
 theorem port_step {q c y x p B : ℝ} (hq : 0 ≤ q) (hc : 0 ≤ c) (_hy : 0 ≤ y)
-    (hx : 0 ≤ x) (reference : 2*q*x ≤ (1+B)*p)
-    (walk : y ≤ 28*√x) (lift : c ≤ 6*q*y) :
-    c^2 ≤ 14112*(1+B)*p*q := by
+    (hx : 0 ≤ x) (reference : q*x ≤ max 1 (2*B)*p)
+    (walk : y ≤ 28*√x) (lift : c ≤ q*y) :
+    c^2 ≤ 784*max 1 (2*B)*p*q := by
   have a := pow_le_pow_left₀ hc (lift.trans (mul_le_mul_of_nonneg_left walk
     (by positivity))) 2
-  rw [mul_pow,mul_pow,mul_pow,sq_sqrt hx] at a
+  rw [mul_pow,mul_pow,sq_sqrt hx] at a
   linarith only [a,mul_le_mul_of_nonneg_right reference hq]
 
 /-- Even a one-quarter residual plus a linear comparison is sufficient. -/
@@ -101,12 +103,11 @@ theorem local_floor (R : Transport.Certificate E I) (t : ℝ)
   have hl : 0 < av R.cost := by linarith [R.minimum,log_two_gt_d9]
   by_cases ht : 0 ≤ t
   · have h := Grid.mono (g := fun e => t*(if t < radius R e then (1:ℝ) else 0))
-      (k := radius R) (fun e => by dsimp only; split <;> linarith [radius_nonneg R e])
+      (k := radius R) (fun e => by split <;> linarith [radius_nonneg R e])
     rw [scale] at h
     linarith only [h,mul_le_mul_of_nonneg_left small ht,radius_mean R,
       R.minimum,log_two_gt_d9]
   · linarith
-
 
 variable {U T P : Type} [Fintype U] [Nonempty U] [DecidableEq U]
   [Fintype P] [Nonempty P] [Fintype T] [DecidableEq T]

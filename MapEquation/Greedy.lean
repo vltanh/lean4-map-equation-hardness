@@ -1,4 +1,6 @@
-import MapEquation.WalkProgress
+module
+
+public import MapEquation.WalkProgress
 
 /-! The obstruction to irrevocable coarsening. In each incidence block
 there is one port per external edge. Matched blocks have eight links.
@@ -82,7 +84,6 @@ theorem locked_cost {q L Q a H c : ℝ} (hq : a ≤ q) (ha : 0 ≤ a)
     a*(H-c) ≤ L :=
   (mul_le_mul hq quotient large (ha.trans hq)).trans lift
 
-
 /-- At a fixed threshold, at most three times the cap per internal
 crossing edge can change under representative projection. -/
 theorem projected_cut {k x y changed ext old : ℕ}
@@ -109,7 +110,6 @@ theorem extension_bound {p H t k T X Y : ℝ} (ht : 0 < t) (hk : t ≤ k) (h1 : 
     linarith only [mul_le_mul_of_nonneg_right tail (ht.le.trans hh),
       mul_le_mul_of_nonneg_right hh (show 0 ≤ T by linarith),
       mul_nonneg (ht.le.trans hh) (show 0 ≤ T by linarith)]
-
 
 /-- The joint deficit bound retains the tradeoff between missing
 majorities, internal losses and deficits on the unmarked groups. -/

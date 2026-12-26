@@ -1,0 +1,56 @@
+\section{How far apart can the two optimal costs be?}\label{sec:prune}
+The comparison has a consequence independent of the hardness
+construction. Start from any coding tree for a loopless stationary
+walk. Let $S=\LS(\T)$ and let $h_v=-\log m_v$ for each node,
+including vertex leaves. The root has height zero. The heights
+increase down the tree.
+\begin{theorem}\label{th:thin}
+There exists a hierarchy of map cost at most
+\[
+ S+2\sqrt{(\log 2)S}+\log 2.
+\]
+If a book may not mix vertex and submodule symbols, add at most
+$2\log 2$. Consequently under \eqref{eq:exp} the respective optimal
+costs $L_*,S_*$ satisfy
+\[
+ S_*+\log\gamma-1\le L_*
+ \le S_*+2\sqrt{(\log 2)S_*}+3\log 2 .
+\]
+\end{theorem}
+\begin{proof}
+Fix a spacing $b>0$ and a uniform offset in $[0,b)$. Mark the grid
+of heights consisting of that offset plus all integer multiples of $b$.
+Keep the root and all terminal vertices. Keep a nonroot book $v$ if
+$(h_{\rm parent},h_v]$ contains a mark. Reattach each kept node to
+its nearest kept strict ancestor.
+
+For a fixed edge, let $h$ be its original lowest shared book height.
+The new lowest shared book lies at or below the first node on the
+original root-to-book path crossing the last mark at or below $h$.
+If that mark is negative, use the root instead. The loss of height is
+at most the distance back to the last mark, of mean $b/2$. The new
+expected structural cost is at most $S+b/2$. Meanwhile the probability
+of keeping $v$ is at most $(h_v-h_{\rm parent})/b$. The retained
+exit rates are unchanged. Summing over internal books and using the
+path identity for structural entropy, including the leaf terms, gives
+\[
+ \E\sum_{\text{kept books }v} e_v
+ \le b^{-1}\sum_{v\ne\text{root}}e_v(h_v-h_{\rm parent})=S/b .
+\]
+Use the upper estimate of Theorem~\ref{th:comparison} and take
+$b=2\sqrt{(\log 2)S}$. Some offset achieves at most the average.
+For $S=0$ take the limiting bound, using finiteness of the set of
+prunings. A direct vertex symbol in a mixed book may be replaced by
+a singleton book. The entry rate equals the original symbol rate
+because the walk is loopless, and the new book charges $2\pi_x\log 2$.
+Their total extra cost is at most $2\log 2$. Apply the lower estimate
+of Theorem~\ref{th:comparison} to finish.
+\end{proof}
+
+In particular the difference between the two optima on a fixed-gap
+regular expander family is $O(\sqrt{\log N})$. The path formula
+and \eqref{eq:exp} bound the structural cost below by
+$\gamma(H-1)$, since on any path
+$\sum_v m_v\log(m_{\rm parent}/m_v)\le\sum_v(m_{\rm parent}-m_v)\le1$.
+Thus the two optimal costs have ratio tending to one for fixed positive
+expansion and diverging vertex entropy.

@@ -1,9 +1,11 @@
-import MapEquation.Codebooks
-import MapEquation.FlatEmbedding
+module
+
+public import MapEquation.Codebooks
+public import MapEquation.FlatEmbedding
 
 /-! The reverse comparison for any fixed tree, with a penalty proportional
 to the total exit mass. No expansion hypothesis is used here. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false

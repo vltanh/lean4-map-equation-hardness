@@ -1,9 +1,11 @@
-import MapEquation.Candidates
+module
+
+public import MapEquation.Candidates
 
 /-! Two different depth obstructions. Counts in a padded tree give a
 soft iterated-log bound. A cut profile of order 1/log(size) forces a
 geometric mean bound along every leaf-to-root path. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Depth
 open Finset Real
 

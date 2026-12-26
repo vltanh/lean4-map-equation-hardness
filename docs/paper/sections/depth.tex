@@ -1,0 +1,160 @@
+\section{How much depth does a constant factor require?}\label{sec:depth}
+Depth counts books on a root-to-vertex path, including the root.
+Write $L_h$ for the minimum subject to depth at most $h$.
+The answer on cycles differs from the worst case even among
+graphs of bounded degree.
+
+\begin{theorem}\label{th:cycles}
+Define $b_0=n$ and $b_{j+1}=1+\log b_j$. On the cycle $C_n$, for
+every $h\ge1$,
+\[
+ b_h-1\le L_h(C_n)\le b_h+12 .
+\]
+Consequently a constant factor on cycles requires
+$h\ge\log^* n-O(1)$ and $h=\log^*n$ suffices. Here $\log^*$ counts
+applications of the natural logarithm needed to reach at most one.
+\end{theorem}
+\begin{proof}
+The interval argument of Section~\ref{sec:two} permits every proper
+boundary to be set to two. For a book with $k$ children the contribution
+to $nL$ is then $k\log k$ at the root and $(k+1)\log(k+1)$ elsewhere.
+This follows directly from the uniform symbol counts. For the lower
+bound discard exit symbols in this expression and pad short paths with
+unary arities of cost zero. At depth $j$, with the root at depth zero,
+use the tangent
+\[
+ k\log k\ge k(1+\log b_j)-b_j=k b_{j+1}-b_j .
+\]
+Every internal potential except the root cancels, leaving $nb_h-n$.
+
+For the upper bound use induction on $h$, allowing abstract circular
+lists of two items with a double edge. One book suffices when $h=1$ or
+$n\le3$. Otherwise put $b=b_{h-1}$ and $k=\max(4,\lceil b\rceil)$,
+which is at most $n$. Form $m=\lceil n/k\rceil$ consecutive groups of
+at most $k$ items. If $m=1$, then $n\le k\le 4b$ and a
+single book costs $\log n\le\log(4b)$. Otherwise encode the $m$ groups using $h-1$ levels and replace
+each terminal symbol by a bottom book, preserving all the earlier
+symbol counts. The previous soft iterate for $m$ is at most $b$.
+Thus
+\[
+ nL_h\le m(b+12)+(n+m)\log(k+1)\le n(1+\log b+12).
+\]
+Indeed $mk\le2n$, $m\le n/2$, $k+1\le5b$, $\log5<2$ and
+$\log(k+1)\le k$. This construction uses pure books.
+
+For the depth statement, $b_h$ dominates the ordinary iterated log
+until the latter reaches one. Conversely write $T_0=1$,
+$T_{j+1}=\exp T_j$. From $b_i\le4T_j$ with $j>0$ one gets
+$b_{i+1}\le4T_{j-1}$. Start at $j=\log^* n$ and use \eqref{eq:floor}.
+\end{proof}
+
+\begin{theorem}[Worst-case depth]\label{th:depth}
+Given any hierarchy on a simple unweighted $n$-vertex graph, one can
+convert it in polynomial time into a pure hierarchy of depth
+$O(1+\log\log n)$ with at most a universal constant loss in cost.
+Conversely there is a family of connected simple unweighted cubic
+bipartite graphs on which every fixed-factor approximation requires
+depth $\Omega(\log\log n)$. More precisely, along the family, if
+$h=o(\log\log n)$ then $L_h/L_*\to\infty$.
+\end{theorem}
+\begin{proof}
+For the upper bound use a depth-first order of the tree from Theorem~\ref{th:centroid}
+and the best dyadic shift in Section~\ref{sec:layout}. Retain level
+zero, the top, and levels whose indices are powers of two. Round
+each common level $J$ up to the next retained level $J'\le2J$.
+The proof of Lemma~\ref{lem:layout} applies verbatim at retained
+levels. Keep singleton intervals as needed so that only the bottom
+books have vertex symbols. Contract redundant books. This requires
+only $O(1+\log\log n)$ levels and has cost $O(L)$.
+
+For the lower bound we first build a regular graph of growing degree.
+Let $q\ge4$ run through powers of two. Above each point of
+$\{0,1\}^q$ place a fiber of $2K$ vertices with $K=16q^2$ on each
+side, joined internally by a complete bipartite graph. Across each
+cube edge in direction $i$, $1\le i\le q$, use
+$a_i=\lceil q^2/i^2\rceil$ disjoint perfect matchings between
+opposite colors, in both color orientations. Cyclic shifts suffice.
+This gives a simple bipartite graph $G_q$ of degree
+$\Delta=K+\sum_i a_i\le19q^2$ and order $N=2K2^q$.
+
+\emph{Upper bound on the optimum.}
+For $j=q,q/2,\ldots,1,0$ use the clusters in which the first
+$j$ bits are free and all coordinates $i>j$ are fixed. The level
+$j=0$ consists of fibers. At $1\le j<q$ the fraction of edges
+leaving their cluster is $\sum_{i>j}a_i/\Delta=O(1/j)$.
+The log volume ratio to the parent is $j\log2$. A fiber contributes
+at most $\log2$ in the level average and the leaves contribute
+$\log(2K)$. Thus the structural cost is $O(\log q)$. The sum of exit
+rates is $O(\log q)$, so Theorem~\ref{th:comparison} gives the same
+order for the map cost.
+
+\emph{Expansion below half the cube dimension.}
+Let $A$ have size $s\le2^{q/2}$. Sample a uniform vertex of $A$ and
+write $Z$ for its cube point. Let $u_i$ be the probability that a
+uniform matching move in direction $i$ stays in $A$. Then
+\[
+ \sum_i u_i\le\sum_i H_2(Z_i\mid Z_{-i})\le H_2(Z)\le\lg s ,
+\]
+where $H_2$ denotes Shannon entropy in bits. Indeed, condition on the
+other bits. If the two fibers contain $a,b$ selected vertices, a
+matching leaves at most $2\min(a,b)$ selected endpoints paired
+internally. Binary entropy at $a/(a+b)$ dominates
+$2\min(a,b)/(a+b)$ by concavity. The next inequality follows from
+the chain rule and conditioning. Put $r=\max(1,\lceil\lg s\rceil)$,
+so $2r\le q$. Among the first $2r$ directions the sum of $1-u_i$
+is at least $r$. Hence
+\begin{equation}\label{eq:cubeprofile}
+ \frac{|\partial A|}{\Delta s}\ge
+ \frac{q^2 r}{4r^2\Delta}\ge\frac{1}{76(1+\lg s)} .
+\end{equation}
+
+\emph{Cost of skipping scales.}
+On a leaf-to-root path set $t(A)=1+\min(\lg |A|,q/2)$.
+Using the path formula for structural entropy and
+\eqref{eq:cubeprofile}, each step from a child $A$ to its parent $B$
+contributes, in the average over starting leaves, at least
+\[
+ \frac{\log2}{76}\,\frac{t(B)-t(A)}{t(A)} .
+\]
+If the child is too large for \eqref{eq:cubeprofile}, the right side
+is zero. The ratios $t(B)/t(A)$ on every path have product $1+q/2$.
+Pad paths with ratios one to length $h$. Write $U=\log(1+q/2)$.
+The inequality of arithmetic and geometric means gives, at depth at most $h$,
+\begin{equation}\label{eq:depthloss}
+ S\ge (\log2/76)h\big(\exp(U/h)-1\big).
+\end{equation}
+
+\emph{Transfer to cubic graphs.}
+The edge expansion of $G_q$ in unnormalized counts is bounded below
+by a positive absolute constant. To see this, take a set of size at
+most $N/2$ with cut $b'$. Round each fiber by majority.
+A minority of size $a\le K$ has internal boundary at least
+$Ka-a^2/2\ge Ka/2$, exceeding its $3q^2a$ possible external losses.
+At most $2b'/K$ vertices change and the cut cannot increase. In the
+ordinary $q$-cube every minority of $u$ points cuts at least $u$
+edges, by the entropy argument above with singleton fibers and
+$\lg u\le q-1$. Thus the smaller rounded side has at most $b'/(2K)$
+fibers. The original set has size at most $b'+2b'/K$.
+
+Use the cubic construction of Section~\ref{sec:ports} with identical
+blocks of size $k=\Theta(\Delta)$ and two external edges per old edge.
+The external fraction $\alpha=2\Delta/(3k)$ is bounded below.
+The resulting graph $F_q$ has order $n=Nk$ and
+$L_*(F_q)=O(\log q)$ by the extra bottom book construction.
+Its expansion parameter in \eqref{eq:exp} is $\Omega(1/k)$ by the
+majority cut argument of Section~\ref{sec:ports}. In
+Lemma~\ref{lem:project} restriction to representatives never increases
+depth. Therefore every depth-$h$ code on $F_q$ satisfies
+\[
+ L_h(F_q)\ge c\,h\big(\exp(U/h)-1\big)-O(\log q)
+\]
+for an absolute $c>0$, by Theorem~\ref{th:comparison}.
+Since $U=\Theta(\log q)=\Theta(\log\log n)$, a bounded ratio requires
+$h=\Omega(U)$, for instance by $\exp z-1\ge z^2/4$ for $z\ge0$.
+This proves the lower bound. In fact $L_*(F_q)=\Theta(\log q)$
+by \eqref{eq:depthloss}, projection and Theorem~\ref{th:centroid}.
+\end{proof}
+
+The upper conversion starts with a feasible code. It settles the
+necessary depth of good descriptions, while finding one efficiently
+from the graph alone remains the constant-factor question.

@@ -1,9 +1,11 @@
-import MapEquation.MassCuts
+module
+
+public import MapEquation.MassCuts
 
 /-! Two bounds on the collision probability of the ideal grid walk.
 The coarse estimate decodes a binary assignment. The fine estimate
 only uses the maximum size of a label. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
@@ -40,16 +42,12 @@ theorem fine (hu : ∀ s, q * (M * μ s) ≤ b) : LineBound M q μ 0 b := by
 
 variable [DecidableEq S] {g h : Board X D S}
 
-/-- Reuse the weighted experiment with constant weight -log(exp(-1)) = 1.
-This parameter is only a weight encoding. Visits are always supplied separately. -/
-def unitWeight (S : Type*) (_ : S) := Real.exp (-1)
-
 theorem collision_test (H : LineBound M (size X) μ k b)
     (hg : Fits M μ g) (hh : Fits M μ h) (i j : Bool) :
     test (unitWeight S) g h i j ≤ k * dot (line (owner g i)) (line (owner h j)) + b := by
   have hu := Grid.mono fun z => H (valid_axis hg i z) (valid_axis hh j z)
   rw [av_add, scale, Grid.const] at hu
-  simpa only [test, unitWeight, log_exp, neg_neg, one_mul] using hu
+  simpa only [test, unitWeight, log_exp, neg_neg, one_mul] using! hu
 
 theorem collision_pair (H : LineBound M (size X) μ k b) (hk : 0 ≤ k)
     (hg : Fits M μ g) (hh : Fits M μ h) (i : Bool) :
@@ -61,13 +59,10 @@ theorem collision_pair (H : LineBound M (size X) μ k b) (hk : 0 ≤ k)
   have ht := add_le_add (collision_test H hg hh false i) (collision_test H hg hh true (!i))
   unfold paired
   cases i <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true,
-    if_false, if_true] at hs ht ⊢ <;> linarith
+    ite_false, ite_true] at hs ht ⊢ <;> linarith
 
 variable [Fintype E] [Nonempty E] [Fintype V]
 variable {L R : V → Board X D S}
-
-def idealHit (edges : E → Edge V) (L R : V → Board X D S) :=
-  saving edges (unitWeight S) L R
 
 theorem collision_decode (edges : E → Edge V) (H : LineBound M (size X) μ k b)
     (hk : 0 ≤ k) (hl : ∀ v, Fits M μ (L v)) (hr : ∀ v, Fits M μ (R v)) :

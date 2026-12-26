@@ -1,8 +1,10 @@
-import MapEquation.Reduction
+module
+
+public import MapEquation.Reduction
 
 /-! Rounding for blocks made of long cycles. A row is one cycle at one atom.
 The graph-specific counting interface is RowCuts below. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Rows
 open Finset
 open scoped Classical
@@ -55,8 +57,8 @@ theorem costs_one (h : consistent M S) (hne : M ≠ full S) : 1 ≤ defects M :=
   intro hi
   have hh : (if mixed M u i then (1:ℝ) else 0) ≤ damage M u := by
     unfold damage
-    exact single_le_sum (f := fun k => if mixed M u k then (1:ℝ) else 0) (fun _ _ => by dsimp only; split_ifs <;> norm_num) (mem_univ i)
-  rw [if_pos hi] at hh
+    exact single_le_sum (f := fun k => if mixed M u k then (1:ℝ) else 0) (fun _ _ => by split_ifs <;> norm_num) (mem_univ i)
+  rw [ite_eq_left hi] at hh
   exact (not_le.mpr hd) (hh.trans (damage_le M u))
 
 omit [Nonempty R] [Nonempty C] in
@@ -98,7 +100,7 @@ theorem volume_error (h : consistent M S) :
   rw [← nsmul_eq_mul, ← card_univ, ← sum_const]
   refine sum_le_sum fun j _ => ?_
   by_cases hm : mixed M u i
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     split_ifs <;> norm_num
   · simp [hm, h u i j hm]
 

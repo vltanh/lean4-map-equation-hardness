@@ -1,22 +1,22 @@
-import MapEquation.Profiles
+module
+
+public import MapEquation.Profiles
 
 /-! From an arbitrary colouring (also inside cells) to one fractional
 binary choice at each source vertex. Dummies can be replicated to use
 a common type D. This is only an identity of finite averages. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false
 variable {X D S V E : Type*} [Fintype X] [Nonempty X] [Fintype D] [Nonempty D]
     [Fintype S] [DecidableEq S]
-abbrev Board (X D S : Type*) := X → X → D → S
 
 open scoped Classical in
 def chooseRow (g : Board X D S) (i j : X) (k : D) : ℝ :=
   if freq (flip g) j (g i j k) ≤ freq g i (g i j k) then 1 else 0
 
 def bias (g : Board X D S) := mean (chooseRow g)
-def axis (g : Board X D S) (b : Bool) := if b then flip g else g
 def owner (g : Board X D S) (b : Bool) :=
   if b then comp (chooseRow g) else chooseRow g
 
@@ -55,12 +55,6 @@ theorem valid_axis (hg : Fits M μ g) (b : Bool) (i : X) :
       · exact fun _ => by assumption
       · norm_num
 
-def test (μ : S → ℝ) (g k : Board X D S) (a b : Bool) :=
-  av fun i => ∑ s, -log (μ s) * (freq (axis g a) i s * freq (axis k b) i s)
-
-def paired (μ : S → ℝ) (g k : Board X D S) (b : Bool) :=
-  test μ g k false b + test μ g k true (!b)
-
 theorem test_bound (hm : ∀ s, 0 < μ s) (hM : 1 ≤ M) (hg : Fits M μ g)
     (hk : Fits M μ k) (a b : Bool) :
     test μ g k a b ≤ log (size X) * dot (line (owner g a)) (line (owner k b)) +
@@ -80,20 +74,10 @@ theorem paired_bound (hm : ∀ s, 0 < μ s) (hM : 1 ≤ M) (hg : Fits M μ g)
   have t := add_le_add (test_bound hm hM hg hk false b)
     (test_bound hm hM hg hk true (!b))
   unfold paired
-  cases b <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false,
-    if_true] at h t ⊢ <;> linarith
-
-structure Edge (V : Type*) where
-  u : V
-  v : V
-  diff : u ≠ v
-  sign : Bool
+  cases b <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, ite_false,
+    ite_true] at h t ⊢ <;> linarith
 
 def prob (L R : V → Board X D S) (v : V) := midpoint (bias (L v)) (bias (R v))
-def value (p : V → ℝ) (e : Edge V) := sat e.sign (p e.u) (p e.v)
-def benefit (μ : S → ℝ) (L R : V → Board X D S) (e : Edge V) :=
-  (paired μ (L e.u) (R e.u) false + paired μ (L e.v) (R e.v) false +
-   paired μ (L e.u) (R e.v) e.sign + paired μ (L e.v) (R e.u) e.sign) / 8
 
 theorem per_edge (hm : ∀ s, 0 < μ s) (hM : 1 ≤ M) {L R : V → Board X D S}
     (hl : ∀ v, Fits M μ (L v)) (hr : ∀ v, Fits M μ (R v)) (e : Edge V) :
@@ -108,11 +92,6 @@ theorem per_edge (hm : ∀ s, 0 < μ s) (hM : 1 ≤ M) {L R : V → Board X D S}
     paired_bound hm hM (hl e.v) (hr e.u) e.sign]
 
 variable [Fintype E] [Nonempty E]
-
-def score2 (edges : E → Edge V) (p : V → ℝ) := av fun e => value p (edges e)
-
-def saving (edges : E → Edge V) (μ : S → ℝ) (L R : V → Board X D S) :=
-  av fun e => benefit μ L R (edges e)
 
 theorem fractional (edges : E → Edge V) (hm : ∀ s, 0 < μ s) (hM : 1 ≤ M)
     {L R : V → Board X D S} (hl : ∀ v, Fits M μ (L v)) (hr : ∀ v, Fits M μ (R v)) :

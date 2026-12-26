@@ -1,8 +1,11 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-! Local path replacement after fixing the paths that avoid the old edge
 and the three new vertices. All labels are drawn from a common enlarged
 vertex type. X,Y list the possible extensions beyond u,v, respectively. -/
+@[expose] public section
 namespace MapEquation.Subdivision
 open Finset
 variable {V : Type} [DecidableEq V]
@@ -50,7 +53,7 @@ theorem disjoint_pair {S T F : Finset V} (hs : (New e) S) (ht : (New e) T)
     first
     | (exfalso; apply d e.a <;> simp <;> done)
     | (exfalso; apply d e.b <;> simp <;> done)
-    | (exfalso; apply d e.c <;> simp <;> done)
+    | (exfalso; apply d e.c <;> simp; done)
     | (simp only [insert_subset_iff, singleton_subset_iff] at h1 h3
        refine ⟨?_, by simp⟩
        first

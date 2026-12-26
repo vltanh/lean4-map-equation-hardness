@@ -1,0 +1,100 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[hmargin=1.05in,vmargin=0.96in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{ink}{HTML}{175869}
+\definecolor{rust}{HTML}{943F1D}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\raggedbottom
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=rust,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={The-Anh Vu-Le},pdftitle={Hardness and approximation of the map equation for two-level and hierarchical codes}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\lab}{\mathcal P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Lmap}{L_{\rm map}}
+\newcommand{\LS}{L_{\rm str}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\sv}{\mathcal S}
+\setlength{\emergencystretch}{2em}
+\newcommand{\repo}{https://github.com/vltanh/lean4-map-equation-hardness}
+\newcommand{\leanfile}[1]{\href{\repo/blob/main/MapEquation/#1.lean}{\texttt{#1.lean}}}
+\title[Hardness and approximation of the map equation]{Hardness and approximation of the map equation\\
+for two-level and hierarchical codes}
+\author{The-Anh Vu-Le}
+\date{December 25, 2026}
+\subjclass[2020]{68Q17, 68W25, 05C85, 94A17}
+\keywords{Map equation, NP-completeness, hardness of approximation,
+structural entropy, logarithmic arrangement, community detection}
+\begin{document}
+\begin{abstract}
+The map equation measures the cost of describing a random walk with
+local codebooks. Even when every vertex has three neighbors, it is
+NP-hard to find a hierarchy within any fixed factor below $101/100$
+of optimal. This holds on connected unweighted bipartite expanders of
+logarithmic girth. Three levels suffice for the low-cost witness, and
+the lower bound applies to every hierarchy, regardless of depth.
+For graphs of maximum degree at most two we give an exact
+polynomial-time algorithm.
+
+On general unweighted graphs the gap already holds with a balanced
+two-level witness. Thus neither objective admits a polynomial-time
+approximation scheme unless $\PP=\NP$. For two levels on unweighted
+cubic bipartite graphs, an independent reduction proves strong
+NP-completeness and a constant additive gap. On this restricted class
+the gap excludes a fully polynomial scheme unless $\PP=\NP$, while
+the existence of a PTAS remains open.
+
+For unrestricted hierarchies we give a deterministic polynomial-time
+$O(\sqrt{\log n})$ approximation using at most $1+\lceil\lg\lg n\rceil$
+levels. The worst depth needed for a constant factor is of order
+$\log\log n$. We determine both extremal differences between map cost
+and structural entropy on the same tree of bounded depth.
+A constant factor on connected cubic
+bipartite graphs would give one on all graphs, also for structural
+entropy and minimum logarithmic arrangement.
+\end{abstract}
+\maketitle
+
+\input{sections/introduction}
+\input{sections/books}
+\input{sections/comparison}
+\input{sections/gap}
+\input{sections/cuts}
+\input{sections/grid}
+\input{sections/graph}
+\input{sections/decoding}
+\input{sections/projection}
+\input{sections/hardness}
+\input{sections/flat}
+\input{sections/packing}
+\input{sections/stability}
+\input{sections/blocks}
+\input{sections/decision}
+\input{sections/variants}
+\input{sections/degree-two}
+\input{sections/pruning}
+\input{sections/centroid}
+\input{sections/flat-algorithm}
+\input{sections/layout}
+\input{sections/walk}
+\input{sections/cuts-prescribed}
+\input{sections/depth}
+\input{sections/verification}
+\input{references}
+\end{document}

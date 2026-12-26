@@ -1,33 +1,14 @@
-import MapEquation.Ports
+module
+
+public import MapEquation.Ports
 
 /-! Assemble the random-step estimates and finite separator selection.
 The witnesses are finite data extracted from a code and a separator algorithm.
 Their construction and the complexity analysis are in the paper. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Transport
 open Finset Grid Real
 variable {E I : Type*} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]
-
-/-- Here s is the volume of a centroid piece, degree is the degree
-of the destination, cost is the total code length per directed edge. -/
-structure Certificate (E I : Type*) [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I] where
-  pivot : E → I
-  k : I → ℕ
-  s : I → ℝ
-  w : I → ℝ
-  degree : E → ℝ
-  cost : E → ℝ
-  levels : ℕ
-  bounded : ∀ i, k i < levels
-  positive : ∀ i, 0 < s i
-  bin : ∀ i, (k i : ℝ) ≤ 2 * log (s i)
-  disj : ∀ j, (∑ v with k v = j, s v) ≤ size E
-  capacity : ∀ i, load pivot i ≤ w i
-  suffixes : ∀ e, ∃ c, Trace (w (pivot e)) (degree e) c ∧ c ≤ cost e
-  entropy : av (fun e => log (degree e)) ≤ av cost
-  minimum : log 2 ≤ av cost
-
-def radius (B : Certificate E I) (e : E) := 2 * log (B.s (B.pivot e))
 
 theorem radius_nonneg (B : Certificate E I) (e : E) : 0 ≤ radius B e :=
   le_trans (Nat.cast_nonneg _) (B.bin _)

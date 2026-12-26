@@ -1,0 +1,101 @@
+\section{Two-level output against an unrestricted benchmark}\label{sec:alg}
+For $k\ge1$ let $p_k$ be the smallest fraction of edges crossing a
+partition into sets of at most $k$ vertices. Equivalently, remove
+the fewest edges so each component has order at most $k$, and divide
+by $|E|$. Lee \cite{Lee} gives an $O(\log k)$ approximation with
+the original size limit. We allow twice the size.
+
+\begin{lemma}\label{lem:roundlp}
+In deterministic polynomial time one can produce sets of size at most
+$2k$ with crossing fraction at most $4(1+\log(4k))p_k$.
+\end{lemma}
+\begin{proof}
+Minimize the average edge distance in a semimetric $0\le d\le1$,
+subject to $\sum_y(1-d(x,y))\le k$ at every vertex. Use zero diagonal,
+symmetry and all triangle inequalities. This is a polynomial-size
+rational linear program. A partition yields feasible zero-one distances
+so the LP optimum is at most $p_k$.
+
+Use a common radius $r$ uniform in $[1/4,1/2)$ and order all centers
+uniformly at random. Give each vertex to the first closed ball
+containing it. Each ball has at most $2k$ vertices by the constraints.
+For a fixed edge $xy$, the conditional cut probability $p_{xy}(r)$
+is the fraction of centers touching at least one end that touch exactly
+one. Rank the centers by $\min\{d(z,x),d(z,y)\}$ in increasing order,
+breaking ties arbitrarily. Only the first $4k$ can touch the edge.
+Rank $j$ contributes at most $1/j$ and only for an interval of length
+at most $d(x,y)$ by the triangle inequality. Thus the mean charge is
+at most $4d(x,y)\sum_{j=1}^{4k}1/j\le4d(x,y)(1+\log(4k))$.
+
+Enumerate the intervals between input distances in the radius range
+and minimize the sum of conditional probabilities. For this radius,
+maintain an edge account of $p_{xy}(r)$ for every as yet untouched edge.
+Choose an unused center for which the number of newly split untouched
+edges is at most the sum of accounts newly touched. Such a center exists
+by summation over the unused centers. For each untouched edge all its
+touching centers remain unused, so its two totals agree exactly.
+Discard touched accounts and repeat. All operations on LP output and
+rational accounts have polynomial bit complexity.
+\end{proof}
+
+\begin{lemma}[Cost of a small-module partition]\label{lem:flat}
+If modules have size at most $u$ and crossing fraction $p$, the full
+two-level cost is at most $\log u+p\log D+4$.
+\end{lemma}
+\begin{proof}
+The structural cost is the conditional entropy of a vertex given its
+module, plus $\sum_A e_A\log(1/m_A)$. The first term is at most
+$\log u$ and each nonempty module has mass at least $1/D$.
+Apply Theorem~\ref{th:comparison} with $\sum e_v=p\le1$.
+\end{proof}
+
+\begin{theorem}\label{th:algorithm}
+A deterministic polynomial-time algorithm returns a two-level code
+of cost at most $O(\log n/\log\log n)L_*$. More precisely set
+$H_0=\max\{2,\lceil\lg D\rceil\}$ and let $m$ be the largest integer
+with $m2^m\le H_0$. A valid bound is $1414(H_0/m)L_*$.
+\end{theorem}
+\begin{proof}
+Set $t_i=2^i$ and $k_i=2^{t_i}$ for $0\le i<m$. Run
+Lemma~\ref{lem:roundlp} for each $k_i$ and return the cheapest
+two-level code among the candidates. Compare costs by integer products
+as in Section~\ref{sec:more}. The largest size parameter can be capped
+at $n$ and all sizes have polynomial bit length.
+
+For the analysis only, take the centroid tree of an optimal hierarchy
+and put $Z=2\log s$, with $s$ as in Theorem~\ref{th:centroid}.
+Cut that tree at maximal subtrees of order at most $k_i$.
+If the endpoints separate, $s\ge|\lca(X,Y)|>k_i$, where the bars
+count descendant vertices. Hence $p_{k_i}\le\Pr(Z>t_i)$.
+For any number of scales, a geometric sum gives
+\begin{equation}\label{eq:sumcut}
+ \sum_{i<m} t_i p_{k_i}
+ \le \E\sum_{i<m:\ t_i<Z}t_i\le 2\E Z\le 12L_*+64\le108L_* .
+\end{equation}
+For $t_i\ge1$ one has $4(1+\log(4k_i))\le13t_i$.
+Thus some computed partition has crossing fraction at most
+$13\cdot108L_*/m$. Its log size cap is at most
+$(1+2^{m-1})\log2\le 2^m$. By Lemma~\ref{lem:flat} its cost is at most
+\[
+ 2^m+4+13\cdot108 H_0L_*/m
+ \le 1414 H_0L_*/m .
+\]
+The last step uses $m2^m\le H_0$ and $L_*\ge\log2$. Since
+$n\le D<n^2$ and $m=\Theta(\log H_0)$, this proves the claim.
+\end{proof}
+
+\subsection*{Why the metric relaxation alone has a limit}
+Consider the benchmark $1+\sum_{i:\,k_i<n} t_i\,\mathrm{LP}_{k_i}$
+with the relaxation in Lemma~\ref{lem:roundlp}. On fixed-degree
+expanders it is $\Theta(\log\log n)$, while the hierarchy optimum is
+$\Theta(\log n)$. Indeed for sufficiently large $k$ take a graph
+distance truncated at $a=c\log k$ and divided by $a$. For small
+fixed $c>0$ every open $a$-ball has at most $k$ points, giving
+$\mathrm{LP}_k=O(1/\log k)$. For the reverse bound restrict to
+$k_i<n/4$. Expansion forces every partition with pieces of order
+at most $2k_i$ to cut a positive fraction, and the rounding proof
+bounds this fraction by $O(t_i)\mathrm{LP}_{k_i}$. There are
+$\Theta(\log\log n)$ such indices. The hierarchy optimum follows
+from Theorem~\ref{th:comparison} and the path estimate after
+Theorem~\ref{th:thin}. This is a limitation of this particular
+lower bound. It gives no computational hardness beyond our gap theorem.

@@ -1,6 +1,8 @@
-import MapEquation.Reduction
+module
 
-noncomputable section
+public import MapEquation.Reduction
+
+@[expose] public noncomputable section
 namespace MapEquation
 open Real
 
@@ -43,9 +45,9 @@ theorem calibrate {n a : ℝ} {k : ℕ} (hk : 10000000 ≤ k)
     linarith [log_le_log hq h₁]
 
 theorem refCost_bound (U J : Type) [Fintype U] [Fintype J] [Nonempty U] [Nonempty J]
-    {a : ℝ} (t : Tune a (target a (size U))) :
-    refCost U J a ≤ log (Fintype.card J) + 3.2655 := by
-  have hn : 0 < size U := by unfold size; exact_mod_cast Fintype.card_pos
+    {a : ℝ} (t : Tune a (target a (Grid.size U))) :
+    refCost U J a ≤ log (Fintype.card J) + 3.2654 := by
+  have hn : 0 < Grid.size U := by unfold Grid.size; exact_mod_cast Fintype.card_pos
   have hj : (0:ℝ) < Fintype.card J := by exact_mod_cast Fintype.card_pos
   unfold refCost
   rw [log_mul hn.ne' hj.ne', add_sub_cancel_left, add_le_add_iff_left, div_le_iff₀ hn]

@@ -1,0 +1,46 @@
+\section{Exact codes in degree at most two}\label{sec:two}
+For a disconnected graph the optimum is the degree-mass weighted
+average of component optima. Indeed the unnormalized book entropy
+$f(\sum a_i)-\sum f(a_i)$ is superadditive in its nonnegative
+count vector by concavity of Shannon entropy. Decompose the counts
+by component and restrict the tree, deleting empty and redundant
+books. The reverse bound follows by attaching component codes to a
+zero-flow root.
+
+It therefore suffices to solve paths and cycles.
+Work in counts. A book has boundary $b$ and total use count $w$,
+the sum of $b$ and the counts of its children. A direct vertex has
+count equal to its degree. Up to the fixed vertex term the objective
+multiplied by $D$ is the sum of $f(w)-2f(b)$ over books.
+Increasing one proper boundary changes its book and its parent.
+The derivative at $b>0$ is $\log(ww_{\rm parent}/b^2)\ge0$.
+Continuity covers zero. The inequality holds for independent
+nonnegative boundary variables, so one may change them successively.
+
+Fix a tree shape and, on a path, the two leaves designated as endpoints.
+Order the children so each subtree is a cyclic interval. On a path
+make the endpoint branches adjacent at their common ancestor with
+the endpoints facing each other. This is possible by putting each
+endpoint at the required extreme in its branch. Break the circular
+order between the endpoints. Every proper nonempty subtree attains
+its minimum possible boundary simultaneously. It is two on a cycle,
+and on a path it is one if the subtree contains exactly one endpoint
+and two otherwise. In particular a proper subtree containing both
+endpoints may be the union of two end intervals. The root has zero
+boundary.
+
+Use dynamic programming over size and number of endpoints. A forest of
+children is assembled by a knapsack recurrence tracking these totals,
+the sum of child counts, and the number of children capped at two.
+Appending a computed child adds its statistics and cost.
+At a branching book require at least two children and add its local
+term. A direct leaf is an alternative at size one. For pure books
+permit either a group of direct leaves, including one leaf, or only
+child books. Their feasible states use the same statistics. The
+interval construction realizes every shape obtained this way.
+
+All indices are $O(n)$. Exponentiating the local term gives
+$w^w/b^{2b}$ with zero factors omitted. Products over the $O(n)$
+books have polynomial bit length. Comparisons and recovery of a
+minimizing shape are exact in polynomial time. This completes the
+algorithmic part of Theorem~\ref{th:degree}.

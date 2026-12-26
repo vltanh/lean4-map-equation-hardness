@@ -1,0 +1,301 @@
+\section{A square-root bound from random walks}\label{sec:walk}
+
+We prove Theorem~\ref{th:walk} in three steps. First find a set
+of low conductance. Next remove such sets successively to obtain
+a full partition. Finally intersect partitions from different scales
+and pay for every codebook on the resulting paths.
+
+For the first step we use the bicriteria small-set expansion
+method of Oveis Gharan and Trevisan \cite{OGT} and Kwok and Lau
+\cite{KL}. We give a finite proof for the chains used here to
+specify the constants, the sweep rule and the bit complexity.
+
+\subsection*{Finding one piece}
+Let $Q$ be a symmetric stochastic matrix on a finite set. Allow
+self-loops and put $P=(I+Q)/2$. Write
+\[
+ \partial_Q A=\sum_{u\in A,v\notin A}Q_{uv},\qquad
+ \phi(A)=\partial_Q A/|A|.
+\]
+A sweep of $f$ examines all nonempty sets $\{v:f(v)>u\}$, $u\ge0$.
+It suffices to sort, keeping ties together.
+
+\begin{lemma}\label{lem:sweep}
+If $0<|A|\le k$, $k\ge2$, and $\phi=\phi(A)>0$, some sweep of
+$P^j\ind_x$ with $x\in A$ and $0\le j<2\log(k)/\phi$ gives a set
+$S$ of size at most $4k^5$ and conductance at most $7\sqrt\phi$.
+\end{lemma}
+\begin{proof}
+Take the least power of two $T\ge\log(k)/\phi$, including $1$.
+Then $\log k\le T\phi\le 2\log k$, also when $T=1$.
+Writing $a=\ind_A$, one has $\langle a,Pa\rangle=|A|(1-\phi/2)$.
+By symmetry and Cauchy--Schwarz,
+$\langle a,P^{2s}a\rangle=\|P^sa\|_2^2\ge
+\langle a,P^sa\rangle^2/|A|$. Iteration gives
+\[
+ \langle a,P^Ta\rangle\ge |A|(1-\phi/2)^T\ge |A|/k^2 .
+\]
+Indeed $(1-\phi/2)(1+\phi)\ge1$ and $1+\phi\le e^\phi$.
+Some $x\in A$ sends mass at least $k^{-2}$ into $A$ at time $T$.
+For $E_j=\|P^j\ind_x\|_2^2$, Cauchy--Schwarz gives $E_T\ge k^{-5}$.
+
+Put $\mathcal D(f)=\sum_{u,v}Q_{uv}(f_u-f_v)^2$.
+The stochastic contraction $\|Qf\|_2\le\|f\|_2$ follows by Jensen's
+inequality. Expanding the squares gives
+$\mathcal D(f)\le4(\|f\|_2^2-\|Pf\|_2^2)$. Hence
+\[
+ \sum_{j<T}(1-E_{j+1}/E_j)\le\log(E_0/E_T)\le5\log k .
+\]
+There is a $j<T$ with $E_j-E_{j+1}\le5\phi E_j$.
+For $f=P^j\ind_x$, set $b=1/(4k^5)$, $g=(f-b)_+$ and
+$W=\sum g_u^2$. Since $\sum f_u=1$, the support has size at most
+$4k^5$ and $W\ge E_j-2b\ge E_j/2>0$. Also
+$\mathcal D(g)\le\mathcal D(f)\le40\phi W$.
+
+For $r=\sqrt\phi$, apply $6r|a^2-c^2|\le
+(a-c)^2+18r^2(a^2+c^2)$ entrywise. Then
+\[
+ 6r\sum_{u,v}Q_{uv}|g_u^2-g_v^2|
+ \le \mathcal D(g)+36r^2W\le76\phi W .
+\]
+For $S_t=\{u:g_u^2>t\}$ the sum on the left before multiplication
+by $6r$ equals $2\int_0^\infty\partial_Q S_t\,dt$, whereas
+$W=\int_0^\infty |S_t|\,dt$. Both identities follow by taking
+differences of consecutive heights. If every nonempty level set had
+conductance at least $7r$, the left side would be at least $84\phi W$.
+Each $S_t$ is a sweep set of $f$ at $b+\sqrt t$.
+\end{proof}
+
+\subsection*{Peeling and the cost certificate}
+On a set of $N$ states measure a partition's crossing rate by the
+sum of $Q_{uv}/N$ over ordered pairs in different parts. Let a
+reference partition of size cap $k$ have rate $p$. On the remaining
+states redirect every missing transition to a self-loop. Symmetry
+persists. If a fraction $r$ of the original states remains, the
+restricted reference partition has mean conductance at most $p/r$,
+weighted by part size. Some part therefore has conductance at most
+$p/r$. If this conductance is zero, take a connected component of
+the support of the residual chain of size at most $k$. Otherwise
+use Lemma~\ref{lem:sweep}. The algorithm chooses the least conductance
+among the permitted components and sweep sets, without seeing the
+reference partition. Components of size up to $4k^5$ are also valid.
+
+For a $d$-regular graph use $Q$ equal to adjacency divided by $d$.
+Every positive conductance on at most $k$ vertices is at least
+$1/(dk)$, since at least one surviving edge leaves the set.
+Search all starting states and $0\le j<2dk\lceil\lg k\rceil$.
+This includes the range needed in Lemma~\ref{lem:sweep}.
+Each step needs only integer numerators over a common denominator
+$(2d)^j$. Their bit lengths are polynomial since $d,k\le n$.
+For $d=3$ the horizon is $6k\lceil\lg k\rceil$.
+A removal decreasing $r$ to $s$ accounts for both orientations of
+each newly cut edge, giving an increase at most
+\[
+ 14(r-s)\sqrt{p/r}\le28\sqrt p(\sqrt r-\sqrt s).
+\]
+Every cut edge is counted once at its first removal. Summing gives
+a partition of crossing rate $c\le28\sqrt p$ and size cap $4k^5$.
+There are at most $N$ removals. These arguments also apply to other
+rational chains when a polynomial sweep horizon is available.
+
+\begin{proof}[Proof of Theorem~\ref{th:walk}]
+Use the notation of Section~\ref{sec:layout}, so $t_i=2^i$,
+$k_i=2^{t_i}$, and $M$ is the first index with $k_M\ge n$.
+First suppose the graph is regular of degree $d$. Run the algorithm
+separately at $i<M$, and record its actual rates $c_i$.
+Let
+\[
+ C=\sum_{i<M}t_i c_i,\qquad Z=\sum_{i<M}t_i c_i^2 .
+\]
+By \eqref{eq:sumcut} and weighted Cauchy--Schwarz,
+\begin{equation}\label{eq:square}
+ Z\le784\sum_{i<M}t_i p_{k_i}\le84672L_*,
+ \qquad C^2\le(2^M-1)Z\le 2(\lg n)Z .
+\end{equation}
+Let $\lambda_i(x)$ be the computed label of vertex $x$ at scale $i$.
+For $0\le j\le M$, form the classes
+\[
+ B_j(x)=\{y:\lambda_i(x)=\lambda_i(y)\text{ for all }j\le i<M\}.
+\]
+Use each \emph{distinct} class once as a book. The classes through
+$x$ increase with $j$, and $B_M(x)$ is the whole graph. All vertices
+in $B_0(x)$ read their direct symbols there. Hence these books form
+a pure hierarchy with at most $M+1$ books on any path.
+
+Let $j$ be the least index with $y\in B_j(x)$. Then $B_j(x)$ is
+the lowest shared book. If $j=0$, its size is at most $4k_0^5$,
+whose log size in bits is $7$. Otherwise $i=j-1$ is the last
+separating index. In this case the size is at most $4k_{i+1}^5$,
+including the root case, so the log size in bits is at most
+$2+10t_i$. Each exited book has a distinct witnessing index below
+$j$, giving at most $j=i+1\le t_i$ exits. There are no exits
+when $j=0$. Thus the mean log size in bits is at most $7+10C$
+and $\sum_v e_v\le C$.
+Apply Theorem~\ref{th:comparison} to the constructed code.
+Together with \eqref{eq:square} and \eqref{eq:floor} this yields
+\begin{equation}\label{eq:certificate}
+ \max\{\log 2,\log d,Z/84672\}\le L_*
+ \le L_{\rm out}\le 1+8\log 2+12(\log 2)C .
+\end{equation}
+Since $\sqrt{2\cdot84672}<412$ and $12(\log2)\cdot412<3500$,
+\eqref{eq:square} gives the stated cost bound. For $n\ge2$ the
+choice of $M$ gives $M=\lceil\lg\lg n\rceil$. The lower bound
+applies to every reference code, including mixed ones. Computing
+the bounds from the rates requires no knowledge of $L_*$.
+For a rational lower estimate on the optimum one may replace the
+logarithms on the left by certified lower approximations.
+
+\emph{Incidences on irregular graphs.}
+For a loopless multigraph let $N$ be its number of endpoint
+incidences, $d_u$ its degrees and $m_{uv}$ its edge multiplicities.
+On the incidences $(u,a)$, $1\le a\le d_u$, take the chain
+\begin{equation}\label{eq:incidence}
+ Q_{(u,a),(v,b)}=\frac{m_{uv}}{d_ud_v}.
+\end{equation}
+This is symmetric and stochastic. A stationary transition draws a
+uniform directed edge and then independent uniform incidences at
+its endpoints. Positive entries are at least $1/N^2$ and a common
+denominator divides $\prod_{u:d_u>0}d_u^2$. Redirecting transitions
+to loops preserves the corresponding conductance bound $1/(N^2k)$
+for positive cuts of size at most $k$. Search
+$2N^2k\lceil\lg k\rceil$ steps. Even after laziness and powering,
+the bit lengths are polynomial for the caps used here.
+
+Project a partition of the incidences by independently choosing one
+uniform incidence per nonisolated vertex and using its label. The
+expected fraction of edges cut equals the incidence crossing rate,
+by looplessness. Fix the choices successively to minimize the
+conditional expectation, computed by summing rational edge
+probabilities. The final rate is no larger, and a class of vertices
+cannot outnumber the incidences bearing its label.
+
+Use this chain on the input graph. At $i=0$, group the endpoints of
+each isolated edge component, keeping other vertices separate.
+Then $c_0\le\Pr(s>2)$, since volume at most two for an edge requires
+both endpoints to have degree one. For $1\le i<M$ peel with
+$k=k_i$ and project. For analysis lift each maximal centroid subtree
+of volume at most $k_i$ to all its incidences. Give individual
+incidences of heavier singleton leaves separate labels. If $s\le k_i$,
+both ends of the sampled edge belong to the same lifted piece, for
+every choice of incidences. Thus $c_i\le28\sqrt{\Pr(s>k_i)}$.
+Since $\Pr(s>k_i)\le\Pr(2\log s>t_i)$, the geometric sum in
+\eqref{eq:sumcut} gives $Z\le84672L_*$ and $C^2\le2(\lg n)Z$.
+
+Use the same classes $B_j$ and let $J$ here denote the least common
+index. For $R_j=\operatorname{vol}(B_j(Y))/(|B_j(Y)|d_Y)$ one has
+$\E R_j=1$ at each fixed $j$. Consequently
+$\E[2^{-J-1}R_J]\le1$ by summation over $j$, and
+$\E\log R_J\le(\E J+1)\log2$ by concavity.
+Thus the structural term in bits is at most
+$\E[\lg|B_J(Y)|+J+1]$. There are at most $J$ exits. For $J=0$
+the size is at most two, including when $M=0$. For $j=J>0$,
+\[
+ \lg|B_j(Y)|+3j+1\le 3+10t_{j-1}+3j\le7+12t_{j-1},
+\]
+since $3j\le4+2^j$. Charging the last separation as before proves
+\eqref{eq:certificate} with $b=\E\log d_Y$ in place of $\log d$.
+This proves the same depth and cost bounds on general graphs.
+The transformations of Section~\ref{sec:layout} also give an
+$O(\sqrt{\log n})$ approximation for structural entropy and
+minimum logarithmic arrangement.
+\end{proof}
+
+\begin{corollary}\label{cor:local}
+On simple unweighted graphs of minimum degree at least three
+and girth $g\ge4$, $L_*\ge g/2592$.
+The approximation factor is $O(\sqrt{(\lg n)/g})$. In particular it
+is constant for $g=\Omega(\log n)$, regardless of global expansion.
+\end{corollary}
+\begin{proof}
+Put $r=\lfloor(g-1)/2\rfloor$ and $t=r/2$.
+For any nonempty $A$ of at most $2^t$ vertices,
+$|\partial A|\ge\operatorname{vol}(A)/6$. Otherwise the induced
+average degree would be
+\[
+ \frac{\operatorname{vol}(A)-|\partial A|}{|A|}
+ > \frac{5\operatorname{vol}(A)}{6|A|}\ge\frac52 .
+\] The irregular Moore bound \cite{AHL}
+at girth at least $2r+1$ would force more than $(3/2)^r>2^t$
+vertices. Sum the boundary bound over the maximal centroid
+pieces of order at most $2^t$. Each crossing edge is counted twice
+and the volumes sum to $2|E|$, so the cut rate is at least $1/6$. Its separating edges have
+$2\log s>t$ in the notation of Theorem~\ref{th:centroid}.
+Consequently
+$t/6\le2\E\log s\le6L_*+32\le54L_*$.
+Use $r\ge g/4$. In this regime even the one-book code gives a
+constant factor. The walk estimate interpolates to smaller girth.
+\end{proof}
+
+\subsection*{When can the preceding partition help?}
+A different walk can exploit the cuts found at the preceding scale.
+We return to cubic inputs. Let $q_0=1$ for the singleton partition,
+and let $q_{i+1}$ denote
+the new crossing fraction at scale $i$. Suppose the size cap is
+$k_i^{20}$ and
+\begin{equation}\label{eq:progress}
+ q_{i+1}^2\le D_0 p_{k_i}q_i .
+\end{equation}
+Completing a square gives the weaker sufficient condition
+\begin{equation}\label{eq:linear}
+ q_{i+1}\le q_i/4+D_0p_{k_i}.
+\end{equation}
+When $q_i=0$, \eqref{eq:progress} gives $q_{i+1}=0$ directly. For $C'=\sum_{i<M}t_iq_{i+1}$,
+$\sum_{i<M}t_iq_i\le1+2C'$. Summing yields
+$C'\le1/2+216D_0 L_*$. The preceding refinement argument gives
+mean log size in bits at most $20+40C'$ and exit sum at most $C'$.
+Hence the full cost is at most $(50+6500D_0)L_*$. This deduction from \eqref{eq:linear} permits earlier blocks to split. The gain over
+\eqref{eq:square} comes from the extra factor $q_i$.
+
+Here is one algorithm that realizes this improvement conditionally.
+Call the endpoint incidences of edges crossing the current partition
+ports. Within a block $A$ write $w(X)$ for the number of its ports
+at vertices of $X\subseteq A$. Suppose at each step and in every
+block having ports,
+\begin{equation}\label{eq:linked}
+ \frac{w(X)w(A\setminus X)}{w(A)}
+ \le B\,|E(X,A\setminus X)|\qquad(X\subseteq A).
+\end{equation}
+Only edges inside $A$ appear on the right. A sufficient certificate
+is routing $1/w(A)$ units for every unordered pair of ports inside
+the block with edge congestion $B$. This certificate can be sought
+by a multicommodity flow linear program.
+
+\begin{proposition}\label{prop:portwalk}
+If \eqref{eq:linked} holds on the successive partitions of the
+algorithm below, it satisfies \eqref{eq:progress} with
+$D_0=784\max\{1,2B\}$. In particular a uniform $B$ gives a constant factor.
+\end{proposition}
+\begin{proof}
+If $q_i=0$, keep the partition. Otherwise take the quotient
+multigraph whose vertices are the current blocks and whose edges are
+the crossing edges. Its $N=2|E|q_i$ incidences are the ports. Use
+\eqref{eq:incidence}, with degree $w(A)$ at block $A$. Give a port the
+reference label of its original vertex in an optimal size-$k_i$
+partition. Each label occurs on at most $3k_i$ ports. Write $x$ for
+the reference crossing rate of the chain.
+
+Let $e$ and $f$ count edges separated by the reference partition
+that are respectively external and internal to current blocks.
+The two original ends of a uniform directed quotient edge have
+different reference labels with probability $2e/N$.
+At either end the probability of changing label upon resampling is
+\[
+ \frac1N\sum_{A:w(A)>0}\sum_{\text{classes }X\subseteq A}
+ \frac{w(X)w(A\setminus X)}{w(A)}\le\frac{2Bf}{N}.
+\]
+Here the classes are intersections with the reference partition,
+so each internally cut edge is counted twice. A union bound gives
+$q_i x\le(e+2Bf)/|E|\le\max\{1,2B\}p_{k_i}$.
+
+Peel at cap $k=3k_i$ to obtain rate $y\le28\sqrt x$. Project by
+conditional expectations, leaving portless blocks separate.
+Only quotient edges can be cut, so $q_{i+1}\le q_i y$.
+Squaring proves \eqref{eq:progress}. Each label unites at most
+$4(3k_i)^5$ old blocks. Multiplying these size factors through
+index $i$ gives at most $k_i^{20}$, since
+$\lg(4\cdot3^5)<10$, $i+1\le t_i$ and $\sum_{j\le i}t_j<2t_i$.
+\end{proof}
+
+Condition \eqref{eq:linked} is a hypothesis on the partitions.
+Running both algorithms and returning the cheaper code retains
+Theorem~\ref{th:walk} without that hypothesis.

@@ -1,8 +1,10 @@
-import MapEquation.Collision
+module
+
+public import MapEquation.Collision
 
 /-! Soundness for unbounded-depth hierarchies on the regular graph,
 using the two collision discrepancies and the edge expansion bound. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
@@ -51,8 +53,6 @@ theorem score_nonneg (edges : E → Edge V) {p : V → ℝ} (hp : integral p) :
   unfold value sat
   rcases hp (edges i).u with hu|hu <;> rcases hp (edges i).v with hv|hv <;>
     simp [hu,hv] <;> split <;> norm_num
-
-def error (H a θ δ : ℝ) := (θ + θ^2 + 3*δ/2)*H - log a
 
 /-- Constructive soundness. A single integral assignment witnesses both
 bounds, even when the input hierarchy has branches of different lengths. -/

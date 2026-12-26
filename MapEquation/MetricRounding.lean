@@ -1,9 +1,11 @@
-import MapEquation.Approximation
+module
+
+public import MapEquation.Approximation
 
 /-! Finite radius averaging and deterministic conditional expectation.
 Rows are intervals between successive distances. Their normalized widths
 are the probabilities used by the analysis. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.MetricRounding
 open Finset Real
 

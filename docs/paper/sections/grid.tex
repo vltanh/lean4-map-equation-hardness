@@ -1,0 +1,98 @@
+\section{Collisions in the grid construction}\label{sec:grid}
+We need collision probabilities of unweighted labels for two
+partitions of possibly very different granularities.
+\subsection{Ideal sampling}
+Ignore unused variables. Let $m$ count equations, including repeats.
+Each variable $u$ has a left and a right $Q$ by $Q$ board. Each cell
+contains $K$ copies of each incidence at $u$. Thus $N=M Q^2$ with
+$M=4mK$. Given a uniform equation $uv$ of sign $b$, choose one of
+the following four triples with equal probability.
+\[
+ (u,u,0),\quad(v,v,0),\quad(u,v,b),\quad(v,u,b).
+\]
+The first two coordinates specify the left and right boards, respectively.
+Choose a left axis (row or column) uniformly. A zero sign matches it to
+the same right axis and a one sign to the other axis. Set the two
+matched symbols to the same uniform $i\in[Q]$. All remaining symbols,
+incidences and copies are independently uniform on their respective
+boards. Both side marginals are uniform. Write $P_*(\lab)$ for the
+probability of equal partition labels in this experiment.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.87\linewidth]{figures/grid.pdf}
+\caption{A test with sign one and common index $i=2$. The marked
+points agree in label when the left board reads rows and the right
+board reads columns. Their other coordinates are independent.}
+\label{fig:grid}
+\end{figure}
+
+\begin{proposition}[Graph implementation]\label{prop:graph}
+For every fixed $\delta>0$ small enough and every sufficiently large
+fixed degree, the construction gives graphs with the properties of
+Theorem~\ref{th:gap}, satisfying
+\begin{equation}\label{eq:mix}
+ |P_G(\lab)-P_*(\lab)|\le\delta
+ \quad\text{for all partitions simultaneously}.
+\end{equation}
+The ratio $\log M/H$ can be made arbitrarily small, while $Q$ exceeds
+any prescribed constant. The expansion bound $\gamma$ is independent
+of $Q,m$.
+\end{proposition}
+We prove the proposition in Section~\ref{sec:graph}.
+\subsection{Bounds for small classes}
+\begin{lemma}\label{lem:collision}
+If every class has mass at most $a$, the ideal probability is at most
+$QMa$. One can also find, in polynomial time, an assignment of value
+$t$ such that
+\[
+ P_*(\lab)\le (1+t)/4+2\sqrt{Ma}.
+\]
+\end{lemma}
+\begin{proof}
+Fix a board. Its fraction $P_s$ of label $s$ is at most $Ma$ since its
+mass is at least $1/M$. In any line the label frequency $A_s$ is at
+most $QP_s$, which proves the first bound by conditioning on the
+other endpoint.
+
+For the second bound, assign each point to the axis on whose line
+its own label is more frequent, breaking ties in favor of rows.
+On a tested line let $a_s$ denote the fraction of the entire line
+with label $s$ assigned to this axis. Set $w=A_s-a_s$. On this fraction $w$
+of the line, the perpendicular frequency is at
+least $A_s\ge w$. The perpendicular frequency averages to $P_s$
+along the tested line. Thus $w^2\le P_s$, even when copies within
+one cell are labelled differently. With primes for the opposite line,
+\[
+ \sum_s A_s A'_s\le
+ \left(\sum_s a_s\right)\left(\sum_s a'_s\right)+2\sqrt{Ma}.
+\]
+Indeed the two omitted terms are $(A_s-a_s)A'_s$ and $a_s(A'_s-a'_s)$.
+
+For completeness, let $T$ indicate assignment to a row on one board,
+$p=\E T$, $r_i=\E[T\mid i]$ and $c_j=\E[1-T\mid j]$. Independence
+of the row and column gives
+\[
+ \Var(r)+\Var(c)=p(1-p)-\E(T-r_i-1+c_j+p)^2\le p(1-p).
+\]
+Let $h_b(p,t)$ be the probability that independent bits with row
+probabilities $p,t$ satisfy sign $b$. The sum of the two matched
+profile products, each averaged over the shared symbol, is at most
+\[
+ F_b(p,t)=h_b(p,t)+[p(1-p)+t(1-t)]/2
+\]
+by bounding each covariance by half the sum of the variances.
+Write $x,y$ for the two board means of $u$ and $z,w$ for those of $v$.
+With $p_u=(x+y)/2,\ p_v=(z+w)/2$ one has
+\[
+ F_0(x,y)+F_0(z,w)+F_b(x,w)+F_b(z,y)
+ \le 2(1+h_b(p_u,p_v)).
+\]
+The difference is $4(D^2+E^2+(-1)^bDE)$ with
+$D=(x-y)/2,\ E=(z-w)/2$. Divide by eight to average the eight line
+tests. The error $2\sqrt{Ma}$ remains unchanged. Round independently
+using probabilities $p_u$. Distinct endpoints ensure the expected
+satisfaction fraction is exactly the average of the $h_b$. Fixing
+one bit at a time to maximize conditional expectation deterministically
+attains at least that fraction using rational counts.
+\end{proof}

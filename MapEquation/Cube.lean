@@ -1,4 +1,6 @@
-import MapEquation.Relative
+module
+
+public import MapEquation.Relative
 
 /-! The 16 binary constraints in Sorkin's gadget as used by Håstad.
 A right vertex agrees with the diagonally opposite left vertex and

@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "MapEquation.Hier.entropyIdentity",
+    "MapEquation.Hier.entropyFloor",
+    "MapEquation.Hier.meanDepthBound",
+    "MapEquation.Hier.gridBounds",
+    "MapEquation.Hier.gridTest",
+    "MapEquation.Hier.liftTest",
+    "MapEquation.Walk.sweepCut",
+    "MapEquation.Refinement.pureCode",
+    "MapEquation.Refinement.walkCertificate",
+    "MapEquation.blockGap",
+    "MapEquation.blockTest"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

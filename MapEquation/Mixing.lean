@@ -1,7 +1,9 @@
-import MapEquation.Relative
+module
+
+public import MapEquation.Relative
 
 /-! Perturbing line tests without paying a factor for the number of modules. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Grid
 open Real Finset
 set_option linter.unusedSectionVars false

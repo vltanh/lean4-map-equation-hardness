@@ -1,6 +1,8 @@
-import MapEquation.WalkSeed
+module
 
-noncomputable section
+public import MapEquation.WalkSeed
+
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real
 open scoped Classical
@@ -25,7 +27,6 @@ theorem variation_mark (s : Finset V) : variation G (mark s) = 2*boundary G s :=
   rw [G.sym j i]
   by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> simp [mark,hi,hj]
 
-def upper (z : V → ℝ) (t : ℝ) := univ.filter (fun i => t < z i)
 def clip (z : V → ℝ) (t : ℝ) (i : V) := max (z i - t) 0
 
 /-- Coarea for a finite chain, splitting off the lowest remaining layer. -/
@@ -37,7 +38,7 @@ theorem coarea (z : V → ℝ) (a : ℝ)
       2*a*∑ i, clip z u i ≤ variation G (clip z u) from aux _ t ht le_rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro u hu hn
     by_cases he : (upper z u).Nonempty
     · obtain ⟨x,hx,hmin⟩ := exists_min_image (upper z u) z he
@@ -50,7 +51,7 @@ theorem coarea (z : V → ℝ) (a : ℝ)
         by_cases hi : i ∈ upper z u
         · have ui := (mem_filter.mp hi).2
           have xi := hmin i hi
-          simp only [clip,mark,if_pos hi,max_eq_left (sub_nonneg.mpr ui.le),
+          simp only [clip,mark,ite_eq_left hi,max_eq_left (sub_nonneg.mpr ui.le),
             max_eq_left (sub_nonneg.mpr xi)]
           linarith
         · have ui : z i ≤ u := le_of_not_gt fun h => hi (mem_filter.mpr ⟨mem_univ _,h⟩)
@@ -103,7 +104,6 @@ theorem young (g : V → ℝ) (r : ℝ) :
     linarith only [sq_nonneg ((g j-g i)-3*r*(g i+g j)),sq_nonneg (3*r*(g i-g j))]
   · rw [abs_of_nonneg (sub_nonneg.mpr h)]
     linarith only [sq_nonneg ((g i-g j)-3*r*(g i+g j)),sq_nonneg (3*r*(g i-g j))]
-
 
 theorem truncate (f : V → ℝ) (hf : ∀ i, 0 ≤ f i) (mass : ∑ i, f i = 1)
     {b : ℝ} (hb : 0 < b) (large : 4*b ≤ energy f) :
@@ -167,7 +167,8 @@ theorem layer_bound (g : V → ℝ) (a : ℝ)
 theorem upper_sq (f : V → ℝ) (b t : ℝ) (ht : 0 ≤ t) :
     upper (fun i => (clip f b i)^2) t = upper f (b+√t) := by
   ext i
-  simp only [upper,mem_filter,mem_univ,true_and,clip]
+  unfold upper
+  rw [mem_filter, mem_filter, and_iff_right (mem_univ _), and_iff_right (mem_univ _)]
   exact clip_iff (f i) t b ht
 
 theorem sweep (f : V → ℝ) (hf : ∀ i, 0 ≤ f i) (mass : ∑ i, f i = 1)

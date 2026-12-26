@@ -1,8 +1,10 @@
-import MapEquation.Scales
+module
+
+public import MapEquation.Scales
 
 /-! Replacement of vertices by ported blocks. The representative is
 chosen once for the full laminar family, independently of the cut. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Ports
 open Finset Real Hier Grid
 open scoped Classical
@@ -89,7 +91,6 @@ theorem project_gap {α z y H β r E B X Y : ℝ} (hr : 0 ≤ r) (hH : 0 < H)
     r*Y < X := by
   rw [div_lt_iff₀ hH] at margin
   linarith only [margin,no,mul_le_mul_of_nonneg_left yes hr]
-
 
 omit [DecidableEq C] in
 /-- Summing over the common finite thresholds, with logarithmic increments.

@@ -1,0 +1,121 @@
+\section{A certificate for arbitrary partitions}\label{sec:analytic}
+Use natural logarithms until conversion to bits. Let $f(z)=z\ln z$,
+$f(0)=0$. A module of visit mass $p_i$ has exit mass $c_i$ and
+conditional exit probability $r_i=c_i/p_i$. In stationarity its entry
+mass equals $c_i$. For node entropy $H$, in nats, the expanded objective is
+\begin{equation}\label{eq:original}
+ \cL=(\ln 2)L=H+f\bigl(\textstyle\sum_i c_i\bigr)
+                 +\sum_i [f(p_i+c_i)-2f(c_i)] .
+\end{equation}
+This follows by expanding the index and local codebook entropies
+\cite{RAB}. Zero exit flow is permitted.
+
+Replace each atom by a block of $B$ vertices, all vertices of strength
+$a/B$ in our weight units. A union of blocks indexed by $S$ has boundary
+$d(S)$. For a nonempty module let $x$ be its size divided by $B$ and
+$b$ its boundary weight. Then $p=x/n$, $r=b/(ax)$, $0\le r\le1$ and
+$\sum_i x_i=n$. Put
+\[
+ h(r)=f(1+r)-2f(r),\qquad Q=\sum_i x_i r_i,\qquad
+ q=n\frac{5}{3a},\qquad P=1+\ln q.
+\]
+Here $Q$ is scaled by $n$. Using $f(xy)=y f(x)+x f(y)$ gives
+\begin{align}
+ \cL&=\ln B+\frac1n\left(f(Q)+
+          \sum_i x_i\big[(1-r_i)\ln x_i+h(r_i)\big]\right),\label{eq:scaled}\\
+ \cL&\ge\ln B-q/n+\frac1n\sum_i x_i F(x_i,r_i),\nonumber\\
+ F(x,r)&=(1-r)\ln x+h(r)+Pr .\label{eq:flat-charge}
+\end{align}
+The inequality $f(Q)\ge P Q-q$ is exact at $Q=q$. Call a module
+\emph{canonical} if it consists of the three whole blocks of a strong
+path. Write
+\[
+ F_* = F(3,5/(3a)),\qquad T=\ln B-q/n+F_* .
+\]
+A partition into canonical modules has cost exactly $T$.
+
+\subsection*{Why three vertices?}
+For a union of $s$ blocks inducing a strong tree with no weak edges,
+$b=s+2$. For fixed $s$ and $P/a\to c$, the limiting charge is
+$\ln s+c(1+2/s)$. Its derivative has the sign of $s-2c$.
+At $c=1.30$ the real minimizer is $2.6$. The charges for $s=2,3,4$
+are approximately $3.293$, $3.265$, and $3.336$. The gap between the
+first two explains why the weak edges must be spread across many copies.
+The proof below also controls nonintegral $x$ and large sets with cycles.
+
+\subsection*{Choice of scale}
+We use only
+\begin{equation}\label{eq:tune}
+  a\ge 2\,000\,000,\qquad 1.30a+4\le P\le1.30005a.
+\end{equation}
+For $k=\lfloor\log_2 n\rfloor\ge10^7$ it suffices to ensure
+\begin{equation}\label{eq:interval}
+                 0.533176 k\le a\le0.53318 k.
+\end{equation}
+Indeed $1.30002a\le\ln n\le1.30004a$ using the bounds on $\ln2$
+below, and $\ln a\le12+a/131072$ by the support inequality for the
+logarithm. Substitute in $P=1+\ln n+\ln(5/(3a))$.
+Only integer comparisons are needed to select the block size.
+
+\begin{lemma}[Stability]\label{lem:stability}
+Suppose every module with $x<32$, $b<128$ that splits a block admits
+a set of atoms $S$ satisfying
+\begin{equation}\label{eq:repair}
+              \big|x-|S|\big|\le10^{-5},\qquad b\ge d(S)+0.001 .
+\end{equation}
+Under \eqref{eq:tune}, if $\alpha$ is the fraction of vertices in
+noncanonical modules, then $\cL\ge T+0.0003\alpha$. In particular,
+$\cL\le T$ holds exactly for canonical partitions.
+\end{lemma}
+\begin{proof}
+First, $F_*\le3.2654$. To see this, $r_*=5/(3a)\le10^{-6}$, and
+$h(r_*)\le0.000034$. Indeed $(1+r)\ln(1+r)\le2r$ for $0\le r\le1$,
+and the tangent for $f$ at $2^{-18}$ gives
+$f(r)\ge-12r-2^{-18}$. Use
+$\ln3<1.098613$ and $Pr_*\le 1.30005\cdot5/3$.
+
+We show $F(x,r)\ge3.2657$ outside the canonical case.
+As $h(r)\ge0$, for $x\ge32$ we have
+$F\ge\min(\ln32,P)>3.4$. For $x<32$, $P-\ln x\ge1.30a$, so
+\begin{equation}\label{eq:lower}
+ xF(x,r)\ \ge\ x\ln x+1.30b
+       \ \ge\ x(1+\ln z)-z+1.30b\quad(z>0).
+\end{equation}
+For $b\ge128$ take $z=1$. Otherwise let $S$ be as in
+\eqref{eq:repair} or take the actual set of whole blocks. Then $s=|S|\le32$.
+The following bounds suffice, with $\xi=10^{-5}$.
+\[
+\begin{array}{cclc}
+\toprule
+s & x\ \text{at most} & b\ \text{at least} & z\\
+\midrule
+0 &\xi &0.001&2^{-16}\\
+1 &1+\xi &3&1\\
+2 &2+\xi &3.998&2\\
+3 &3+\xi &5.001&3\\
+4\text{ to }32 &s+\xi &0.969s+2&4\\
+\bottomrule
+\end{array}
+\]
+For $s=0$ the nonempty module must split a block. For $s=3$ a strong
+path must incur the extra cut in \eqref{eq:repair}, or the module would
+be canonical. With at most one strong edge the cut is at least $6.994$.
+The last row uses $s-1\le31$ in the weak-edge bound.
+
+Subtract $3.2657x$ from the rightmost expression of \eqref{eq:lower}.
+Its coefficient of $x$ is negative in every row. Substitution of the
+displayed upper bounds gives a positive number. For $s=3$ the lower
+bound is $1.30(5.001)-3+(1+1.098612-3.2657)(3+\xi)>0$.
+In the last row the result increases with $s$ and is positive at four.
+All comparisons use only $0.6931471803<\ln2<0.6931471808$ and
+$1.098612<\ln3<1.098613$. The latter follows by bounding the logarithms
+of $3^{53}/2^{84}$ and its reciprocal by argument minus one.
+Summing \eqref{eq:flat-charge} proves the assertion.
+\end{proof}
+
+Every canonical module decodes to a strong path. Disjoint modules
+give disjoint paths, so $\alpha\ge\eta$ in a NO instance. Conversely,
+a perfect packing lifts to a partition attaining $T$. Thus the two
+alternatives are separated by at least $0.0003\eta/\ln2$ bits per step.
+The same inequality quantifies the packing one recovers from any
+partition, irrespective of the algorithm that produced it.

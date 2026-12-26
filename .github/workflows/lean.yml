@@ -1,0 +1,40 @@
+name: Lean Action CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check statements, citations and small instances
+        run: |
+          python3 -m pip install numpy scipy pyyaml
+          python3 scripts/check_sync.py
+          bash scripts/check.sh
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Audit axiom dependencies
+        run: lake env lean scripts/Audit.lean
+      - name: Compare the independent statements
+        run: lake env lake comparator --config=Palomar/comparator.json
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the AMS paper
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra lmodern poppler-utils
+          bash scripts/paper.sh

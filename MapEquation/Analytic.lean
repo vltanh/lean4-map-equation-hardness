@@ -1,22 +1,18 @@
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MapEquation.Defs
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-! Natural logarithms throughout. The base of the logarithm changes all costs
 by one global factor. No floating point constants or numerical oracles are used. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation
 open Real Finset
-
-def f (x : ℝ) := x * log x
-def h (r : ℝ) := f (1+r) - 2 * f r
-def localTerm (x r : ℝ) := (1-r) * log x + h r
-def price (q : ℝ) := log q + 1
-def charge (q x r : ℝ) := localTerm x r + price q * r
 
 theorem log_support {x a : ℝ} (hx : 0 < x) (ha : 0 < a) :
     x * (log a + 1) - a ≤ x * log x := by
@@ -40,9 +36,9 @@ theorem h_nonneg {r : ℝ} (hr : 0 ≤ r) (hu : r ≤ 1) : 0 ≤ h r := by
   exact sub_nonneg.mpr ((mul_nonpos_of_nonneg_of_nonpos (by norm_num : (0:ℝ) ≤ 2)
     (mul_nonpos_of_nonneg_of_nonpos hr h2)).trans (mul_nonneg (by linarith) h1))
 
-theorem log_three_bounds : 1.09855 < log 3 ∧ log 3 < 1.0987 := by
-  have h1 := log_le_sub_one_of_pos (show 0 < (3:ℝ)^12 / 2^19 by norm_num)
-  have h2 := log_le_sub_one_of_pos (show 0 < (2:ℝ)^19 / 3^12 by norm_num)
+theorem log_three_bounds : 1.098612 < log 3 ∧ log 3 < 1.098613 := by
+  have h1 := log_le_sub_one_of_pos (show 0 < (3:ℝ)^53 / 2^84 by norm_num)
+  have h2 := log_le_sub_one_of_pos (show 0 < (2:ℝ)^84 / 3^53 by norm_num)
   rw [log_div (by norm_num) (by norm_num), log_pow, log_pow] at h1 h2
   norm_num at h1 h2
   constructor <;> linarith [log_two_gt_d9, log_two_lt_d9]
@@ -52,7 +48,7 @@ theorem log32 : 3.4 < log 32 ∧ log 32 < 4 := by
   norm_num
   constructor <;> linarith [log_two_gt_d9, log_two_lt_d9]
 
-theorem small_h {r : ℝ} (hr : 0 < r) (hu : r ≤ 1 / 1000000) : h r ≤ 0.00005 := by
+theorem small_h {r : ℝ} (hr : 0 < r) (hu : r ≤ 1 / 1000000) : h r ≤ 0.000034 := by
   have ha : log ((2:ℝ)^18) < 13 := by
     rw [log_pow]
     norm_num
@@ -72,17 +68,7 @@ theorem small_h {r : ℝ} (hr : 0 < r) (hu : r ≤ 1 / 1000000) : h r ≤ 0.0000
   norm_num at hu ⊢
   linarith only [h₁,h₂,hu]
 
-/-- 'a' is the strength of one block in units of a strong edge.
-'q' is the target sum of exit masses in units of one block. -/
-structure Tune (a q : ℝ) : Prop where
-  big : 2000000 ≤ a
-  pos : 0 < q
-  lo : 1.30 * a + 4 ≤ price q
-  hi : price q ≤ 1.30005 * a
-
-def ideal (a q : ℝ) := charge q 3 (5 / (3*a))
-
-theorem ideal_upper {a q : ℝ} (t : Tune a q) : ideal a q ≤ 3.2655 := by
+theorem ideal_upper {a q : ℝ} (t : Tune a q) : ideal a q ≤ 3.2654 := by
   have ha : 0 < a := by linarith [t.big]
   have hp : 0 < 5 / (3*a) := by positivity
   have hu : 5 / (3*a) ≤ 1 / 1000000 := by

@@ -1,0 +1,59 @@
+\section{Preparing the path-packing instance}\label{sec:source}
+Let $\nu(H)$ denote the maximum number of vertex-disjoint paths on three
+vertices in $H$. A path uses two edges. We use Monnot and Toulouse
+\cite[Theorem~3.5 of the HAL version]{MT} at $k=3$. For some fixed
+$\eps>0$ it is NP-hard on bipartite graphs of maximum degree three to
+distinguish $3\nu(H)=v$ from $3\nu(H)\le(1-\eps)v$, where $v=|V(H)|$.
+We may decrease $\eps$ to a positive rational.
+
+\begin{lemma}\label{lem:sub}
+Replacing one edge $uv$ by $uabc v$ with three new vertices increases
+$\nu$ by exactly one.
+\end{lemma}
+\begin{proof}
+If a packing avoids $uv$, add $abc$. If it uses $xuv$, replace that path
+by $xua$ and $bcv$. The reversed orientation is identical. Conversely,
+delete all paths meeting $\{a,b,c\}$. At most two paths are deleted,
+since each must use $a$ or $c$. If two are deleted, one meets $a$ and
+$u$, the other meets $c$ and $v$. At least one must extend to an old
+neighbor beyond $u$ or $v$, since only one can use $b$. Restore a path
+through that neighbor and $uv$. The net loss is at most one.
+\end{proof}
+
+Replace every edge by a path of length $16$ using five applications of
+Lemma~\ref{lem:sub}. For $e$ old edges this gives $v+15e$ vertices and
+packing number $\nu(H)+5e$. Since $2e\le3v$, the uncovered fraction in
+a NO instance is at least
+\begin{equation}\label{eq:eta}
+                  \eta=2\eps/47 .
+\end{equation}
+The girth is greater than $32$, with forests allowed. Every component
+has a vertex of degree at most two, including isolated vertices.
+
+\subsection*{A regular graph of atoms}
+Make $3001$ copies of the subdivided graph. Call each vertex an atom,
+each copied edge a strong edge of weight $1$, and write $n$ for the
+number of atoms. For each position of current degree $d$, join
+its copies cyclically at offsets $\pm1,\ldots,\pm500(3-d)$ by weak edges
+of weight $1/1000$. This is a simple graph of weighted degree three.
+Within each component the copies are connected by the offset-one
+edges at a deficient position.
+
+Connect these enlarged components in a chain. For each consecutive pair
+remove one unused offset-two edge in each component and join their four
+endpoints across the two components in pairs by two weak edges.
+Choose disjoint removed edges within each component. This preserves
+simplicity and degrees, and keeps all offset-one edges. Every strong path
+lies in a single copy of a single component and has no internal weak edge.
+Write $G$ for the resulting connected graph. Its strong subgraph retains
+the YES/NO alternatives with gap $\eta$.
+
+For $S$ of size $s$, let $e_S,w_S$ count its strong and weak internal
+edges, respectively. Its boundary weight is
+\begin{equation}\label{eq:cut}
+ d(S)=3s-2e_S-0.002w_S.
+\end{equation}
+For $1\le s\le32$, we have $e_S\le s-1$ and $2w_S\le s(s-1)$.
+For $s=3,e_S=2$ we have a strong path and $d(S)=5$.
+These elementary facts are the only local restrictions on $G$ used
+in the analytic argument.

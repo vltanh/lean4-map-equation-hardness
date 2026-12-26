@@ -1,7 +1,7 @@
 """Exhaustive small checks for the hierarchical paper. Standard library only."""
 from functools import cache
 from itertools import combinations, product
-from math import log, sqrt
+from math import exp, log, sqrt
 
 
 def splits(s):
@@ -92,9 +92,18 @@ def check(n, edges, prune):
             assert use + eps >= gamma * vol[s] * tail / total
         assert abs(expanded-direct) < eps
         assert abs(structural-from_cuts) < eps
+        mean_depth = sum(vol[s] for s in d)/total
+        depth = max(sum(bool(s & (1 << i)) for s in d) for i in range(n))
+        sharp = 0.
+        for _ in range(1, depth):
+            sharp += exp(-1-sharp)
+        assert structural - direct <= min(log(mean_depth), sharp) + eps
+        assert direct - structural <= 2*log(2)*(mean_depth-1) + eps
+        trial = sum(2*out[s]+d[s] for s in d if s != root)/total
+        assert direct <= structural + log(2)*trial + eps
         penalty = 2*log(2)*sum(out[s] for s in d)/total
         assert structural + log(gamma) - 1 <= direct + eps
-        assert direct <= structural + 1 + log(2) + penalty + eps
+        assert direct <= structural + log(2) + penalty + eps
         if len(set(pi)) == 1 and n >= 4:
             def hit(cap):
                 def label(x):
@@ -122,10 +131,67 @@ def check(n, edges, prune):
                         ancestor = parent[ancestor]
                     children[ancestor].append(child)
                 expected += (hi-lo)/b * recursive(children.items())
-            assert expected <= structural + b + 1 + log(2) + eps
+            assert expected <= structural + b + log(2) + eps
+
+
+def ladder_extrema():
+    """Evaluate both mixed ladder codes using symbol counts at fixed height."""
+    for height in range(1, 9):
+        b = [0.]
+        for _ in range(1, height):
+            b.append(b[-1] + exp(-1-b[-1]))
+        for rungs in (256, 8192):
+            n = 2*rungs
+            edges = [(i, rungs+i) for i in range(rungs)]
+            edges += [(offset+i, offset+(i+1) % rungs)
+                      for offset in (0, rungs) for i in range(rungs)]
+            total = 2*len(edges)
+
+            def costs(books):
+                # Process children before parents. A book is a vertex set
+                # together with indices of its immediate child books.
+                boundary, direct, structural = [], 0., 0.
+                for block, children in books:
+                    size = len(block)
+                    named = size - sum(len(books[j][0]) for j in children)
+                    exits = sum((u in block) != (v in block) for u, v in edges)
+                    boundary.append(exits)
+                    rates = [exits] + [boundary[j] for j in children] + [3]*named
+                    weight = sum(rates)
+                    direct += sum(r*log(weight/r) for r in rates if r)
+                    structural += 3*named*log(size)
+                    structural += sum(boundary[j]*log(size/len(books[j][0]))
+                                      for j in children)
+                return direct/total, structural/total
+
+            batch = [0]
+            for v in reversed(b[:-1]):
+                step = round((rungs-batch[-1])*exp(-1-v))
+                assert 0 < step < rungs-batch[-1]
+                batch.append(batch[-1]+step)
+            books = []
+            for start in reversed(batch):
+                suffix = {v for v in range(n) if v % rungs >= start}
+                books.append((suffix, [len(books)-1] if books else []))
+            L, S = costs(books)
+            assert -1e-10 <= b[-1]-(S-L) <= 4*height*log(n)/n
+
+            books, roots = [], []
+            for side in (0, 1):
+                color = [v for v in range(n) if (v+v//rungs) % 2 == side]
+                children = []
+                for start in reversed(range(height-1)):
+                    books.append((set(color[start:]), children))
+                    children = [len(books)-1]
+                roots += children
+            books.append((set(range(n)), roots))
+            L, S = costs(books)
+            loss = 2*log(2)*(height-1)*(height-2)/n
+            assert abs((L-S)+loss-2*log(2)*(height-1)) < 1e-9
 
 
 if __name__ == '__main__':
+    ladder_extrema()
     checks = 0
     for n in range(2, 6):
         count = 0

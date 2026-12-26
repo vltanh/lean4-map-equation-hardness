@@ -1,6 +1,8 @@
-import MapEquation.Walk
+module
 
-noncomputable section
+public import MapEquation.Walk
+
+@[expose] public noncomputable section
 namespace MapEquation.Walk
 open Finset Real
 open scoped Classical
@@ -29,7 +31,7 @@ theorem mass_power {p k : ℝ} (h : 0 ≤ p) (hp : p ≤ 1) (hk : 0 < k)
     nlinarith [mul_le_mul_of_nonneg_right (add_one_le_exp p)
       (show 0 ≤ 1-p/2 by linarith)]
   refine le_trans ?_ (pow_le_pow_left₀ (exp_pos _).le e T)
-  rw [← exp_nat_mul,one_div,← exp_log (show 0 < k^2 by positivity),← exp_neg,
+  rw [← exp_natCast_mul,one_div,← exp_log (show 0 < k^2 by positivity),← exp_neg,
     exp_le_exp,log_pow]
   push_cast
   linarith

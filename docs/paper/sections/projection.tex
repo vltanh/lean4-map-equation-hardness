@@ -1,0 +1,135 @@
+\section{Preserving logarithmic costs under degree reduction}\label{sec:ports}
+The graph in Theorem~\ref{th:gap} can have very large degree. We
+replace each vertex by a connected block with a sparse set of marked
+vertices called ports. Each port has one external edge. The point is
+to project a hierarchy back to the old vertices even if every block
+is split among many books. We use the same construction for irregular
+inputs in Section~\ref{sec:cubicapprox}.
+
+\subsection*{A logarithmic cost that survives projection}
+Take a uniformly random directed edge $(X,Y)$ and write $S$ for the
+structural entropy in \eqref{eq:se}. For a tree $R$ and an order $\sigma$ put
+\[
+ T(R)=\E\lg|\lca(X,Y)|,\qquad
+ A(\sigma)=1+\E\lg|\sigma(X)-\sigma(Y)|.
+\]
+Here $T$ counts leaves. For $a=|\sigma(X)-\sigma(Y)|$, the
+integer bit length used in \cite{MP} gives
+$A_{\rm bit}=1+\E\lfloor\lg a\rfloor$. Thus
+\[
+ A_{\rm bit}\le A<A_{\rm bit}+1\le2A_{\rm bit}.
+\]
+Consequently constant and asymptotic approximation bounds transfer.
+On the hard families the optimum diverges, so every strict factor
+below the limiting gap transfers as well. Write $T_*,A_*$ for their minima. A depth-first order
+satisfies $A\le1+T$. Conversely put the ordered vertices at consecutive
+integer positions. Translate them by a uniform integer from $0$ to
+$2^h-1$, where $h=\lceil\lg n\rceil$, and take nested dyadic intervals
+of lengths $2^j$, $0\le j\le h+1$. Keep only occupied intervals.
+For a gap $a$ the probability of separation at level $j\le h$ is
+$\min(1,a/2^j)$. The first common level $J$ therefore satisfies
+\[
+ \E[J\mid a]\le\lceil\lg a\rceil+2\le\lg a+3 .
+\]
+Enumerate the shifts and choose one minimizing $\E J$.
+This yields $T\le\E J\le A+2$. For regular graphs $S=T\log2$.
+In particular the regular-graph optima $S_*/\log2$ and $A_*$ differ
+by at most two, which is important for preserving hardness ratios.
+
+\begin{lemma}[Projection at all thresholds]\label{lem:project}
+Replace every vertex $v$ of $G$ by a disjoint block $B_v$ and every
+old edge by $t$ external edges between the corresponding blocks.
+Suppose for all $A\subseteq B_v$ of size at most $|B_v|/2$,
+\begin{equation}\label{eq:port}
+ |\partial_{B_v}A|\ge 2\,|\{\text{ports in }A\}|.
+\end{equation}
+For every coding tree on the resulting graph $F$ one can construct
+a single tree $R$ on $G$ satisfying
+\[
+ |E(F)| T_F\ \ge\ t |E(G)| T_G(R).
+\]
+\end{lemma}
+\begin{proof}
+In each block the tree nodes containing a strict majority of the block
+are nested. Choose a representative leaf of the block in the smallest
+such node. Restrict the tree to representatives, contract unary paths
+and identify each representative with its original vertex.
+
+At threshold $r\ge1$, take the maximal subtrees of order at most $r$
+in the original tree on $F$. Give every block member the class of the
+representative. In a block with a majority class the representative
+belongs to it. Sum \eqref{eq:port} over all classes disagreeing with
+the representative, intersected with the block. Every such class is a
+minority or a tie, and each cut internal edge is counted at most twice.
+Thus the number of changed ports is at most the number of internal
+crossings. Each changed port creates at most one additional external
+crossing. Rounding cannot increase the total cut.
+
+The partition on representatives induces subtrees with at most $r$
+representatives each. The threshold cut of $R$ can only coarsen it.
+This proves the inequality for counts of edges with common ancestor
+of order greater than $r$. Integrate against $dr/(r\log2)$ for
+$r\ge1$. The representative choices were independent of $r$.
+\end{proof}
+
+\begin{lemma}[Ported expanders]\label{lem:ports}
+For fixed $d\ge3$ and every sufficiently large scale $K$, in time
+polynomial in $K$ one can build a bipartite block of order
+$k=\Theta(K)$ with $p$ ports, half on either side, for any even
+$p\le\rho k$. Here $\rho>0$ depends only on $d$. Port degrees are
+$d-1$ and all other degrees are $d$. The block has girth
+$\Omega(\log k)$, satisfies \eqref{eq:port} and has edge expansion
+at least $h>0$ independent of $K$.
+\end{lemma}
+\begin{proof}
+Choose a fixed prime $P\equiv1\bmod 4(d-2)$. Use a bipartite
+LPS graph \cite{LPS} of degree $P+1$ on $q^3-q$ vertices with
+$q\asymp K^{1/3}$ as in Section~\ref{sec:clones}.
+Replace each vertex by a path of even order $a=(P-1)/(d-2)$.
+Filling degrees to $d$ takes $P+1$ external slots, half on each path
+color. Factor the original regular bipartite graph into perfect
+matchings. Assign half the matching colors to each path color,
+reversing the choice on the opposite side. A cycle projects to a
+nonempty closed trail of distinct original edges and hence contains
+a cycle in the original graph after projection. Expansion persists.
+A cut of size $b'$ splits at most $b'$ paths. Rounding split paths
+changes at most $ab'$ vertices and adds at most $(P+1)b'$ crossing
+edges. Original expansion bounds the smaller rounded side by $O(b')$
+paths. Denote a positive lower bound on the new edge expansion by $h_0$.
+
+Choose an integer $R$ with $h_0(R+1)\ge3$. Greedily delete $p/2$
+edges whose endpoints on distinct chosen edges were at distance
+greater than $2R$. Each choice forbids only constantly many edges,
+so small enough $\rho$ works. After deletion the mates also have
+distance greater than $2R$ by girth. The endpoints are the ports.
+
+Consider a connected component of the induced graph on a minority set
+after deletion. Let it have $s$ vertices and $j$ ports. If $j\ge2$,
+the disjoint radius-$R$ balls in the component about these ports
+each have at least $R+1$ vertices by following a path to another port.
+Thus $h_0s\ge3j$. This also holds for $j=0$ or for $j=1$ and
+$s\ge3/h_0$. In the remaining case the original induced subgraph is
+a tree by girth, so the original boundary is $(d-2)s+2\ge3$.
+The old boundary is always at least $\max\{3j,h_0s\}$. At most $j$
+edges are lost. Sum over components to obtain \eqref{eq:port} and
+$h=2h_0/3$.
+\end{proof}
+
+\subsection*{Expansion after replacing vertices}
+For later use, suppose a regular base graph $G$ has edge expansion
+$h_G>0$, each vertex receives a block of size $k$ and internal
+expansion $h$, and each old edge becomes $t$ links at distinct ports.
+Round a set of size $x\le nk/2$ by majority in each
+block. Write $b'$ for its cut size and $u$ for the smaller number of
+blocks on the two rounded sides. At most $b'/h$ vertices change.
+Rounding does not increase the cut by \eqref{eq:port}, so if $G$
+has edge expansion $h_G$,
+\[
+ b'\ge t h_G u,\qquad x\le ku+b'/h
+ \le [k/(t h_G)+1/h]b'.
+\]
+In the inequality for $x$, either rounded side may be smaller.
+If the complement is smaller, apply the same estimate to $nk-x\ge x$.
+Thus the new edge expansion is at least $(k/(t h_G)+1/h)^{-1}$.
+For fixed output degree this gives \eqref{eq:exp} with $\gamma$
+of the same order, capped at one.

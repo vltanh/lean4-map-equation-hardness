@@ -1,9 +1,11 @@
-import MapEquation.WalkProgress
+module
+
+public import MapEquation.WalkProgress
 
 /-! Common refinements as actual laminar codebooks. A book is its leaf
 set, so identical sets arising at different scales occur only once.
 No compatibility between the input partitions is required. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Refinement
 open Finset Real Grid Hier Walk
 open scoped Classical
@@ -118,9 +120,6 @@ theorem count_bound (x y : U) :
 
 variable (G : Regular U P)
 
-def split (i : ℕ) (e : U × P) : ℝ :=
-  if L i e.1 = L i (G.nbr e.1 e.2) then 0 else 1
-
 theorem split_nn (i : ℕ) (e : U × P) : 0 ≤ split L G i e := by
   unfold split
   split <;> norm_num
@@ -148,9 +147,8 @@ theorem exit_sum :
   | succ i =>
     obtain ⟨hi,hne⟩ := last_cut L m h
     refine le_trans ?_ (single_le_sum pos (mem_range.mpr hi))
-    rw [split,if_neg hne,mul_one]
+    rw [split,ite_eq_right hne,mul_one]
     exact_mod_cast (Nat.lt_two_pow_self (n := i))
-
 
 theorem bottom (x : U) : ((tree L m).join x x).val = layer L m 0 x := by
   change layer L m (first L m x x) x = _
@@ -174,16 +172,11 @@ theorem depth (x : U) :
     apply Subtype.ext
     rw [at_index L m (mem_filter.mp hu).2,at_index L m (mem_filter.mp hv).2,he]
 
-def limit (i : ℕ) : ℕ := 2^(2^i:ℕ)
-
 theorem log_limit (i : ℕ) : log (limit i) = (2:ℝ)^i * log 2 := by
   unfold limit
   rw [Nat.cast_pow,log_pow]
   push_cast
   rfl
-
-def Cap (enlarge : ℕ → ℕ) :=
-  ∀ i < m, ∀ x, (univ.filter fun y => L i x = L i y).card ≤ enlarge (limit i)
 
 theorem cap_layer {f : ℕ → ℕ} (cap : Cap L m f) (root : Fintype.card U ≤ f (limit m))
     {j : ℕ} (hj : j ≤ m) (x : U) : (layer L m j x).card ≤ f (limit j) := by
@@ -231,10 +224,9 @@ theorem walk_last (cap : Cap L m (fun k => 4*k^5)) (root : Fintype.card U ≤ li
   | zero => left; rw [a'] at b; norm_num at b; exact b
   | succ i =>
     obtain ⟨hi,ne⟩ := last_cut L m a'
-    refine Or.inr ⟨i,hi,by rw [split,if_neg ne],?_⟩
+    refine Or.inr ⟨i,hi,by rw [split,ite_eq_right ne],?_⟩
     rw [a',pow_succ] at b
     linarith
-
 
 theorem port_last (cap : Cap L m (fun k => k^20)) (root : Fintype.card U ≤ limit m)
     (e : U × P) : bits G (tree L m) e ≤ 20 ∨
@@ -257,7 +249,7 @@ theorem port_last (cap : Cap L m (fun k => k^20)) (root : Fintype.card U ≤ lim
   | zero => left; rw [a'] at b; norm_num at b; exact b
   | succ i =>
     obtain ⟨hi,ne⟩ := last_cut L m a'
-    refine Or.inr ⟨i,hi,by rw [split,if_neg ne],?_⟩
+    refine Or.inr ⟨i,hi,by rw [split,ite_eq_right ne],?_⟩
     rw [a',pow_succ] at b
     linarith
 

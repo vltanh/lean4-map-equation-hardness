@@ -1,9 +1,11 @@
-import MapEquation.Rows
+module
+
+public import MapEquation.Rows
 
 /-! A finite undirected graph built of cycles and a perfect matching.
 Each cycle is one transitive permutation. Matching edges are counted with
 a factor 1/2 because the involution lists each edge twice. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Cycles
 open Finset Rows
 open scoped Classical
@@ -109,9 +111,8 @@ lemma row_bound (u : U) (i : R) :
       unfold d
       rw [sum_sub_distrib, Equiv.sum_comp D.next (fun k => mark M (u,i,k)), sub_self]
     have hs := single_le_sum (f := fun k => |d k| + d k)
-      (fun k _ => by dsimp only; linarith [neg_le_abs (d k)]) (mem_univ j)
+      (fun k _ => by linarith [neg_le_abs (d k)]) (mem_univ j)
     have hd : d j = 1 := by simp [d, mark, hj, hk]
-    dsimp only at hs
     rw [sum_add_distrib, he, hd, abs_one] at hs
     change 2 * (1:ℝ) ≤ ∑ k, |d k|
     linarith
@@ -127,7 +128,10 @@ lemma cycles : 2 * defects M ≤ rings D M := by
 omit [Nonempty R] [Nonempty C] in
 lemma whole (w : ℝ) (S : Finset U) :
     cut D w (full S) = jumps D (full S) / 1000 := by
-  have h : rings D (full S) = 0 := by simp [rings, mark, full]
+  have h : rings D (full S) = 0 := by
+    unfold rings
+    refine sum_eq_zero fun u _ => sum_eq_zero fun i _ => sum_eq_zero fun j _ => ?_
+    by_cases h : u ∈ S <;> simp [mark, full, h]
   simp [cut,h]
 
 /-- The only quotient data required of the matching is how many links

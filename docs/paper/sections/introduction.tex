@@ -1,0 +1,225 @@
+\section{Introduction}
+In a random walk one short name can denote different vertices in
+different modules. The map equation \cite{FlatRB,RAB,RB} charges for
+the local names and the changes of codebook. A two-level code names
+a module and then a vertex. A hierarchy can group modules recursively.
+Can this freedom make it easy to find a code close to the shortest one?
+
+We measure relative error against the full description length per
+step, including stationary entropy. Unless specified otherwise we
+use the ordinary first-order walk on a simple undirected unweighted
+graph with at least one edge. Discard isolated vertices. Write $n$
+for the remaining order, $D=2|E|$, $L_*$ for the minimum over
+finite hierarchies and $L_2$ for the two-level minimum. Each vertex
+occurs once. A book may contain vertex symbols, submodule symbols,
+or both. The hardness results hold also when the types must be kept
+separate. Logarithms are natural unless subscripted and $\lg=\log_2$.
+
+\begin{theorem}[Hardness by degree and depth]\label{th:degree}
+On graphs of maximum degree at most two, $L_*$ can be computed exactly
+in polynomial time. Fix any integer $d\ge3$ and $1\le r<101/100$.
+On connected $d$-regular bipartite expanders of logarithmic girth
+it is NP-hard to return a hierarchy of cost at most $r$ times the
+best cost attainable with at most three levels. The output may have
+arbitrary depth and arity. Deciding whether $L_*$ in bits is at most
+a given threshold is strongly NP-complete, even for integer thresholds.
+\end{theorem}
+
+Thus no multiplicative PTAS exists for the unrestricted problem unless
+$\PP=\NP$. The same hardness factor holds for structural entropy and
+minimum logarithmic arrangement. On the hard graph families the
+optimum is of order $\log n$, so even an additive error of
+$o(\log n)$ is impossible in polynomial time under the same assumption.
+
+\begin{theorem}[Two-level codes]\label{th:flatintro}
+For each fixed $1\le r<101/100$, at every sufficiently large fixed
+regular degree it is NP-hard to return \emph{any hierarchy} of cost at
+most $rL_2$. In particular, the two-level problem has no PTAS on general
+unweighted graphs unless $\PP=\NP$.
+
+On connected unweighted cubic bipartite graphs, deciding the two-level
+threshold problem is strongly NP-complete. There is an NP-hard constant
+additive gap in bits, giving hardness at ratio $1+c/\lg\lg n$ for
+some $c>0$. With two positive integer weights, a constant relative
+gap holds even on cubic bipartite graphs of equal vertex strength.
+\end{theorem}
+
+\subsection*{Why the two hardness proofs differ}
+A reduction that rules out cheap partitions can fail if the algorithm
+is allowed to insert intermediate books. Conversely, a reduction with
+a cheap three-level code may have no cheap two-level code. The
+distinction concerns the witness in the low-cost case as much as
+the competitors in the high-cost case.
+
+Our first reduction encodes a Boolean choice as reading the row or
+column of a square grid. An assignment satisfying a fraction $t$ of
+the binary equations yields a balanced partition of normalized cost
+at most $(7-t)/8$ up to arbitrarily small error. To reverse the
+construction we cut an arbitrary hierarchy at two thresholds of
+stationary mass. The coarser cut recovers an assignment. The finer
+one limits any additional saving from deeper books. H{\aa}stad's gap
+\cite{H} then gives the following limiting coefficients, with costs
+divided by the one-book cost $\log n$.
+\[
+\begin{array}{lclc}
+\toprule
+\text{Case} & \text{Best satisfied fraction} & \text{Code} & \text{Normalized cost}\\
+\midrule
+\text{YES} & \ge 3/4 & \text{Some balanced two-level code} & \le 100/128\\
+\text{NO} & \le 11/16 & \text{Every hierarchy} & \ge 101/128\\
+\bottomrule
+\end{array}
+\]
+The ratio of the two bounds is $101/100$ in the limit. Replacing each
+vertex by a block with designated external links preserves every
+strict factor below this ratio and brings the degree down to three.
+The lifted witness needs a book for each block. This accounts for the
+third level in Theorem~\ref{th:degree}. Section~\ref{sec:stronger}
+gives the stronger factor $1.01722078$ using a recent Max-Cut preprint
+\cite{Direct}. The $101/100$ result uses only the published gap in \cite{H}.
+
+The second reduction starts from packing disjoint three-vertex paths
+\cite{MT}. A partition attaining a specified cost must group whole
+blocks along those paths. We bound the penalty for every other module,
+including ones that split blocks. On the resulting unweighted cubic
+graphs, both promise cases have $L_2=\lg\lg n+O(1)$ bits. A constant
+additive gap on this scale rules out an FPTAS. Whether a fixed
+multiplicative gap holds for $L_2$ on this class remains open.
+
+\subsection*{Approximation algorithms}
+The hardness gap leaves room for a constant factor. We obtain one
+when the minimum degree is at least three and the girth is logarithmic
+(Corollary~\ref{cor:local}). This includes the hard families in
+Theorem~\ref{th:degree}. For general graphs we prove the following
+bound.
+\begin{theorem}[Approximation by random walks]\label{th:walk}
+A deterministic polynomial-time algorithm returns a pure hierarchy
+of depth at most $1+\lceil\lg\lg n\rceil$ on every simple unweighted
+graph without isolated vertices. Its cost satisfies
+\[
+ L_{\rm out}\le 7+3500\sqrt{L_*\lg n}.
+\]
+Its approximation factor is $O(\sqrt{\lg n/L_*})$.
+\end{theorem}
+
+A partition of the vertices into small groups makes local names
+cheap. Every edge between groups incurs the cost of naming another
+group. The algorithm measures this tradeoff at several size limits.
+For each limit it runs a lazy random walk from each remaining
+state, sorts the probabilities, and removes a set with a small
+boundary. It starts afresh at the next size. Intersecting the
+partitions then gives a hierarchy.
+
+The key comparison bounds a weighted sum of the \emph{squares}
+of the resulting cut fractions. A centroid decomposition of any reference code bounds
+this sum in terms of the code length. The computed cuts
+therefore give a lower bound on the optimum. The proof is in Section~\ref{sec:walk}. A
+simpler algorithm that returns just two levels achieves
+$O(\log n/\log\log n)$ against the unrestricted benchmark
+(Theorem~\ref{th:algorithm}).
+
+\begin{theorem}[Constant-factor equivalence]\label{th:equiv}
+The following problems admit polynomial-time constant-factor
+approximations either all together or none at all.
+\begin{enumerate}
+\item The hierarchical map equation on general graphs.
+\item The same problem restricted to connected cubic bipartite graphs,
+even with any prescribed fixed girth lower bound.
+\item Minimum structural entropy on general graphs, with arbitrary
+or binary coding trees.
+\item Minimum logarithmic arrangement on general graphs, minimizing
+$\sum_{xy\in E}(1+\lg|\sigma(x)-\sigma(y)|)$ over vertex orders $\sigma$.
+\end{enumerate}
+A constant factor is achievable on every hereditary graph family
+with polynomial-time balanced vertex separators of order
+$O(n^{1-\delta})$ for a fixed $\delta>0$, including graphs excluding
+any fixed minor.
+\end{theorem}
+
+\subsection*{What can a hierarchy afford to keep?}
+A constant approximation requires $\Theta(\log\log n)$ levels in the
+worst case. The upper bound converts a given good code, and the
+lower bound holds even on cubic bipartite graphs. On cycles the
+corresponding threshold is $\log^* n$ up to a bounded additive
+term (Section~\ref{sec:depth}).
+
+A separate issue is which sets of vertices to keep together.
+Suppose we first minimize the number of edges cut subject to a
+size limit $k$, then require each part to appear in the final tree.
+On cubic graphs with connected parts, this choice can cost a factor
+of order $\log n/\log\log n$, and the order is sharp. Even the unique
+minimizer can force that loss. Allowing a choice among cuts within
+$1+\eps$ of optimal changes the worst loss to $\Theta(1/\eps)$.
+The choice may use the optimal hierarchy itself
+(Section~\ref{sec:greedy}). This is why the latter bound alone
+gives no polynomial-time constant approximation.
+
+Even on a fixed tree the two entropy objectives need not agree. At
+depth at most $h$, the map cost can exceed structural entropy by
+$2(h-1)\log2$ in the limit. In the other direction the largest
+possible difference is only $\log h-1+o(1)$ as $h$ grows. Both
+extremes occur along sequences of cubic bipartite graphs
+(Theorem~\ref{th:extrema}).
+
+\subsection*{Guide to the proofs}
+Sections~\ref{sec:book}--\ref{sec:rank} relate codebook entropy to the
+lowest book shared by the endpoints of an edge.
+Sections~\ref{sec:gap}--\ref{sec:finish} prove the gap against
+unrestricted output using a two-level witness.
+Sections~\ref{sec:ports}--\ref{sec:more} transfer the gap to every
+fixed degree at least three and treat threshold complexity and
+recorded teleportation. Sections~\ref{sec:flat}--\ref{sec:variants}
+prove the independent cubic two-level result.
+Section~\ref{sec:two} gives the exact algorithm below degree three.
+Sections~\ref{sec:prune}--\ref{sec:depth} develop the approximation
+algorithms, their limitations and the depth bounds.
+Section~\ref{sec:verification} describes what Lean verifies for
+each reduction and algorithm.
+
+\subsection*{Related work}
+Brandes et al.~\cite{Brandes} established hardness for modularity, a
+different objective. Hamann \cite[Sec.~1.3.4]{Hamann} explicitly reported
+that he knew of no complexity result for optimizing the map equation.
+Smiljani\'c et al.~\cite[Sec.~4]{Tutorial} appeal to the complexity of
+community detection in general. Von Pichowski et al.~\cite[Sec.~2]{Pool}
+describe the specific optimization problem as NP-hard. Neither passage
+supplies a reduction for this objective. Smith et al.~\cite[Sec.~4]{CME}
+suggest a reduction from traveling salesman for the Content Map Equation,
+without a construction in that passage. Hardness with extra input features
+would in any case require a restriction argument to cover the ordinary
+objective. We make no claim of publication priority.
+
+\emph{Structural entropy.}
+Li and Pan \cite{LP} define the coding-tree objective.
+Pan et al.~\cite[Prop.~1 and Thms.~1, 2]{Pan} express it through the
+volume of the common ancestor. They analyze cardinality-based
+clustering on expanders and spectrally clustered inputs, and ask
+about NP-hardness and worst-case approximation for the volume cost.
+Su et al.~\cite[Secs.~9.2, 9.5]{Su} ask about optimization at fixed
+depth and the relation to the map equation. Corollary~\ref{cor:volume}
+distinguishes the normalizations and treats depth caps.
+For hierarchical clustering with increasing size cost, the guarantee
+of Charikar and Chatziafratis \cite[Thms.~2.6, 4.5 and Remark~1]{CC}
+depends on the relative drop in cost when a cluster shrinks by a
+constant factor. For $\log(1+x)$ their parameter $c_f$ grows as
+$\Theta(\log n)$. Roy and Pokutta \cite[Cor.~28]{RP} give an
+$O(c_n+\log n)$ bound with $c_n$ the maximum increment. The small-set
+expansion hardness in \cite[Sec.~7]{RP} concerns linear cost.
+Shrinking a cluster by a fixed factor changes log size by a bounded
+additive amount.
+
+\emph{Orders and separators.}
+Chierichetti et al.~\cite[Thm.~3]{Ch} prove hardness for logarithmic
+arrangement on multigraphs. Mestre and Pupyrev \cite{MP} obtain an
+$O(\log(k+1))$ approximation at treewidth $k$ and ask about simple
+graphs and sublogarithmic approximation. Their objective rounds down
+the logarithm of each edge span. Section~\ref{sec:ports} transfers the
+results to that convention. The successive gaps in an adjacency list
+define another problem \cite[Thm.~1]{Dh}. For bounded component size,
+Lee \cite[Thm.~1.4]{Lee} obtains an $O(\log k)$ guarantee respecting
+the size cap. We allow larger pieces and include a rounding proof
+with explicit constants. The walk algorithm uses the small-set
+sweeps of Oveis Gharan and Trevisan \cite[Thm.~1.2]{OGT} and Kwok
+and Lau \cite[Thm.~1.1]{KL}. We apply sweeps to residual chains,
+sum squared crossing rates against a common reference hierarchy and
+account for every book of the resulting code.

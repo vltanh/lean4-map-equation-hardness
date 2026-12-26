@@ -1,6 +1,8 @@
-import MapEquation.Analytic
+module
 
-noncomputable section
+public import MapEquation.Analytic
+
+@[expose] public noncomputable section
 namespace MapEquation
 open Real
 
@@ -16,7 +18,7 @@ inductive Bad (x b : ℝ) : Prop
 
 /-- Each inequality uses one supporting line for x log x. -/
 theorem bad_support {x b : ℝ} (hx : 0 < x) (hu : x ≤ 32) (hb : Bad x b) :
-    x * 3.2656 ≤ x * log x + 1.30 * b := by
+    x * 3.2657 ≤ x * log x + 1.30 * b := by
   have h₁ := log_support hx (by norm_num : (0:ℝ) < 1)
   rw [log_one] at h₁
   cases hb with
@@ -90,12 +92,12 @@ theorem rounded_bad {x b : ℝ} {good : Prop} (d : Round x b good)
   apply Bad.many _ h4 hx
   linarith [mul_le_mul_of_nonneg_left hs (by linarith : 0 ≤ (d.s:ℝ))]
 
-/-- A noncanonical module pays at least 10⁻⁴ nats per unit mass above
+/-- A noncanonical module pays at least 0.0003 nats per unit mass above
 the intended charge. Large modules and large cuts need no rounding. -/
 theorem separation {a q x b r : ℝ} {good : Prop} (t : Tune a q)
     (hx : 0 < x) (hr : 0 ≤ r) (hv : r ≤ 1) (hb : b = a*x*r)
     (round : x < 32 → b < 128 → Nonempty (Round x b good)) (hg : ¬good) :
-    ideal a q + 0.0001 ≤ charge q x r := by
+    ideal a q + 0.0003 ≤ charge q x r := by
   rcases le_or_gt 32 x with hl|hl
   · linarith [large t hl hr hv, ideal_upper t]
   have hbad : Bad x b := by

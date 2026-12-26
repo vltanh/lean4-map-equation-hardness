@@ -1,16 +1,15 @@
-import MapEquation.Hierarchy
+module
+
+public import MapEquation.Hierarchy
 
 /-! A pair of ordinary partitions controls the saving of an entire tree.
 Neither cut is specified by a fixed tree depth. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
 variable {U T P S : Type*} [Fintype U] [Nonempty U] [DecidableEq U]
   [Fintype P] [Nonempty P] [Fintype T] [DecidableEq T]
-
-def collision [DecidableEq S] (G : Regular U P) (c : U → S) :=
-  av fun z : U × P => if c z.1 = c (G.nbr z.1 z.2) then (1:ℝ) else 0
 
 def eligible (B : Tree U T) (a : ℝ) (x : U) :=
   insert {x} ((univ.image B.block).filter (fun A => x ∈ A ∧ volume A ≤ a))
@@ -64,7 +63,7 @@ theorem cut_small (B : Tree U T) {a : ℝ} (ha : 1 / size U ≤ a) (s : Finset U
       split <;> norm_num
   · have h (x : U) : cut B a x ≠ s := fun he => hs ⟨x,he⟩
     have hh : 0 ≤ a := (one_div_nonneg.mpr (size_pos U).le).trans ha
-    simpa only [visits, h, if_false, Grid.const] using hh
+    simpa only [visits, h, ite_false, Grid.const] using hh
 
 theorem cut_agree (B : Tree U T) (a : ℝ) (x y : U)
     (h : massOf B (B.join x y) ≤ a) : cut B a x = cut B a y := by
@@ -103,12 +102,12 @@ theorem two_cuts (G : Regular U P) (B : Tree U T) {a q : ℝ}
   have h₂ := cut_agree B (a/q) z.1 (G.nbr z.1 z.2)
   change log a - log q * _ - log (size U) * _ ≤ log (massOf B v)
   by_cases f : massOf B v ≤ a/q
-  · rw [if_pos (h₂ f)]
+  · rw [ite_eq_left (h₂ f)]
     split <;> linarith [log_nonpos ha.le hu, log_nonneg hq]
   · have h := log_le_log (div_pos ha hq') (le_of_not_ge f)
     rw [log_div ha.ne' hq'.ne'] at h
     by_cases c : massOf B v ≤ a
-    · rw [if_pos (h₁ c)]
+    · rw [ite_eq_left (h₁ c)]
       split <;> linarith [log_size U]
     · have hc := log_le_log ha (le_of_not_ge c)
       split_ifs <;> linarith [log_size U,log_nonneg hq]

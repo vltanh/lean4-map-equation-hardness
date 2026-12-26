@@ -1,8 +1,10 @@
-import MapEquation.Regular
+module
+
+public import MapEquation.Regular
 
 /-! A finite rank inequality and a depth-independent comparison between
 the multilevel map equation and hierarchical structural entropy. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Hier
 open Real Finset Grid
 set_option linter.unusedSectionVars false
@@ -16,7 +18,7 @@ def tail (A : Finset T) (m d : T → ℝ) (v : T) :=
 theorem tail_self {A : Finset T} {m d : T → ℝ} (hd : ∀ w, 0 ≤ d w)
     {v : T} (hv : v ∈ A) : d v ≤ tail A m d v := by
   have h (w : T) : 0 ≤ if m v ≤ m w then d w else 0 := by split; exact hd w; exact le_rfl
-  simpa using single_le_sum (s := A) (fun w _ => h w) hv
+  simpa using! single_le_sum (s := A) (fun w _ => h w) hv
 
 theorem tail_mono {A B : Finset T} {m d : T → ℝ} (hd : ∀ w, 0 ≤ d w)
     (hab : A ⊆ B) (v : T) : tail A m d v ≤ tail B m d v := by
@@ -36,7 +38,7 @@ theorem tail_log (A : Finset T) (m d : T → ℝ) (hd : ∀ w, 0 ≤ d w) :
     have hs : B ⊂ A := erase_ssubset hv
     have ih' := ih B hs
     have ht : tail A m d v = ∑ w ∈ A, d w := by
-      exact sum_congr rfl fun w hw => if_pos (hm w hw)
+      exact sum_congr rfl fun w hw => ite_eq_left (hm w hw)
     have inc : (∑ w ∈ B, d w * log (tail B m d w)) ≤ ∑ w ∈ B, d w * log (tail A m d w) := by
       refine sum_le_sum fun w hw => ?_
       rcases (hd w).eq_or_lt with he|he
@@ -57,10 +59,6 @@ theorem tail_log (A : Finset T) (m d : T → ℝ) (hd : ∀ w, 0 ≤ d w) :
     have e := congrArg (· * log (∑ w ∈ A, d w)) ha
     unfold f at *
     linarith
-
-/-- A book is used at rate 2e+d where e is its outward flow and d
-is the probability that this book is the least common ancestor. -/
-def charge (e d : ℝ) := f (2*e+d) - 2*f e
 
 theorem book {e d : ℝ} (he : 0 ≤ e) (hd : 0 ≤ d) :
     d * log (2*e+d) ≤ charge e d := by

@@ -1,0 +1,198 @@
+\section{Hardness in fixed degree and further consequences}\label{sec:more}
+\subsection{Preserving the factor at fixed regular degree}\label{sec:lift}
+We finish the hardness part of Theorem~\ref{th:degree}.
+Start with the $n$-vertex graph $G$ of Theorem~\ref{th:gap} at fixed
+degree $\Delta$. Use identical blocks from Lemma~\ref{lem:ports}
+with $K=n^\beta$ for small fixed rational $\beta>0$. Take
+$p=2\Delta\lfloor\rho k/(2\Delta)\rfloor$, $t=p/\Delta$ and
+$\alpha=p/(dk)$. Allocate $t/2$ ports per color to each neighbor.
+Match opposite colors. The external edge fraction is $\alpha$,
+which is at least $\rho/(2d)$ for large inputs.
+
+To preserve logarithmic girth take $g=\lfloor c\log k\rfloor$ below
+block girth, with $d^{2g+3}=o(k)$. A shortest cycle of length $s<g$
+uses some external edge $xy$. In the same matching and color orientation
+take $uv$ with both ends farther than $2g$ from $x,y$. There are
+$\Theta(k)$ candidates and only $o(k)$ exclusions. Replace the two
+edges by $xv,uy$. A cycle of length at most $s$ using just one new
+edge violates the distance condition. One using both must have
+old paths between distant ends, or from $x$ to $y$ and $u$ to $v$,
+each of length at least $s-1$. Both are impossible. The number of
+shortest cycles strictly decreases, with polynomially many possible
+cycles at each relevant length as in Lemma~\ref{lem:girth}.
+The final girth is $\Omega(\log(nk))$.
+
+The block expansion estimate in Section~\ref{sec:ports}
+applies since $t=\Theta(k)$ and $h_G$ is bounded below.
+The resulting graph satisfies \eqref{eq:exp} with fixed $\gamma>0$.
+
+In the YES case add a bottom book per block. Every old symbol count
+in stationary units is multiplied by $\alpha$, and a bottom book
+has $k$ equal vertex weights and an exit of relative mass $\alpha$.
+The exact cost is
+\[
+ L_F=\alpha L_G+\log k+f(1+\alpha)-f(\alpha).
+\]
+For structural entropy the analogous lift has cost $\alpha S_G+\log k$.
+In the NO case Lemma~\ref{lem:project} yields $S_F\ge\alpha S_G(R)$
+by regularity. Thus for $y=100/128+\eps$, $z=101/128-\eps$, the
+YES map cost is at most $(\alpha y+\beta)\log n+O(1)$ and the NO
+cost at least $\alpha z\log n+\log\gamma-1$. Choose $r,\eps$ as in \eqref{eq:margin}. With
+$B=\log k+f(1+\alpha)-f(\alpha)$, the finite condition
+\begin{equation}\label{eq:liftmargin}
+ rB+1-\log\gamma < \alpha\,\frac{101-100r}{256}\log n
+\end{equation}
+makes $r(\alpha y\log n+B)$ strictly less than the NO bound.
+Since $B=\beta\log n+O(1)$, it suffices to take
+$r\beta<\rho(101-100r)/(512d)$. The remaining separation is
+$\Omega(\log n)=\Omega(\log |V(F)|)$. Thus an algorithm competing
+even with just the three-level witnesses would distinguish the two
+cases. This also proves hardness for any depth cap allowing three
+levels. The same conclusion holds for structural entropy and, by
+the additive comparison in Section~\ref{sec:ports}, for logarithmic
+arrangement. Any stronger source gap transfers by choosing $\beta$
+small relative to its strict margin.
+
+\subsection{A stronger source}\label{sec:stronger}
+For any binary gap with limiting values $y>n$ the excluded factors
+are those strictly below $(7-n)/(7-y)$. As a separate input, the direct
+Max-Cut preprint \cite[Theorem~1.2]{Direct} gives
+\[
+ y=(1+t)/2,\qquad n=(1+B(t))/2,\qquad B(t)=2\arcsin(t)/\pi
+\]
+up to arbitrarily small fixed slack for rational $0<t<1$.
+Round rational weights to a polynomial multiset at arbitrarily small
+additive cost as above. If the weighted instance contains loops, discard
+them and let $w$ be the remaining weight before renormalization.
+A case $w<y-\eps$ can be answered NO directly. Otherwise use the
+known thresholds $(y-\eps)/w$ and $(n+\eps)/w$ with the same
+rounding. Their limiting ratio after transfer is
+$(7w-n)/(7w-y)\ge(7-n)/(7-y)$ for $w\le1$ and $7w>y$.
+The slack is uniform since $w$ stays bounded away from zero.
+Thus, using that preprint,
+every factor below $\sup_{0<t<1}(13-B(t))/(13-t)$ is excluded.
+Already $t=39/50$ gives a ratio exceeding $1.01722078$.
+The bound $B(39/50)<0.569562$ follows from the alternating sine series
+through degree eleven at $0.569562\cdot3.1415926/2$.
+The result excluding a PTAS and the $101/100$ threshold are independent
+of this preprint.
+
+\subsection{Structural entropy and binary trees}
+The very same gap holds for the minimum structural entropy over
+unrestricted trees. It also holds when a full binary tree is required.
+Resolve every multiway node into arbitrary binary splits. The least
+common ancestor of an edge can only shrink as a set, so the structural
+cost cannot increase. The NO bound already covers all trees. This
+binary assertion is for the logarithmic cluster cost \eqref{eq:se}.
+The map equation also charges for the additional codebooks, so the
+same binary refinement argument does not apply to it.
+
+\begin{corollary}[Depth caps and volume costs]\label{cor:volume}
+Fix $1\le r<101/100$. For structural entropy the hardness of an
+$r$-approximation holds at each fixed depth cap at least two on
+sufficiently large fixed regular degrees, and at each cap at least
+three on cubic graphs. It holds on the same families for the sum
+over edges of the logarithm of the volume of their common ancestor.
+On arbitrary simple unweighted graphs the latter cost admits a
+polynomial-time $O(\sqrt{\log n})$ approximation without a depth cap.
+\end{corollary}
+\begin{proof}
+The structural witnesses in Theorem~\ref{th:gap} and
+Section~\ref{sec:lift} have the required depths and the NO estimates
+hold for all trees. The binary refinement assertion above places no
+depth cap on the refinement. Divide the volume cost of \cite{Pan} by
+$|E|$ and use natural logs. By \eqref{eq:se} the result is
+$\LS+b$, where $b=\E\log\deg(Y)\ge0$. On the hard families $b$ is
+constant while the gap grows as $\log n$. For the algorithmic claim
+an $r'$-approximation to $\LS$ gives one to $\LS+b$ for any $r'\ge1$.
+Apply Sections~\ref{sec:layout} and~\ref{sec:walk}.
+\end{proof}
+
+\subsection{Threshold complexity}
+\begin{corollary}\label{cor:integer}
+Deciding whether the minimum hierarchical map equation in bits is at
+most a given rational threshold is strongly NP-complete on unweighted
+graphs. Hardness holds with integer thresholds on connected bipartite
+expanders of logarithmic girth at each fixed regular degree $d\ge3$.
+\end{corollary}
+\begin{proof}
+Choose a fixed rational $r$ strictly between the separated coefficients.
+For sufficiently large $N$, $\lfloor r\lfloor\log_2N\rfloor\rfloor$ is
+an integer threshold between the two cases of Theorem~\ref{th:gap}.
+After degree reduction choose fixed rational parameters with $z>y$
+and $\beta<\rho(z-y)/(2d)$. The computable threshold in bits
+\[
+ \left\lfloor \frac{\alpha(y+z)+\beta}{2}\,\lfloor\lg n\rfloor
+ \right\rfloor
+\]
+lies between the lifted bounds for all sufficiently large $n$.
+Indeed $\alpha=p/(dk)$ is known exactly, the rounding loss is bounded
+and each margin grows as $\Omega(\lg n)$. The construction permits
+padding. The same integer threshold works for any fixed depth cap
+of at least three.
+
+For membership, let $N$ denote the final order.
+A reduced tree has at most $2N-1$ distinct
+nonempty laminar sets after adjoining the singleton leaves. If duplicate
+unary books are removed, the length never increases. Hence a polynomial
+certificate suffices.
+
+On a simple unweighted graph with $D=2|E|>0$, all symbol rates are
+integers divided by $D$. A book with numerator counts $a_i$ and
+$W=\sum_i a_i$ contributes
+$(W\log_2 W-\sum_i a_i\log_2 a_i)/D$. Omit zero counts.
+Multiplying over books gives $\Lmap=D^{-1}\log_2(A/B)$ with $A,B$
+positive integers of polynomial bit length. Integer thresholds of
+polynomial magnitude need only elementary integer comparisons.
+For a nonnegative binary rational $p/q$ compare $A^q$ and $B^q2^{Dp}$
+using the fixed-number-of-bases comparison of \cite{ESY}. Negative
+thresholds are trivial. On inputs with isolated vertices one can use
+degree stationarity and discard zero-rate vertices.
+\end{proof}
+
+\subsection{Balanced outputs and savings}
+\begin{corollary}\label{cor:saved}
+The strict $101/100$ obstruction at sufficiently large fixed degree
+holds if the input prescribes a number of equally sized modules.
+Maximizing the saving from the one-book baseline is NP-hard to
+approximate within any fixed fraction greater than $27/28$ on the
+same families, for flat or hierarchical output.
+\end{corollary}
+\begin{proof}
+Prescribe $Q$ modules. Each coordinate witness has exactly that
+many equal parts, and the NO bound covers every tree. Subtracting
+the costs in Theorem~\ref{th:gap} from $\log N$ gives limiting
+normalized savings of at least $28/128$ in the YES case and at most
+$27/128$ in the NO case. For any strict improvement over their
+ratio, take the slack small enough to separate the achieved values.
+\end{proof}
+
+For the preprint input of Section~\ref{sec:stronger} the analogous
+fraction is $(3+B(t))/(3+t)$, since the saving coefficient at binary
+score $x$ is $(1+x)/8$. Discarding loops can only reduce the ratio
+$(w+n)/(w+y)$ as $w$ decreases. For minimization, the separated
+intervals exclude one-sided upper estimates at the same strict factors
+as feasible outputs. For a two-sided estimate between $\opt/r$ and
+$r\opt$, the corresponding limiting obstruction is the square root of
+the cost ratio, by comparing $r$ times the YES bound to $1/r$ times
+the NO bound.
+
+\subsection{Recorded teleportation}
+For a fixed rational $0\le\tau<1$, use a uniform independent jump with
+probability $\tau$ and record all steps. The stationary law is uniform.
+Each cut has collision probability
+$(1-\tau)P_G(\lab)+\tau\sum_{s\in\lab}\mu_s^2$, with $\mu_s$ the
+class masses. The second sum is at most the largest class mass.
+The expansion bound becomes $(1-\tau)\gamma+\tau$.
+A self-step may have its lowest book above a singleton class, but
+$\Pr[m_J\le a]\le P(\lab_a)$ still holds, which suffices for
+Lemma~\ref{lem:cuts}. Thus the only leading change in the NO bound
+is to multiply $(1+t)/4$ by $1-\tau$ in the coarse collision bound.
+The extra terms at both cuts are at most $\tau a$. For the flat witness
+the same factor $1-\tau$ applies to its guaranteed collision probability.
+The transfer therefore holds with
+\[
+ C_\tau(t)=1-(1-\tau)(1+t)/8.
+\]
+Using the published gap excludes every factor strictly below
+$(101+27\tau)/(100+28\tau)$, which exceeds one for every $\tau<1$.

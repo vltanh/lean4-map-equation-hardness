@@ -1,0 +1,184 @@
+version: "v0.4"
+
+project:
+  name: Finite hardness and approximation bounds for the map equation
+  description: >-
+    The entropy of a hierarchy admits bounds in terms of expansion, mean
+    depth and structural entropy. A grid with controlled collision error
+    transfers a binary promise to a cost test against arbitrary hierarchies.
+    A block construction gives a stability penalty of 0.0003 nats per unit of
+    noncanonical mass for flat partitions. A random walk sweep and a
+    refinement of capped partitions bound the cost of a pure hierarchy.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.DS, cs.CC]
+  msc2020: ["68Q17", "68W25", "05C85", "94A17"]
+
+sources:
+  - title: Hardness and approximation of the map equation for two-level and hierarchical codes
+    type: paper
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    relationship: formalizes
+    note: >-
+      Finite entropy comparisons, grid encoding and decoding, projected cost
+      comparison, block stability, lazy sweeps and multiscale refinement.
+      The verification section and docs/results.md specify the hypotheses.
+  - title: The map equation
+    type: paper
+    authors: [Martin Rosvall, Daniel Axelsson, Carl T. Bergstrom]
+    location: https://arxiv.org/abs/0906.1405
+    relationship: background
+    note: Stationary symbol rates and two-level entropy.
+  - title: Multilevel compression of random walks on networks reveals hierarchical organization in large integrated systems
+    type: paper
+    authors: [Martin Rosvall, Carl T. Bergstrom]
+    location: https://doi.org/10.1371/journal.pone.0018209
+    relationship: background
+    note: Hierarchical codebooks and recursive rate accounting.
+  - title: Some optimal inapproximability results
+    type: paper
+    authors: [Johan Håstad]
+    location: https://johanhastad.se/optimalinap.pdf
+    relationship: background
+    note: Theorems 5.4 and 5.14 give the source of the published binary gap used in the manuscript.
+  - title: The Pk partition problem and related problems in bipartite graphs
+    type: paper
+    authors: [Jérôme Monnot, Sophie Toulouse]
+    location: https://hal.science/hal-00152314/document
+    relationship: background
+    note: Theorem 3.5 of the HAL manuscript supplies the path-packing gap.
+  - title: Approximating the expansion profile and almost optimal local graph clustering
+    type: paper
+    authors: [Shayan Oveis Gharan, Luca Trevisan]
+    location: https://arxiv.org/abs/1204.2021
+    relationship: adapts
+    note: Small-set expansion via lazy walks and sweeps on symmetric chains.
+  - title: Finding small sparse cuts locally by random walk
+    type: paper
+    authors: [Tsz Chiu Kwok, Lap Chi Lau]
+    location: https://arxiv.org/abs/1204.4666
+    relationship: adapts
+    note: Return mass and truncation in the finite sweep argument.
+
+  - title: A Direct Proof of Optimal Max-Cut Hardness
+    type: paper
+    authors: [OpenAI]
+    location: https://mathcommunity.github.io/oai-math-revised/papers/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026/paper.pdf
+    relationship: background
+    note: The optional numerical specialization uses Theorem 1.2 of the October 30, 2026 preprint.
+
+related_formalizations:
+  - id: https://github.com/formal-network-science/lean4-rosvall2009
+    relationship: independent
+    note: Flat cost identities, a coding lower bound and heuristic termination. The project does not import its proofs.
+  - id: https://github.com/openai/math/blob/main/lean/docs/102.md
+    relationship: independent
+    note: The unweighted Max-Cut ratio is distinct from the weighted promise in the optional source.
+
+status:
+  scope: >-
+    On finite simple regular graphs the proof expands the entropy of mixed
+    codebooks and bounds it using mean depth or expansion. GridInstance
+    supplies board maps, discrepancy and error budgets. The grid test
+    accepts arbitrary separated binary scores. The lifted test uses
+    projection, expansion and a strict margin for the 101/100 gap.
+    The flat test takes a prepared cut function and a path-packing promise.
+    On symmetric stochastic matrices the sweep theorem finds a small set.
+    Given a centroid certificate and removal history, the refinement
+    theorem bounds a pure code against a reference tree on a regular graph.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex
+      tool_setup: Lean and Mathlib v4.37.1, Comparator, axiom audit and independent Python tests.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Check proof scope and constants against the manuscript and primary literature.
+  spend_usd: not tracked
+  notes: See docs/CREDITS.md for the development and verification process.
+
+fidelity:
+  divergences: >-
+    The source hardness theorems, graph constructions, complexity bounds,
+    projection construction, realization of centroid and walk certificates,
+    irregular incidence algorithm and sharp fixed-depth extrema are paper
+    arguments. Lean proves finite implications with explicit data. It does
+    not assert NP-hardness, polynomial time or the existence of a grid
+    satisfying the required discrepancy for every input.
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated mathematical review of hardness, approximation and prior work
+  notes: No independent human review is claimed.
+
+alignment:
+  namespace: MapEquation
+  statements:
+    - source: "lem:expand"
+      lean: MapEquation.Hier.entropyIdentity
+      module: Palomar.Solution
+      status: proved
+      note: Codebook expansion and the exit bound of th:comparison on regular graphs.
+    - source: "th:comparison"
+      lean: MapEquation.Hier.entropyFloor
+      module: Palomar.Solution
+      status: proved
+      note: Lower comparison under expansion for a regular walk.
+    - source: "th:extrema"
+      lean: MapEquation.Hier.meanDepthBound
+      module: Palomar.Solution
+      status: proved
+      note: Both mean-depth inequalities for a regular walk.
+    - source: "th:transfer"
+      lean: MapEquation.Hier.gridBounds
+      module: Palomar.Solution
+      status: proved
+      note: Finite encoding of map costs and simultaneous decoding of both costs under GridInstance.
+    - source: "th:gap"
+      lean: MapEquation.Hier.gridTest
+      module: Palomar.Solution
+      status: proved
+      note: Decision test for binary promises under a strict margin and approximation against honest codes.
+    - source: "eq:liftmargin"
+      lean: MapEquation.Hier.liftTest
+      module: Palomar.Solution
+      status: proved
+      note: Finite decision under the structural projection inequality and lifted cost comparison.
+    - source: "lem:sweep"
+      lean: MapEquation.Walk.sweepCut
+      module: Palomar.Solution
+      status: proved
+      note: An upper level set within the supplied dyadic time window.
+    - source: "eq:certificate"
+      lean: MapEquation.Refinement.pureCode
+      module: Palomar.Solution
+      status: proved
+      note: Existence, purity, depth and entropy from capped labels on a regular graph.
+    - source: "th:walk"
+      lean: MapEquation.Refinement.walkCertificate
+      module: Palomar.Solution
+      status: proved
+      note: Regular graph cost estimates given a centroid certificate and a compatible removal history.
+    - source: "lem:stability"
+      lean: MapEquation.blockGap
+      module: Palomar.Solution
+      status: proved
+      note: Exact recognition and quantitative soundness under the block and calibration hypotheses.
+    - source: "eq:mixedbudget"
+      lean: MapEquation.blockTest
+      module: Palomar.Solution
+      status: proved
+      note: Decision from a path-packing promise with combined relative and additive error.

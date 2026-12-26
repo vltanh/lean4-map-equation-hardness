@@ -1,0 +1,106 @@
+\section{Realizing the blocks}\label{sec:real}
+It is convenient to multiply all edge weights by $1000$ during
+construction. A strong edge requires $1000$ external links, a weak
+edge one. Each atom has $3000$ endpoints to supply. Orient this connected
+even-degree multigraph along an Euler tour. Every atom sends and receives
+$1500$ links. Supply $1500$ black and $1500$ white ports at distinct
+vertices of each block and join black tails to white heads. Thus no two
+external links have a common endpoint. Even parallel demands create
+distinct simple edges. For the analysis divide all weights by $1000$ again.
+
+\subsection{Two weights}
+For each atom use a cycle of length $B=3000$ with alternating colors.
+Every vertex is a port. Give each cycle edge integer weight $R$ and each
+external edge weight one. The result is connected, cubic and bipartite.
+Now $a=3(2R+1)$. Choose $R$ to make $a$ nearest to $0.533178 k$.
+For all sufficiently large $k$ this gives \eqref{eq:interval} and
+$2R/1000>128$. Splitting any cycle cuts at least two cycle edges,
+so \eqref{eq:repair} holds vacuously. This proves the weighted gap.
+Since $T\le\ln 3000+3.2654$, any fixed relative error strictly smaller
+than $0.0003\eta/(\ln 3000+3.2654)$ would distinguish the two cases
+on an optimal YES benchmark, with room for rounding if the error is halved.
+Moreover $P/a\to\ln2/0.533178$, so
+\[
+            T\longrightarrow \ln 3000+\ln3+
+                       \frac53\,\frac{\ln2}{0.533178}.
+\]
+Write $T_\infty$ for this limit. Any fixed rational in
+$(T_\infty/\ln2,(T_\infty+0.0003\eta)/\ln2)$ separates the two
+cases for all sufficiently large instances.
+
+\subsection{A smaller weighted realization}
+An alternative helpful for verification uses two vertices per atom.
+Write $W$ for the unscaled symmetric matrix of $G$. Between the left
+copy of $u$ and right copy of $v$ put weight
+$(W_{uv}+(a-3)\mathbf1_{u=v})/2$, omitting zero weights.
+Each vertex has strength $a/2$. A split pair alone costs $(a-3)/2$
+in the boundary. A whole-block cut has weight $d(S)$. This proves the
+same gap with $B=2$ and $T\le\ln2+3.2654$, at the cost of a larger
+constant degree. Integer $a$ in \eqref{eq:interval} and a global
+rescaling by $2000$ suffice.
+
+\subsection{Unit weights}
+Choose an odd integer $m$ with $a=3m(m-1)/1000$ nearest to $0.533178 k$.
+Consecutive admissible values differ by $O(\sqrt k)$, so for all
+sufficiently large $k$ condition \eqref{eq:interval} holds and
+$m\ge6\,400\,000\,000$. These are deliberately loose sufficient bounds.
+The block has $B=m(m-1)$ vertices. Its $m$ rows are disjoint even cycles
+of length $m-1$. Use alternating black and white vertices in every row.
+
+Orient the complete graph on the rows as a regular tournament, for example
+by cyclic differences $1,\ldots,(m-1)/2$. For each arc join a black
+vertex of its tail row to a white vertex of its head row, using each
+vertex once. Delete the links of a matching of size $1500$ in the
+complete graph on rows. The freed endpoints are the ports. There is
+at most one per row. Each block remains connected because its graph of
+rows is a complete graph minus a matching. Adding the external links
+as above gives a connected simple unweighted cubic bipartite graph.
+
+\begin{lemma}\label{lem:rows}
+The unit-weight construction satisfies \eqref{eq:repair}.
+\end{lemma}
+\begin{proof}
+Consider a module with $b<128$. In physical edge counts it cuts fewer
+than $128000$ edges. A mixed row has vertices on both sides and cuts at
+least two cycle edges. The number $D$ of mixed rows over all blocks is
+therefore at most $64000$.
+
+In one block, suppose one intact row is full and another is empty.
+Each other intact row contributes an edge to the opposite one of these
+two rows, except possibly for the two missing matching neighbors.
+The number of intact rows would be at most $1000b+4$.
+Even the weaker bound $2000b+4$ obtained by counting both endpoints
+contradicts $m-D>256004$. Thus all intact rows in each block agree,
+and at least one exists. Round each block according to its intact rows,
+obtaining $S$. At most $D(m-1)$ vertex memberships change. Consequently
+$\big|x-|S|\big|\le D/m\le10^{-5}$.
+
+Write $E$ for the number of cut external links before rounding.
+At most $D$ external endpoints change sides, so $1000d(S)\le E+D$,
+whereas $1000b\ge E+2D$. If a block is split then $D\ge1$.
+Subtraction gives \eqref{eq:repair}.
+\end{proof}
+
+\subsection{Removing short cycles}\label{sec:girth}
+Set $g=\lfloor\log_2 m\rfloor-6$. We can arrange girth at least $g$
+without changing any of the above counts. If the current shortest cycle
+has length $\ell<g$, it must use an internal link $xy$ between distinct
+rows of a block. Indeed, after removing all such links the external
+links form a matching on rows, and only the long row cycles remain as
+cycles. In the row of $x$, choose a same-color vertex $x'$ with an
+internal link $x'y'$ such that both $x',y'$ are farther than $g$ from
+both $x,y$. There are at least $(m-1)/2-1$ candidate links. The union
+of the two radius-$g$ balls has at most $6\cdot 2^g$ vertices in a cubic
+graph. Each vertex rules out at most one candidate.
+
+Replace $xy,x'y'$ by $xy',x'y$. The operation preserves the pair of
+rows joined by each demand, colors, degrees and ports. A new cycle using
+one new edge would require an old path of length greater than $g$.
+A cycle using both new edges either uses a path between the far sets
+or has old paths from $x$ to $y$ and from $x'$ to $y'$, each of length
+at least $\ell-1$ by old girth. In that case its length is at least
+$2\ell$. No new cycle of length at most $\ell$ is created and at least
+one shortest cycle disappears. At each length there are at most
+$3N2^\ell$ cycles to eliminate, by counting nonbacktracking walks.
+The procedure is polynomial using shortest-cycle searches. Since
+$m=\Theta(\sqrt{\ln n})$ and $N=nB$, this gives the asserted girth.

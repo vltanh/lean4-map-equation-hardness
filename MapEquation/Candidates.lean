@@ -1,9 +1,11 @@
-import MapEquation.EntropyBounds
-import MapEquation.MetricRounding
+module
+
+public import MapEquation.EntropyBounds
+public import MapEquation.MetricRounding
 
 /-! Apply the finite approximation estimate to the full two-level expression
 with a different finite label alphabet at every scale. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Transport
 open Grid Real Finset
 variable {E I : Type} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]

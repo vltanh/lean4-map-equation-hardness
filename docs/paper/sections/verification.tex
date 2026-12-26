@@ -1,0 +1,201 @@
+\section{Verification and conclusions}\label{sec:verification}
+The \href{\repo}{companion repository} uses Lean and Mathlib v4.37.1.
+The \href{\repo/blob/main/Palomar/Challenge.lean}{statements}
+give the finite hypotheses, and the
+\href{\repo/blob/main/Palomar/Solution.lean}{proofs} import the
+library. The \href{\repo/blob/main/scripts/Audit.lean}{audit} checks
+proof dependencies against \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The independent
+\href{https://github.com/formal-network-science/lean4-rosvall2009/tree/4f4c9847f6e8fa4b4ca68892fda4ab1576fa8fdf}{formalization
+of Rosvall, Axelsson and Bergstrom} treats the flat formula,
+the coding lower bound and termination of a search procedure.
+The proofs here start from the finite definitions in \leanfile{Defs}.
+
+\subsection*{Hardness for unrestricted outputs}
+The main finite statements are in \leanfile{GapTransfer}. Its
+\texttt{GridInstance} takes a simple regular graph described by
+adjacency lists, the two board maps, the uniform discrepancy
+\eqref{eq:mix}, expansion and finite bounds on the error terms.
+The common finite index for sampling a board can repeat incidences
+to realize the uniform distribution at each variable. This probability
+representation need not be enumerated by the graph construction.
+
+The declarations \texttt{encode} and \texttt{decode} bound the
+sums of the actual book entropies using the same discrepancy.
+The theorem \texttt{binary\_test} allows arbitrary binary score
+thresholds with a strict margin. For the published gap, \texttt{distinguish} proves that the YES
+case is equivalent to the returned hierarchy passing the cost test
+of Section~\ref{sec:gap}, assuming the output competes with the
+balanced codes. The proof of \texttt{distinguish\_lift} uses
+\eqref{eq:liftmargin}, the structural projection inequality for the
+returned tree, expansion of the new graph and comparison with the
+lifted witness costs. It does not construct the degree reduction.
+\begin{itemize}
+\item \leanfile{Hierarchy} models arbitrary laminar families with a
+least book for every vertex pair. \leanfile{Codebooks} constructs
+parents, counts symbols and proves \texttt{codebooks\_eq},
+the identity \eqref{eq:map} for the sum of unnormalized entropies.
+\item \leanfile{TailEntropy} proves the rank inequality by finite
+induction with ties and zero weights. The declarations
+\texttt{structural\_lower} and \texttt{exit\_bound} prove
+Theorem~\ref{th:comparison} for regular graphs.
+\item \leanfile{Trial} proves \eqref{eq:trial} by summing supporting
+lines over the children of each book. \leanfile{MeanDepth} proves
+both mean-depth inequalities of Theorem~\ref{th:extrema} on regular
+graphs. The sharp suprema are hand proofs.
+\item \leanfile{MassCuts} constructs both cuts and proves the
+structural bound. \leanfile{Collision} verifies the line bounds and
+rounding using the earlier grid lemmas.
+\item \leanfile{HierarchicalGap} proves \texttt{hierarchy\_decode}
+and \texttt{hierarchy\_no} from expansion, two collision discrepancies
+and explicit parameter inequalities. \leanfile{FlatEmbedding}
+checks the exact embedding and \texttt{hierarchy\_yes} from the flat
+witness discrepancy. The factor arithmetic is in \leanfile{Relative}.
+\end{itemize}
+
+For the flat grid estimate, \leanfile{Grid} proves the
+weighted line inequality of Lemma~\ref{lem:line}. \leanfile{Tests},
+\leanfile{Rounding} and \leanfile{Relative} derive the cost bound
+from the weighted discrepancy. The integrated decoder in
+\eqref{eq:integrated} is a paper argument.
+
+\subsection*{Hardness for cubic two-level codes}
+The theorem \texttt{Reduces.distinguish} in \leanfile{Hardness} proves
+the decision test under \eqref{eq:mixedbudget} for a returned
+partition. Its input reduction is supplied by \texttt{unweighted}
+or \texttt{two\_weight} under the corresponding wiring and calibration
+hypotheses. The files from
+\leanfile{Subdivision} through \leanfile{Hardness} cover local
+path replacement, tangent calibration, the stability penalty, cycle
+and port counting, and the gap from the prepared wiring hypotheses.
+Complexity inputs, construction and size of the graphs,
+parameter limits, the exact decision complexity, teleportation and
+the pruning argument are hand proofs. We make no claim of an
+end-to-end formal proof of NP-hardness or algorithmic complexity.
+
+\subsection*{Approximation guarantee}
+The formal approximation theorem compares the sum of the output book entropies
+with the cost of a reference tree. The comparison takes finite data
+from the centroid decomposition and the residual walks as input.
+The construction of these data and the running-time analysis are
+proved in the paper.
+
+In the namespace \texttt{MapEquation.Refinement},
+\href{\repo/blob/main/MapEquation/Synthesis.lean}{\texttt{walk\_code}}
+checks the lower and upper estimates in \eqref{eq:certificate}
+and the explicit upper bound of Theorem~\ref{th:walk} on a
+regular graph. The comparison holds
+for each supplied reference tree. Taking an optimal reference in
+the paper gives the bound in terms of $L_*$. The proof uses the following estimates.
+\begin{enumerate}
+\item \leanfile{Walk}, \leanfile{WalkSeed} and \leanfile{WalkSweep}
+prove return mass, time and seed selection, truncation, coarea and
+the sweep lemma. \leanfile{Peeling} proves the dyadic time window,
+the regular search horizon and the single-removal bound. A run
+records the remaining mass, reference class sizes and boundary
+budget, the zero-cut and minimum-sweep comparisons, and the
+accounting of newly cut edges. Summing yields $c_i\le28\sqrt{p}$
+for the run's reference budget $p$.
+\item \leanfile{Refinement} constructs the distinct sets $B_j(x)$
+as a laminar tree from arbitrary labels. It proves purity, depth,
+the lowest shared book bound and the exit sum. The labels must
+record the sizes of the sets removed in the runs.
+\item \leanfile{WalkScale} proves the squared-rate and cost estimates.
+\leanfile{Synthesis} combines these with the entropy identity from
+\leanfile{Codebooks}. The conditional results \texttt{linear\_code}
+and \texttt{port\_code} use \leanfile{WalkProgress} to deduce constant
+bounds from \eqref{eq:linear} or the specified port rate comparisons.
+The lemma \texttt{girth\_floor} checks the arithmetic of
+Corollary~\ref{cor:local} given the tail mass. The irregular incidence
+construction, projection by conditional expectations, the port flow estimates and the Moore bound input
+are hand arguments.
+\end{enumerate}
+
+\subsection*{Prescribed partitions}
+In \leanfile{Greedy}, \texttt{rigid} verifies the equality case of
+the edge accounting in Theorem~\ref{th:greedy}. Auxiliary results
+check majority charges, mate budgets, the line graph gap arithmetic,
+projected cuts and the two extension estimates. They also verify
+the joint deficit bound, the surviving cut estimate and the intersection
+bound in Theorem~\ref{th:slack}. The wiring, translation from a
+partition to counts, spectral identities, contraction of upper
+books and asymptotic conclusions are hand proofs.
+
+\subsection*{Finite approximation estimates}
+\leanfile{Transport} treats a finite sample space of oriented
+edges. It proves the trace inequality, volume budget by scale and
+the logarithmic comparison in Theorem~\ref{th:centroid}.
+\leanfile{Scales} verifies geometric tail summation, choice of
+one scale and refinement estimates. \leanfile{MetricRounding}
+checks harmonic summation, averaging over radius intervals and the
+choice of a center under the touching-count identity.
+
+In \leanfile{Approximation}, the theorem \texttt{sublog} gives a
+factor $(10+108A)H_0/m$ from a finite certificate, a separator
+inequality with coefficient $A$ and the candidate cost bounds.
+The file \leanfile{EntropyBounds} checks the degree lower bound
+from conditional Kraft sums and stationarity, the last-symbol estimate
+and the two-level upper bound from class counts.
+\leanfile{Candidates} specializes the result to the full code
+expression. Its \texttt{flat\_sublog} checks the $1414 H_0/m$
+factor with $A=13$, using the rounding guarantee at each scale. The certificate requires disjoint volume
+budgets, pivot capacity, valid trace suffixes, and the entropy floors.
+Their realization by the centroid algorithm, the LP construction and
+rank-to-interval argument, the final runtime bound, and the conversions
+between algorithmic problems are hand proofs.
+
+\subsection*{Degree reduction and exact optimization}
+\leanfile{Ports} proves existence of a simultaneous representative
+for a laminar family, the changed-port bound from the minority
+inequalities and internal double count, and the integrated projection
+estimate given the threshold comparisons. It also checks the lift
+identity, gap arithmetic and monotonicity in a boundary count.
+The expander construction, wirings, restriction to representatives,
+path and cycle ordering argument, and dynamic program are hand proofs.
+
+\subsection*{Depth}
+\leanfile{Depth} proves the lower bound by induction on the
+tree of arities, the upper induction step, the path inequality and
+the depth consequence. \leanfile{CubeProfile} verifies the cube
+entropy bound by an alternative induction. Split on the last bit.
+For counts $a,b$ in the two halves, its internal contribution is at
+most $2\min(a,b)$. The inequality
+$f(a+b)-f(a)-f(b)\ge 2(\log2)\min(a,b)$ pays for this term.
+Lean also verifies the weighted direction loss and the constant
+in \eqref{eq:cubeprofile} given the count bounds. The construction
+of the arities, the shift matchings, their expansion, the connection
+of the profile to the structural path formula, and the asymptotic
+depth claims are hand arguments.
+
+\subsection*{Independent checks}
+The \href{\repo/tree/main/scripts/checks}{test scripts} evaluate
+book entropies directly on small graphs. They compare the depth
+inequalities with reduced hierarchies, the interval algorithms with
+exhaustive search and the LP rounding with optimal separators.
+Other checks evaluate the rational gap estimates, residual walks,
+projection from incidences, port inequalities and the refinement
+of crossing partitions. These computations test examples independently
+of the formal proofs.
+
+\subsection*{Two different approximation questions}
+For the two-level objective on unweighted cubic bipartite graphs,
+can the additive gap be replaced by a fixed relative gap? The
+three-level lift cannot by itself answer this question. Its lowest
+books pay for the extra vertices of each block.
+
+The unrestricted map equation has a polynomial-time
+$O(\sqrt{\log n})$ approximation and a fixed multiplicative hardness
+gap. Whether an absolute constant is attainable remains open, even
+on connected cubic bipartite graphs. Theorem~\ref{th:equiv} transfers
+that question to minimum logarithmic arrangement and structural
+entropy. The discrepancy is visible in \eqref{eq:square}. The walk
+controls the sum of squared cut rates, while the code pays a sum
+of rates. It would suffice to establish \eqref{eq:linear} with
+absolute $D_0$ and a fixed polynomial size allowance.
+Theorem~\ref{th:greedy} limits strategies that preserve a prescribed
+optimal partition. It leaves open strategies that revise the
+partition. Theorem~\ref{th:slack} quantifies how much a favorable
+choice could save if it could be found efficiently.
+
+The optimal asymptotic additive difference between the two entropy
+minima also remains open.

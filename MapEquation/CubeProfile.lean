@@ -1,9 +1,11 @@
-import MapEquation.Depth
+module
+
+public import MapEquation.Depth
 
 /-! Combinatorial form of the entropy bound on a cube with arbitrary
 fiber sizes. Directed internal endpoint counts are averaged within
 each direction before summing over directions. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace MapEquation.Depth
 open Finset Real
 

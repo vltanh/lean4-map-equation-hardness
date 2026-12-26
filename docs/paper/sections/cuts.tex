@@ -1,0 +1,27 @@
+\section{Two cuts suffice}\label{sec:cuts}
+Return to a regular loopless graph on $N$ vertices and set $H=\log N$.
+For a mass threshold $a$, cut at the maximal books of mass at most $a$
+and use singleton classes for uncovered points. Call the partition
+$\lab_a$ and let $P_G(\lab)$ be the fraction of edges internal to a
+partition. Laminarity ensures disjoint classes. For $a\ge1/N$ every
+class has mass at most $a$. Moreover
+\[
+ \Pr[m_J\le a]=P_G(\lab_a).
+\]
+In particular the cut may run through different depths on every branch.
+
+\begin{lemma}\label{lem:cuts}
+For $Q\ge1$ and $0<a\le1$,
+\[
+ \LS(\T)\ge H+\log a-(\log Q)P_G(\lab_a)-H P_G(\lab_{a/Q}).
+\]
+\end{lemma}
+\begin{proof}
+Bound $-\log m_J$ by $-\log a$ above the first threshold,
+by $-\log a+\log Q$ between thresholds, and by $H$ below the
+second. Adding nonnegative terms in the last case gives the displayed
+inequality.
+\end{proof}
+
+The first cut will recover a binary assignment. The second bounds
+how much more information a very small cluster can save.

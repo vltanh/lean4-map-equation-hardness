@@ -1,0 +1,114 @@
+\section{A comparison independent of the depth}\label{sec:rank}
+Assume the stationary flow satisfies
+\begin{equation}\label{eq:exp}
+ e(A)\ge\gamma\pi(A)(1-\pi(A))\qquad(0<\gamma\le1)
+\end{equation}
+for every set $A$. On an undirected graph a normalized spectral gap
+$\gamma$ suffices by applying the Rayleigh bound to a centered indicator.
+The bipartite eigenvalue $-1$ causes no problem for this inequality.
+
+\begin{theorem}\label{th:comparison}
+For every tree under \eqref{eq:exp},
+\[
+ \Lmap(\T)\ge \LS(\T)+\log\gamma-1 .
+\]
+For every tree even without expansion,
+\[
+ \Lmap(\T)\le \LS(\T)+\log 2+2\log 2\sum_v e_v .
+\]
+\end{theorem}
+\begin{proof}
+The contribution of a book in \eqref{eq:map} is
+\begin{equation}\label{eq:charge}
+ d_v\log W_v +2e_v\log(W_v/e_v)\ge d_v\log W_v
+\end{equation}
+with zero-weight terms omitted. Bounding $W_v$ by expansion alone
+would lose control near the root, where $1-m_v$ can be tiny.
+Instead let $F_v=\Pr[m_J\ge m_v]$. When both endpoints lie in
+$A_v$, their lowest shared book is contained in $A_v$. To have at
+least mass $m_v$ it must be $v$ itself. It follows that
+\[
+ F_v\le 1-m_v+e_v+d_v,\qquad
+ \gamma m_vF_v\le e_v+(e_v+d_v)=W_v .
+\]
+Order the books by decreasing mass, omit zero $d_v$, and let $s_i$ be
+the cumulative sum of the first $i$ probabilities, $s_0=0$. Ties only
+increase $F_i$ relative to $s_i$. Hence
+\[
+ \sum_i d_i\log F_i\ge\sum_i (s_i-s_{i-1})\log s_i
+ \ge\int_0^1\log x\,dx=-1 .
+\]
+Substituting in \eqref{eq:charge} proves the first claim.
+
+For the other direction use trial probabilities. In a nonroot book
+reserve half for the exit. Divide the rest, or the whole unit at
+the root, among the child books and direct vertices in proportion
+to their masses. Entropy is at most the cross entropy under these
+probabilities. Along a step the mass ratios on the descent telescope
+to $m_J/\pi_Y$. The exit symbols and the descent together contribute
+one extra bit per use of a nonroot book. Hence
+\begin{equation}\label{eq:trial}
+ \Lmap-\LS\le(\log 2)\sum_{v\ne{\rm root}}W_v
+ \le(\log 2)\left(1+2\sum_v e_v\right).
+\end{equation}
+\end{proof}
+
+\subsection*{Sharp differences on one tree}
+Write $L=\Lmap(\T)$, $S=\LS(\T)$ and let $\bar h=\sum_v m_v$ be
+the expected number of books on the path to a sampled vertex.
+Depth counts books, including the root.
+
+\begin{theorem}[Depth and the two entropies]\label{th:extrema}
+For a loopless stationary walk,
+\[
+ S-\log\bar h\le L\le S+2(\bar h-1)\log2 .
+\]
+For integer $h\ge1$, take the suprema over walks and mixed trees
+of depth at most $h$. Then
+\[
+ \sup(L-S)=2(h-1)\log2,\qquad \sup(S-L)=b_h,
+ \quad b_1=0,\quad b_{j+1}=b_j+\exp(-1-b_j).
+\]
+Both suprema are unchanged if one restricts to simple random walks
+on connected cubic bipartite graphs. As $h\to\infty$,
+$b_h=\log h-1+O((\log h)/h)$.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:charge}, $S-L$ is at most
+$\sum_{d_v>0} d_v\log(m_v/d_v)\le\log\bar h$ by concavity.
+For the upper bound use \eqref{eq:trial} and $W_v\le 2m_v$.
+The nonroot masses sum to $\bar h-1$.
+
+To exploit the maximum depth observe that
+$W_v(m_v-e_v)-d_vm_v=e_v(2(m_v-e_v)-d_v)\ge0$.
+Thus $S-L\le\sum_{d_v>0} d_v\log((m_v-e_v)/d_v)$.
+Number levels from one at the root. Write $D_j$ for the probability
+that $J$ has level $j$, and $R_j=\sum_{i\ge j}D_i$. The events that
+both endpoints lie in a particular level-$j$ book are disjoint and
+their union has probability $R_j$. Thus $\sum_{v\text{ at } j}
+(m_v-e_v)=R_j$. Concavity bounds the loss by
+$\sum_{D_j>0}D_j\log(R_j/D_j)$. Its maximum at height one is zero.
+Conditioning on survival past the root gives the recursion
+\[
+ b_{j+1}=\max_{0\le p\le1}\{-p\log p+(1-p)b_j\},
+\]
+with maximizer $\exp(-1-b_j)$. For $x_j=\exp b_j$ the increments
+$x_{j+1}-x_j$ lie between $1/e$ and $1/e+O(1/x_j)$. Summation gives
+$x_h=h/e+O(\log(h+1))$.
+
+For sharpness take circular ladders $C_{2m}\mathbin{\square}K_2$,
+with $h$ fixed and $m\to\infty$. Divide the consecutive rungs into
+batches of limiting proportions $D_j$ from the maximizing recursion.
+Use a book on each suffix of batches. It names the first batch of
+its suffix directly and has the remaining suffix as child, if any.
+Only a bounded number of edges cross batch boundaries. Thus
+$m_v\to R_j$, $e_v\to0$ and $d_v\to D_j$ at level $j$. Continuity in
+\eqref{eq:map} gives $S-L\to b_h$.
+
+For the reverse difference, when $h>1$ start a chain of $h-1$ books
+on each color class below the root. Name one vertex directly at
+each intermediate book and all remaining vertices in the last.
+Every nonroot book has $e_v=m_v$ and $d_v=0$, since each class
+is independent. The root has $d_v=1$. The nonroot masses sum to
+$h-1+o(1)$, giving the other extremum. At $h=1$ the costs agree.
+\end{proof}
