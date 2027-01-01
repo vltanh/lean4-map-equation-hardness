@@ -140,8 +140,8 @@ variable {U P I T : Type} [Fintype U] [Nonempty U] [DecidableEq U]
   [Fintype P] [Nonempty P] [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
 variable (G : Regular U P) (L : ℕ → U → U) (m : ℕ)
 
-/-- Given centroid and residual sweep data, the same pure tree attains both upper bounds.
-The reference tree and its entropy include all vertex symbols. -/
+/-- Given a numerical certificate and a history of sweep comparisons, the same
+pure tree attains both upper bounds. The reference entropy includes all vertex symbols. -/
 theorem walkCertificate (R : Transport.Certificate (U × P) I) (D : History G L m R)
     (A : Tree U T) {τ : T → T} (hτ : Parents A τ)
     (cost : av R.cost = codebooks G A τ) (degrees : ∀ e, R.degree e = Grid.size P) :
@@ -162,7 +162,9 @@ section
 variable {U J I : Type} [Fintype U] [Fintype J] [Nonempty U] [Nonempty J]
 
 variable {G : Atoms U} {a : ℝ} {cut : ModuleSet U J → ℝ}
-/-- Exact recognition and a quantitative penalty for uncovered atoms, over every finite partition. -/
+/-- A partition costs at most the benchmark exactly when all its modules are
+canonical. Under `PackingBound G δ`, every partition costs at least
+`0.0003 * δ` nats above the benchmark. -/
 theorem blockGap (t : Tune a (target a (Grid.size U))) (B : Blocks G a cut) :
     (Factor G ↔ HasCode a cut (refCost U J a)) ∧
     ∀ (P : Finset I) (M : I → ModuleSet U J), Partition P M →

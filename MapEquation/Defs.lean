@@ -258,8 +258,14 @@ inductive Trace : ℝ → ℝ → ℝ → Prop where
       (tail : Trace u d c) : Trace w d (log w - log r + c)
 /-- Number of steps assigned to a pivot. -/
 def load (p : E → I) (v : I) : ℝ := (univ.filter fun e => p e = v).card
-/-- Here s is the volume of a centroid piece, degree is the degree
-of the destination, cost is the total code length per directed edge. -/
+/-- The costs `cost e` and volumes `s v` are numerical witnesses. For each `e`,
+some `Trace` from `w (pivot e)` to `degree e` has cost at most `cost e`.
+The mean cost is at least `log 2` and at least the mean log degree.
+At each scale `j`, the volumes with `k v = j` sum to at most `size E`.
+`Refinement.walkCertificate` requires the mean cost to equal the reference
+tree's codebook entropy. Individual costs may differ from the path lengths.
+The manuscript takes the costs from actual code paths and the volumes from
+centroid pieces with disjoint leaf sets at each scale. -/
 structure Certificate (E I : Type*) [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I] where
   pivot : E → I
   k : I → ℕ
@@ -310,7 +316,7 @@ structure Removal (k p r s b : ℝ) where
   best : ∀ x : State, ∀ t < horizon, ∀ u : ℝ, 0 ≤ u →
     let S := upper ((lazyStep chain)^[t] (point x)) u
     S.Nonempty → (S.card:ℝ) ≤ 4*k^5 → phi chain chosen ≤ phi chain S
-/-- The sum of the charges is the actual fraction of cut edges. -/
+/-- Removal steps with boundary budget parameter `p` and charges summing to `c`. -/
 structure Run (k p c : ℝ) where
   count : ℕ
   r : ℕ → ℝ
@@ -330,9 +336,11 @@ variable (G : Regular U P) (L : ℕ → U → U) (m : ℕ)
 def rateAt (i : ℕ) := av (split L G i)
 /-- Weighted sum of squared crossing fractions. -/
 def score := total m (fun i => (rateAt G L i)^2)
-/-- The labels at scale i record removals on the corresponding chain.
-Each output part has the size of a selected set. The reference partition
-used in a run comes from the centroid tree of the comparison code. -/
+/-- At scale `i`, the run uses `Transport.tailAt (Transport.radius R) i` for
+its boundary budget. The charges sum to the observed crossing rate `rateAt G L i`.
+Each label class has the same size as some set chosen in that run.
+The manuscript constructs the reference parts from the comparison code's
+centroid tree and uses the removed sets as the label classes. -/
 structure History (R : Transport.Certificate (U × P) I) where
   root : Fintype.card U ≤ limit m
   least : ∀ i < m, limit i < Fintype.card U
@@ -365,16 +373,19 @@ def ideal (a q : ℝ) := charge q 3 (5 / (3*a))
 def target (a n : ℝ) := n * (5 / (3*a))
 /-- Total charge after subtracting the tangent intercept. -/
 def benchmark (a n : ℝ) := n * ideal a (target a n) - target a n
-/-- Strong and weak induced edge counts subject to local sparsity. -/
+/-- The abstract set functions `strong` and `weak` satisfy the local bounds
+`forest` and `simple` and the condition `pure` on triples. The real-valued
+function `weak` may take negative values. The manuscript's graph construction
+realizes these functions as counts of induced strong and weak edges. -/
 structure Atoms (U : Type) where
   strong : Finset U → ℕ
   weak : Finset U → ℝ
   forest : ∀ S, S.card ≤ 32 → 0 < S.card → strong S + 1 ≤ S.card
   simple : ∀ S, S.card ≤ 32 → 2 * weak S ≤ (S.card : ℝ) * (S.card - (1:ℝ))
   pure : ∀ S, S.card = 3 → strong S = 2 → weak S = 0
-/-- Three atoms inducing two strong edges. -/
+/-- A path is a triple `S` with `G.strong S = 2`. -/
 def Atoms.path (G : Atoms U) (S : Finset U) := S.card = 3 ∧ G.strong S = 2
-/-- Boundary in units of a strong edge. -/
+/-- The value that `Blocks.whole` prescribes for the cut of `full S`. -/
 def Atoms.boundary (G : Atoms U) (S : Finset U) : ℝ :=
   3 * S.card - 2 * (G.strong S : ℝ) - 0.002 * G.weak S
 /-- A module specified by its slice at each position within a block. -/
